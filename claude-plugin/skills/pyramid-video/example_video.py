@@ -94,7 +94,7 @@ def pyramid() -> MintoPyramid:
                                     ),
                                 ),
                                 EvidencedIdea(
-                                    statement="So it will not spill a guest's drink.",
+                                    statement="It will not spill a guest's drink.",
                                 ),
                             ),
                         ),
