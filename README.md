@@ -14,6 +14,8 @@ with it. `VideoProduction` then:
 - encodes the picture as H.264 to a byte budget,
 - and joins the narration to it as AAC.
 
+It also renders lecture decks to .pptx and .pdf: see [Lecture decks](#lecture-decks).
+
 ## A minimal video
 
 ```python
@@ -309,6 +311,77 @@ These rules name the package's classes as `CodeReference`s, so a renamed class b
 skill rather than leaving it stale. `krrood skills` writes its `SKILL.md`, and
 `krrood skills --check`, which the tests workflow runs on every pull request, fails when that file was edited by hand or not
 regenerated.
+
+## Lecture decks
+
+`krrollywood.deck` describes a lecture deck once in Python and renders it to both
+**.pptx** and **.pdf** in the Uni Bremen beamer look (16:9). Install it with the `deck`
+extra (`pip install krrollywood[deck]`).
+
+The PDF is written in Liberation Sans and Mono and DejaVu Sans
+(`apt install fonts-liberation fonts-dejavu-core`). For other locations, set
+`SLIDEKIT_LIBERATION_DIR` (the folder with `LiberationSans-Regular.ttf` and the others)
+and `SLIDEKIT_DEJAVU` (the path of `DejaVuSans.ttf`). The .pptx names Arial, Courier New
+and Cambria Math.
+
+Formulas (`Formula`) are typeset with LaTeX the way Manim does it: `latex` compiles
+them to DVI, `dvisvgm` turns that into the SVG the PDF draws as vectors, and `dvipng`
+into the PNG the .pptx shows. They need a TeX installation
+(`apt install texlive texlive-latex-extra dvisvgm dvipng`). Typeset formulas are kept in
+`~/.cache/slide_style_kit/formulas`, keyed by a hash of their source.
+
+`python -m krrollywood.deck.example` writes `example.pptx` and `example.pdf` into the
+current directory. Copy `src/krrollywood/deck/example.py` to start a new deck:
+
+```python
+from pathlib import Path
+
+from krrollywood.deck.deck import Deck
+from krrollywood.deck.elements import Paragraph
+from krrollywood.deck.pdf import PDFRenderer
+from krrollywood.deck.power_point import PowerPointRenderer
+from krrollywood.deck.slides import BulletSlide
+
+deck = Deck(
+    title="My lecture",
+    author="Me",
+    sections=["Introduction"],
+    slides=[
+        BulletSlide(
+            title="Hello",
+            section="Introduction",
+            paragraphs=Paragraph.bullet_points(texts=["one", "{b:two}"]),
+            take_away="that is all",
+        )
+    ],
+)
+PowerPointRenderer(deck=deck, path=Path("deck.pptx")).render()
+PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
+```
+
+| Module | Content |
+|---|---|
+| `elements` | `Paragraph`, `TextFrame`, `Picture`, `Video`, `Formula`, `Box`, `Arrow`, `Table` |
+| `formulas` | `FormulaTypesetter`: LaTeX to SVG and PNG, cached |
+| `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
+| `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
+| `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
+| `style` | `Color` palette, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
+| `markup` | the inline markup below |
+| `geometry` | `Position`, `Size`, `Rectangle`, `Length` |
+| `power_point`, `pdf` | the renderers |
+| `assets` | logos, robot sketch, example code |
+
+Inside any string, not nested: `{b:bold}` `{i:italic}` `{a:alert red}`
+`{s:structure blue bold}` `{m:monospace}` `{y:math symbol font}` `{t:todo marker}`.
+
+- A page is 13.333 × 7.5 in; every coordinate is in inches from the top left.
+- The title bar is at the top and the footer (page number, section navigation, logo)
+  below y = 6.97, so content goes between y ≈ 1.2 and 6.8.
+- `Deck.sections` lists the footer's sections; each slide's `section` highlights one.
+- Bullets: `BulletLevel.FIRST` a blue ▶, `SECOND` –, `THIRD` •.
+- `TitleSlide` and `PlainSlide` have no title bar and no footer.
+- A slide's `todo` shows as a sticky note on it and leads its speaker notes.
 
 ## Size
 
