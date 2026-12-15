@@ -1,0 +1,10 @@
+{
+  "name": "krrollywood",
+  "description": "Build a video's message as a Minto pyramid by chatting, then write the Python file that makes the video with krrollywood.",
+  "author": {
+    "name": "cram2"
+  },
+  "homepage": "https://github.com/cram2/krrollywood",
+  "repository": "https://github.com/cram2/krrollywood",
+  "license": "LGPL-3.0-only"
+}
