@@ -128,8 +128,9 @@ Then check the file imports and builds the pyramid:
 python -c "import runpy; runpy.run_path('<file>', run_name='check')['pyramid']()"
 ```
 
-This catches a grouping of fewer than two ideas (`TooFewSupportingIdeas`) and an idea in
-two places (`IdeaInTwoPlaces`). Then tell the author how to make the video:
-`python <file>` needs the narrator (`pip install krrollywood[narrator]` and the Kokoro
+This catches a grouping of fewer than two ideas (`TooFewSupportingIdeas`) and an idea
+placed twice with the same evidence or grouping (`IdeaInTwoPlaces`). A statement said in
+two places with other evidence passes it: step 6 is where you catch that. Then tell the
+author how to make the video: `python <file>` needs the narrator (`pip install krrollywood[narrator]` and the Kokoro
 model files, as krrollywood's README says). Making a video takes minutes, so run it only
 when they ask.

@@ -65,8 +65,11 @@ A chain of reasoning: `premises`, then the `conclusion`, its last idea.
 - `statement`: a whole sentence that says something.
   - *The author's*: a title such as "Costs" says nothing; "Costs fall by a third"
     does.
-- *The package's*: an idea stands in one place only (`IdeaInTwoPlaces`). Two equal
-  statements are one idea, even under different points.
+- *The package's*: an idea stands in one place only (`IdeaInTwoPlaces`). The package
+  raises only for an idea equal in everything, its evidence or grouping too.
+- *The author's*: no statement is said in two places. Two ideas with one statement but
+  other evidence, or one with ideas under it and one without, pass the package's check,
+  so look for them yourself.
 - `pyramid.SummarisingIdea`: an idea with a grouping under it (`support`).
 - `pyramid.EvidencedIdea`: an idea at the bottom, borne out by `evidence`, or by nothing
   when it needs no showing.

@@ -19,6 +19,7 @@ import pytest
 
 import krrollywood
 from krrollywood.encoding import EncoderPreset, H264Encoder
+from krrollywood.production import VideoProduction
 from krrollywood.pyramid import MintoPyramid
 from krrollywood.speech import SoundLevel
 from krrollywood.timeline import TimelineStyle
@@ -177,14 +178,22 @@ def test_every_class_the_skill_cites_alone_is_in_the_package(name: str) -> None:
 # %% the example video file
 
 
-def test_the_example_builds_a_pyramid_without_making_a_video() -> None:
+def test_the_example_builds_a_pyramid_without_making_a_video(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """
     Run under another name than ``__main__``, the file builds its pyramid and leaves the
-    video unmade.
+    video unmade, whether or not a video it made before lies next to it.
     """
+    made: list[Path] = []
+    monkeypatch.setattr(
+        VideoProduction,
+        "written_to",
+        lambda self, *, path: made.append(path),
+    )
     example = runpy.run_path(str(EXAMPLE), run_name="example")
     assert isinstance(example["pyramid"](), MintoPyramid)
-    assert not EXAMPLE.with_suffix(".mp4").exists()
+    assert made == []
 
 
 def test_the_example_makes_a_video_as_long_as_its_narration(tmp_path: Path) -> None:
