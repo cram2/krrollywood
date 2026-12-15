@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 from enum import Enum, IntEnum, StrEnum
-from typing import Self
 
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
+from typing_extensions import Self
 
 from krrollywood.deck.geometry import Length
 from krrollywood.theme import SyntaxColors, Theme

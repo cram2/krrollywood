@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
 from enum import Enum
-from typing import Self
 
 from krrood_image.color import Color
 from krrood_image.image import ColorImage
+from typing_extensions import Self
 
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace, Typeface
