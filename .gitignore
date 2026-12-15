@@ -4,3 +4,5 @@ __pycache__/
 uv.lock
 CLAUDE.local.md
 .claude/settings.local.json
+# The video the plugin's example makes when run
+claude-plugin/**/*.mp4

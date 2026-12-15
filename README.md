@@ -278,6 +278,38 @@ VideoProduction(storyboard=storyboard).written_to(path=Path("pyramid.mp4"))
 `test/test_pyramid_storyboard.py` makes a video of a small pyramid this way, and
 `test/manim_drawing/test_pyramid_paintings.py` makes one in the animated look.
 
+### A pyramid built by chatting with Claude
+
+The repository is also a Claude Code plugin marketplace. Its plugin, `krrollywood`, has
+the skill `pyramid-video`. The skill builds a pyramid with you in conversation, in this
+order:
+
+1. Who the audience is.
+2. The situation, the complication and the question.
+3. The governing thought, then the key line.
+4. Each grouping, down to its evidence.
+
+It checks the principle's rules as the pyramid grows. It asks which look the video takes,
+and then writes the one Python file that makes the video. Install it in the project where
+your video lives:
+
+```
+/plugin marketplace add cram2/krrollywood
+/plugin install krrollywood@krrollywood
+```
+
+Then start it with `/krrollywood:pyramid-video`, or ask Claude to plan a video as a
+pyramid. The skill is in `claude-plugin/skills/pyramid-video`. Its `example_video.py`
+is the shape of the file it writes, and `test/test_claude_plugin.py` makes a video of
+it.
+
+Like krrood's other skills, the skill is code. `PyramidVideoSkill` in `agent_skills.py`
+subclasses krrood's `Skill`, and each step of the conversation is a `Section` of rules.
+These rules name the package's classes as `CodeReference`s, so a renamed class breaks the
+skill rather than leaving it stale. `krrood skills` writes its `SKILL.md`, and
+`krrood skills --check`, which the tests workflow runs on every pull request, fails when that file was edited by hand or not
+regenerated.
+
 ## Size
 
 Sizes are `krrood.units.DataSize` and bit rates `krrood.units.BitRate` (`DataSize.from_bytes(count=40_000)`,

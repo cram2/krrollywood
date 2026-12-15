@@ -1,0 +1,14 @@
+{
+  "name": "krrollywood",
+  "description": "Claude Code plugins for making narrated, subtitled videos with krrollywood.",
+  "owner": {
+    "name": "cram2"
+  },
+  "plugins": [
+    {
+      "name": "krrollywood",
+      "source": "./claude-plugin",
+      "description": "Build a video's message as a Minto pyramid by chatting, then write the Python file that makes the video with krrollywood."
+    }
+  ]
+}
