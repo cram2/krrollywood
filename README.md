@@ -212,6 +212,26 @@ voice's own speed, for one the viewer needs time to follow. To time steps of a s
 to the narration, measure the lines with `NarratedLine.start_times`. `Narration.report()` prints when each line
 starts and how much silence follows it.
 
+## Pyramids
+
+`pyramid` holds a message built by the Minto Pyramid Principle, for a video's own file to
+build and turn into scenes; it draws nothing itself. A `MintoPyramid` is a
+`PyramidIntroduction` (`situation`, `complication`, `question`) and its
+`governing_thought`, the answer to that question. Every `SummarisingIdea` sums up the
+`IdeaGrouping` under it (`support`), which answers the `question` the idea raises; the
+grouping under the governing thought is the `key_line`. A grouping is either
+
+- a `DeductiveGrouping`, a chain whose last idea (`conclusion`) follows from the ones
+  before (`premises`), or
+- an `InductiveGrouping`, ideas of one `kind` (a plural noun, such as "reasons") in an
+  `InductiveOrder`: `TIME`, `STRUCTURE` or `DEGREE`.
+
+An `EvidencedIdea` sits at the bottom and carries the `PyramidEvidence` a scene can show.
+`reading_order` gives every idea from the top down and left to right, and
+`evidenced_ideas` the bottom ones alone. A grouping of fewer than two ideas raises
+`TooFewSupportingIdeas`, and an idea placed twice `IdeaInTwoPlaces`; whether a grouping
+leaves nothing out and repeats nothing (MECE) stays the author's judgment.
+
 ## Size
 
 Sizes are `krrood.units.DataSize` and bit rates `krrood.units.BitRate` (`DataSize.from_bytes(count=40_000)`,

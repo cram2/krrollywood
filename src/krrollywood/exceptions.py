@@ -15,6 +15,7 @@ from typing_extensions import TYPE_CHECKING
 if TYPE_CHECKING:
     from krrollywood.frame import Resolution
     from krrollywood.narration import NarratedLine
+    from krrollywood.pyramid import PyramidIdea
 
 
 @dataclass(kw_only=True)
@@ -218,3 +219,60 @@ class BeatMiscount(DataclassException):
         :return: How to put it right.
         """
         return "Play one beat per line, or write one line per beat."
+
+
+@dataclass(kw_only=True)
+class TooFewSupportingIdeas(DataclassException):
+    """
+    Raised when a point would be supported by a group of fewer than two ideas, which
+    groups nothing: the point and a lone idea would say the same thing.
+    """
+
+    question: str
+    """
+    The question the group would answer.
+    """
+
+    ideas: tuple[PyramidIdea, ...]
+    """
+    The ideas it was given.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What went wrong.
+        """
+        return f'"{self.question}" is answered by {len(self.ideas)} idea(s), not two or more'
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to put it right.
+        """
+        return (
+            "Give the point at least two ideas under it, or let a lone idea take the "
+            "point's place."
+        )
+
+
+@dataclass(kw_only=True)
+class IdeaInTwoPlaces(DataclassException):
+    """
+    Raised when one idea stands in two places of a pyramid, which says it twice.
+    """
+
+    idea: PyramidIdea
+    """
+    The idea placed twice.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What went wrong.
+        """
+        return f'"{self.idea.statement[:40]}" stands in two places of the pyramid'
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to put it right.
+        """
+        return "Keep the idea where it supports its point best and remove the other."
