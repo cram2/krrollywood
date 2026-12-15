@@ -94,6 +94,13 @@ class PowerPointRenderer(Renderer):
         return 6
 
     @classproperty
+    def template_page_color(cls) -> str:
+        """
+        The page colour of python-pptx's default template, as hexadecimal RGB.
+        """
+        return "FFFFFF"
+
+    @classproperty
     def video_media_type(cls) -> str:
         """
         The media type of the embedded videos.
@@ -115,6 +122,11 @@ class PowerPointRenderer(Renderer):
     def start_slide(self, *, slide: Slide) -> None:
         layout = self.presentation.slide_layouts[PowerPointRenderer.blank_layout_index]
         self.current_slide = self.presentation.slides.add_slide(layout)
+        page_color = self.hexadecimal(color=DeckColor.PAGE)
+        if page_color != PowerPointRenderer.template_page_color:
+            background = self.current_slide.background.fill
+            background.solid()
+            background.fore_color.rgb = RGBColor.from_string(page_color)
 
     def finish_slide(self, *, slide: Slide) -> None:
         notes = slide.speaker_notes()

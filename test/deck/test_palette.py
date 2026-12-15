@@ -89,3 +89,19 @@ def test_a_deck_in_another_theme_writes_in_its_colours(tmp_path: Path):
     }
     assert colours["Title"] == theme.accent.to_hexadecimal(prefix="")
     assert colours["body"] == theme.text.to_hexadecimal(prefix="")
+
+
+def test_power_point_paints_each_slide_in_the_page_colour(tmp_path: Path):
+    """
+    A deck in the dark theme writes its slides on that theme's page colour, not on the
+    template's white, so its light text can be read.
+    """
+    theme = VideoTheme.dark()
+    slide = BulletSlide(
+        title="Title", paragraphs=Paragraph.bullet_points(texts=["body"])
+    )
+    deck = Deck(title="", author="", slides=[slide], theme=theme)
+    path = tmp_path / "deck.pptx"
+    PowerPointRenderer(deck=deck, path=path).render()
+    background = Presentation(path).slides[0].background.fill
+    assert str(background.fore_color.rgb) == theme.page.to_hexadecimal(prefix="")
