@@ -83,9 +83,8 @@ class TestFormulaTypesetting:
         """
         (formula,) = formula_deck.slides[0].items
         larger = replace(formula, font_size=2 * formula.font_size)
-        natural_size = formula.typeset(color=THEME.text).natural_size
-        assert larger.displayed_area(natural_size=natural_size).width == pytest.approx(
-            2 * formula.displayed_area(natural_size=natural_size).width
+        assert larger.displayed_area().width == pytest.approx(
+            2 * formula.displayed_area().width
         )
 
     def test_formula_too_wide_for_its_area_is_scaled_down(self, *, formula_deck: Deck):
@@ -94,9 +93,7 @@ class TestFormulaTypesetting:
         """
         (formula,) = formula_deck.slides[0].items
         narrow = replace(formula, area=Rectangle(left=1, top=1, width=0.5, height=2))
-        natural_size = formula.typeset(color=THEME.text).natural_size
-        displayed = narrow.displayed_area(natural_size=natural_size)
-        assert displayed.width == pytest.approx(narrow.area.width)
+        assert narrow.displayed_area().width == pytest.approx(narrow.area.width)
 
     # %% rendering
 
@@ -119,7 +116,4 @@ class TestFormulaTypesetting:
         (shape,) = Presentation(path).slides[0].shapes
         (formula,) = formula_deck.slides[0].items
         assert shape.shape_type == MSO_SHAPE_TYPE.PICTURE
-        typeset = formula.typeset(
-            color=formula_deck.resolved_color(color=formula.color)
-        )
-        assert shape.image.blob == typeset.raster_image.read_bytes()
+        assert shape.image.blob == formula.typeset_formula.raster_image.read_bytes()

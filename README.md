@@ -367,7 +367,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
-| `style` | `DeckColor` roles, `DeckPalette`, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
+| `style` | `DeckPalette`, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |
 | `power_point`, `pdf` | the renderers |
@@ -377,11 +377,13 @@ Inside any string, not nested: `{b:bold}` `{i:italic}` `{a:alert red}`
 `{s:structure blue bold}` `{m:monospace}` `{y:math symbol font}` `{t:todo marker}`.
 
 A deck draws in a `VideoTheme`, `Deck.theme`, the same one videos take, and
-`VideoTheme.uni_bremen()` by default. An element's colour is a `style.DeckColor` role
-(`TEXT`, `ACCENT`, `ALERT`, …) that the deck resolves against its theme, or a
-`krrood_image.color.Color` of its own, such as a diagram node's fill. The few colours
-only a deck draws (the title slide's band, faded contents entries, the divider heading,
-to-do notes, diagram lines and labels) are its `Deck.palette`, a `style.DeckPalette`.
+`VideoTheme.uni_bremen()` by default. What the deck lays out itself (the title bar and
+footer, the title slide, the table of contents, section dividers, take-aways, code
+blocks, to-do notes and markup spans) is coloured from that theme and from `Deck.palette`,
+a `style.DeckPalette` holding the few colours only a deck draws. Colours are
+`krrood_image.color.Color` values. An element you make yourself, such as a `Paragraph`
+or a `Box`, has no deck yet, so it defaults to the Uni Bremen colours: in another theme,
+give it the theme's, as in `Paragraph(text=..., color=theme.text)`.
 
 - A page is 13.333 × 7.5 in; every coordinate is in inches from the top left.
 - The title bar is at the top and the footer (page number, section navigation, logo)

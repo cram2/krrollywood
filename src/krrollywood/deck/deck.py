@@ -7,13 +7,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from krrood_image.color import Color
-
 from krrollywood.deck.assets import Asset
 from krrollywood.deck.elements import Arrow, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
 from krrollywood.deck.slides import Slide
-from krrollywood.deck.style import DeckColor, DeckPalette, VerticalAnchor
+from krrollywood.deck.style import DeckPalette, VerticalAnchor
 from krrollywood.theme import VideoTheme
 
 # %% page decoration
@@ -90,16 +88,20 @@ class PageDecoration:
         page_number: int,
         sections: list[str],
         page_size: Size,
+        theme: VideoTheme,
     ) -> list[Element]:
         """
         :param slide: The slide being decorated.
         :param page_number: The number of the slide in the deck, starting at 1.
         :param sections: The sections of the footer navigation.
         :param page_size: The size of the page.
+        :param theme: The theme of the deck.
         :return: The title, the footer rule, page number, navigation and logo.
         """
-        title = Paragraph(text=slide.title, space_after=0, color=DeckColor.ACCENT)
-        page_number_paragraph = Paragraph(text=f"{{s:{page_number}}}", space_after=0)
+        title = Paragraph(text=slide.title, space_after=0, color=theme.accent)
+        page_number_paragraph = Paragraph(
+            text=f"{{s:{page_number}}}", space_after=0, color=theme.text
+        )
         return [
             TextFrame(
                 area=self.title_area,
@@ -110,7 +112,7 @@ class PageDecoration:
             Arrow(
                 start=Position(x=0, y=self.footer_rule_top),
                 end=Position(x=page_size.width, y=self.footer_rule_top),
-                color=DeckColor.ACCENT,
+                color=theme.accent,
                 line_width=self.footer_rule_width,
                 has_head=False,
             ),
@@ -119,15 +121,18 @@ class PageDecoration:
                 paragraphs=[page_number_paragraph],
                 font_size=self.footer_font_size,
             ),
-            *self.navigation(sections=sections, active_section=slide.section),
+            *self.navigation(
+                sections=sections, active_section=slide.section, theme=theme
+            ),
             Picture(path=self.logo, position=self.logo_position, width=self.logo_width),
         ]
 
     def navigation(
-        self, *, sections: list[str], active_section: str | None
+        self, *, sections: list[str], active_section: str | None, theme: VideoTheme
     ) -> list[TextFrame]:
         """
-        :return: The section names side by side, the active one in the accent colour.
+        :return: The section names side by side, the active one in the accent colour
+            of *theme*, the others in its muted colour.
         """
         area = self.first_section_area
         return [
@@ -142,9 +147,9 @@ class PageDecoration:
                     Paragraph(
                         text=section,
                         space_after=0,
-                        color=DeckColor.ACCENT
+                        color=theme.accent
                         if section == active_section
-                        else DeckColor.MUTED,
+                        else theme.muted,
                     )
                 ],
                 font_size=self.footer_font_size,
@@ -194,23 +199,13 @@ class Deck:
 
     theme: VideoTheme = field(default_factory=VideoTheme.uni_bremen)
     """
-    The colours the roles of :class:`DeckColor` have, shared with videos.
+    The colours the slides are drawn in, shared with videos.
     """
 
     palette: DeckPalette = field(default_factory=DeckPalette.uni_bremen)
     """
-    The colours of the roles only a deck draws.
+    The colours only a deck draws.
     """
-
-    def resolved_color(self, *, color: Color | DeckColor) -> Color:
-        """
-        :param color: A role, or a colour of its own.
-        :return: The colour the role has in this deck's theme and palette, or *color*
-            itself.
-        """
-        if isinstance(color, DeckColor):
-            return color.resolved(theme=self.theme, palette=self.palette)
-        return color
 
     def page_elements(self, *, slide: Slide, page_number: int) -> list[Element]:
         """
@@ -218,7 +213,9 @@ class Deck:
         :param page_number: The number of *slide* in the deck, starting at 1.
         :return: Everything drawn on the page of *slide*, in drawing order.
         """
-        content = slide.elements(page_size=self.page_size)
+        content = slide.elements(
+            page_size=self.page_size, theme=self.theme, palette=self.palette
+        )
         if not slide.has_page_decoration:
             return content
         decoration = self.decoration.elements(
@@ -226,5 +223,6 @@ class Deck:
             page_number=page_number,
             sections=self.sections,
             page_size=self.page_size,
+            theme=self.theme,
         )
         return [*decoration, *content]

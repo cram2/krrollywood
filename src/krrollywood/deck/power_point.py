@@ -21,7 +21,7 @@ from typing_extensions import TYPE_CHECKING
 from krrood.patterns.classproperty import classproperty
 
 from krrollywood.deck.renderer import Renderer
-from krrollywood.deck.style import Alignment, DeckColor, Typeface, VerticalAnchor
+from krrollywood.deck.style import Alignment, Typeface, VerticalAnchor
 
 if TYPE_CHECKING:
     from pptx.presentation import Presentation as PresentationDocument
@@ -122,7 +122,7 @@ class PowerPointRenderer(Renderer):
     def start_slide(self, *, slide: Slide) -> None:
         layout = self.presentation.slide_layouts[PowerPointRenderer.blank_layout_index]
         self.current_slide = self.presentation.slides.add_slide(layout)
-        page_color = self.hexadecimal(color=DeckColor.PAGE)
+        page_color = self.deck.theme.page.to_hexadecimal(prefix="")
         if page_color != PowerPointRenderer.template_page_color:
             background = self.current_slide.background.fill
             background.solid()
@@ -178,7 +178,9 @@ class PowerPointRenderer(Renderer):
         target.line_spacing = Pt(font_size * paragraph.line_spacing)
         target.space_after = Pt(paragraph.space_after)
         self.write_bullet(target=target, paragraph=paragraph, font_size=font_size)
-        for run in paragraph.markup.runs():
+        for run in paragraph.markup.runs(
+            theme=self.deck.theme, palette=self.deck.palette
+        ):
             self.write_run(
                 target=target, run=run, font_size=font_size, underline=underline
             )
@@ -200,7 +202,8 @@ class PowerPointRenderer(Renderer):
         properties.set("indent", str(-Emu(Inches(offsets.text - offsets.bullet))))
         color = etree.SubElement(properties, qn("a:buClr"))
         etree.SubElement(color, qn("a:srgbClr")).set(
-            "val", self.hexadecimal(color=paragraph.level.color)
+            "val",
+            paragraph.level.color(theme=self.deck.theme).to_hexadecimal(prefix=""),
         )
         relative_size = str(int(paragraph.level.relative_size * 100000))
         etree.SubElement(properties, qn("a:buSzPct")).set("val", relative_size)
@@ -228,7 +231,7 @@ class PowerPointRenderer(Renderer):
         font.name = run.typeface.power_point
         font.bold = run.bold
         font.italic = run.italic
-        font.color.rgb = RGBColor.from_string(self.hexadecimal(color=run.color))
+        font.color.rgb = RGBColor.from_string(run.color.to_hexadecimal(prefix=""))
         if underline:
             font.underline = True
 
@@ -269,10 +272,9 @@ class PowerPointRenderer(Renderer):
         )
 
     def draw_formula(self, *, formula: Formula) -> None:
-        typeset_formula = self.typeset_formula(formula=formula)
-        area = formula.displayed_area(natural_size=typeset_formula.natural_size)
+        area = formula.displayed_area()
         self.current_slide.shapes.add_picture(
-            str(typeset_formula.raster_image),
+            str(formula.typeset_formula.raster_image),
             Inches(area.left),
             Inches(area.top),
             Inches(area.width),
@@ -307,13 +309,13 @@ class PowerPointRenderer(Renderer):
         if box.fill:
             shape.fill.solid()
             shape.fill.fore_color.rgb = RGBColor.from_string(
-                self.hexadecimal(color=box.fill)
+                box.fill.to_hexadecimal(prefix="")
             )
         else:
             shape.fill.background()
         if box.outline:
             shape.line.color.rgb = RGBColor.from_string(
-                self.hexadecimal(color=box.outline)
+                box.outline.to_hexadecimal(prefix="")
             )
             shape.line.width = Pt(box.outline_width)
         else:
@@ -325,7 +327,9 @@ class PowerPointRenderer(Renderer):
             target = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
             target.alignment = self.horizontal_alignment(alignment=paragraph.alignment)
             target.line_spacing = Pt(box.font_size * paragraph.line_spacing)
-            for run in paragraph.markup.runs():
+            for run in paragraph.markup.runs(
+                theme=self.deck.theme, palette=self.deck.palette
+            ):
                 self.write_run(target=target, run=run, font_size=box.font_size)
 
     def draw_arrow(self, *, arrow: Arrow) -> None:
@@ -337,7 +341,7 @@ class PowerPointRenderer(Renderer):
             Inches(arrow.end.y),
         )
         connector.line.color.rgb = RGBColor.from_string(
-            self.hexadecimal(color=arrow.color)
+            arrow.color.to_hexadecimal(prefix="")
         )
         connector.line.width = Pt(arrow.line_width)
         if arrow.dashed:
@@ -387,7 +391,9 @@ class PowerPointRenderer(Renderer):
         paragraph = table.cell_paragraph(row_index=row_index, column_index=column_index)
         target = cell.text_frame.paragraphs[0]
         target.alignment = self.horizontal_alignment(alignment=paragraph.alignment)
-        for run in paragraph.markup.runs():
+        for run in paragraph.markup.runs(
+            theme=self.deck.theme, palette=self.deck.palette
+        ):
             self.write_run(target=target, run=run, font_size=table.font_size)
         self.write_cell_border(cell=cell, border=CellBorder.LEFT, width=0)
         self.write_cell_border(cell=cell, border=CellBorder.RIGHT, width=0)
@@ -423,5 +429,5 @@ class PowerPointRenderer(Renderer):
         line.set("w", str(int(Pt(width))))
         fill = etree.SubElement(line, qn("a:solidFill"))
         etree.SubElement(fill, qn("a:srgbClr")).set(
-            "val", self.hexadecimal(color=DeckColor.TEXT)
+            "val", self.deck.theme.text.to_hexadecimal(prefix="")
         )

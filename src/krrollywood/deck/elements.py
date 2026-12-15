@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 from krrood_image.color import Color
@@ -20,10 +21,11 @@ from krrollywood.deck.markup import Markup
 from krrollywood.deck.style import (
     Alignment,
     BulletLevel,
-    DeckColor,
+    DeckPalette,
     Rotation,
     VerticalAnchor,
 )
+from krrollywood.theme import VideoTheme
 
 if TYPE_CHECKING:
     from krrollywood.deck.renderer import Renderer
@@ -51,13 +53,16 @@ class CompositeElement(Element, ABC):
     """
 
     @abstractmethod
-    def parts(self) -> list[Element]:
+    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
         """
+        :param theme: The theme of the deck the element is drawn in.
+        :param palette: The colours only that deck draws.
         :return: The elements this one is made of, in drawing order.
         """
 
     def draw(self, *, renderer: Renderer) -> None:
-        for part in self.parts():
+        parts = self.parts(theme=renderer.deck.theme, palette=renderer.deck.palette)
+        for part in parts:
             part.draw(renderer=renderer)
 
 
@@ -85,7 +90,7 @@ class Paragraph:
     The space below the paragraph, in points.
     """
 
-    color: Color | DeckColor = DeckColor.TEXT
+    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
     """
     The text colour outside colouring spans.
     """
@@ -277,7 +282,7 @@ class Formula(Element):
     The font size the formula is set at, in points.
     """
 
-    color: Color | DeckColor = DeckColor.TEXT
+    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
     """
     The colour of the formula.
     """
@@ -292,18 +297,18 @@ class Formula(Element):
     The typesetter that renders the formula.
     """
 
-    def typeset(self, *, color: Color) -> TypesetFormula:
+    @cached_property
+    def typeset_formula(self) -> TypesetFormula:
         """
-        :param color: The colour :attr:`color` has in the deck it is drawn in.
-        :return: The formula rendered to image files in that colour.
+        The formula rendered to image files.
         """
-        return self.typesetter.typeset(latex=self.latex, color=color)
+        return self.typesetter.typeset(latex=self.latex, color=self.color)
 
-    def displayed_area(self, *, natural_size: Size) -> Rectangle:
+    def displayed_area(self) -> Rectangle:
         """
-        :param natural_size: The size of the typeset formula at its natural font size.
         :return: The area the formula is drawn in.
         """
+        natural_size = self.typeset_formula.natural_size
         scale = min(
             self.font_size / TypesetFormula.natural_font_size,
             self.area.width / natural_size.width,
@@ -344,12 +349,12 @@ class Box(Element):
     The markup of the text; each line break starts a new centred line.
     """
 
-    fill: Color | DeckColor | None = DeckColor.PAGE
+    fill: Color | None = field(default_factory=lambda: VideoTheme.uni_bremen().page)
     """
     The fill colour, or ``None`` for a transparent box.
     """
 
-    outline: Color | DeckColor | None = DeckColor.TEXT
+    outline: Color | None = field(default_factory=lambda: VideoTheme.uni_bremen().text)
     """
     The outline colour, or ``None`` for no outline.
     """
@@ -374,7 +379,7 @@ class Box(Element):
     The font size of the text, in points.
     """
 
-    text_color: Color | DeckColor = DeckColor.TEXT
+    text_color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
     """
     The colour of the text outside colouring spans.
     """
@@ -445,7 +450,7 @@ class Arrow(Element):
     Where the line ends, at the tip of the arrowhead.
     """
 
-    color: Color | DeckColor = DeckColor.TEXT
+    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
     """
     The line colour.
     """
