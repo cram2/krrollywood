@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 from dataclasses import dataclass, field
 from functools import cached_property
 from urllib.request import pathname2url
@@ -230,6 +231,8 @@ class PDFRenderer(Renderer):
             styled = escape(run.text)
             match run.typeface:
                 case Typeface.MONOSPACE:
+                    # reportlab collapses runs of spaces; code keeps them.
+                    styled = re.sub(r" (?= )", "&nbsp;", styled)
                     face = FontVariant.REGULAR.font_name(typeface=Typeface.MONOSPACE)
                     styled = f'<font face="{face}">{styled}</font>'
                 case Typeface.SYMBOL:

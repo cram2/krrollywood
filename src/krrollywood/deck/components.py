@@ -283,6 +283,8 @@ class CodeBlock(CompositeElement):
             line = "".join(piece.text for piece in pieces)
             body = line.lstrip(" ")
             if not body:
+                if not paragraphs:
+                    continue
                 paragraphs[-1] = replace(
                     paragraphs[-1],
                     space_after=self.font_size * self.blank_line_height,

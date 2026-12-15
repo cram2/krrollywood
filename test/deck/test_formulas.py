@@ -31,6 +31,16 @@ class TestFormulaTypesetting:
     Formulas compiled with LaTeX into SVG and PNG files.
     """
 
+    def test_a_colour_may_be_given_as_hexadecimal_rgb(
+        self, *, typesetter: FormulaTypesetter
+    ):
+        """
+        Like every other element, a formula takes any colour as hexadecimal RGB, not
+        only one of the palette.
+        """
+        typeset = typesetter.typeset(latex="x", color="FF0000")
+        assert typeset.vector_image.is_file()
+
     def test_vector_and_raster_images_have_the_same_shape(
         self, *, typesetter: FormulaTypesetter
     ):

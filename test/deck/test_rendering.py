@@ -15,6 +15,7 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from krrollywood.deck.deck import Deck
 from krrollywood.deck.exceptions import MissingFontFile
 from krrollywood.deck.fonts import FontFiles
+from krrollywood.deck.markup import Markup
 from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
 
@@ -35,6 +36,35 @@ def test_power_point_has_one_slide_per_slide_and_keeps_the_notes(
     assert presentation.core_properties.title == deck.title
     notes = presentation.slides[1].notes_slide.notes_text_frame.text
     assert notes == deck.slides[1].speaker_notes()
+
+
+def test_power_point_table_cells_list_their_borders_before_their_fill(
+    deck: Deck, tmp_path: Path
+):
+    """
+    OOXML puts a table cell's border lines before its fill; PowerPoint offers to repair
+    a file whose cells have them the other way round.
+    """
+    path = tmp_path / "deck.pptx"
+    PowerPointRenderer(deck=deck, path=path).render()
+    tables = [
+        shape.table
+        for slide in Presentation(path).slides
+        for shape in slide.shapes
+        if shape.has_table
+    ]
+    assert tables
+    for table in tables:
+        for row in table.rows:
+            for cell in row.cells:
+                children = [
+                    child.tag.rpartition("}")[2] for child in cell._tc.get_or_add_tcPr()
+                ]
+                assert children.index("noFill") > max(
+                    index
+                    for index, child in enumerate(children)
+                    if child.startswith("ln")
+                )
 
 
 def test_power_point_embeds_videos(video_deck: Deck, tmp_path: Path):
@@ -66,6 +96,15 @@ def test_pdf_has_one_page_per_slide(deck: Deck, tmp_path: Path):
     renderer.render()
     assert renderer.path.is_file()
     assert renderer.canvas.getPageNumber() - 1 == len(deck.slides)
+
+
+def test_pdf_keeps_repeated_spaces_in_monospace(deck: Deck, tmp_path: Path):
+    """
+    Code keeps the spaces that align it, which reportlab would otherwise collapse.
+    """
+    renderer = PDFRenderer(deck=deck, path=tmp_path / "deck.pdf")
+    text = renderer.reportlab_markup(markup=Markup(text="{m:x  =  1}"), underline=False)
+    assert "x&nbsp; =&nbsp; 1" in text
 
 
 def test_a_missing_font_file_is_reported(deck: Deck, tmp_path: Path):

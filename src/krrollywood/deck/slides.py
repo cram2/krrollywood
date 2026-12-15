@@ -268,9 +268,10 @@ class TitleSlide(Slide):
             space_below_person = 22 if index == len(self.people) - 1 else 14
             paragraphs.append(
                 self.centered_paragraph(
-                    text=f"{{b:{person.name}}}",
+                    text=person.name,
                     space_after=4 if person.role else space_below_person,
                     font_size=self.layout.name_font_size,
+                    bold=True,
                 )
             )
             if person.role:
@@ -294,15 +295,16 @@ class TitleSlide(Slide):
         return paragraphs
 
     def centered_paragraph(
-        self, *, text: str, space_after: float, font_size: float
+        self, *, text: str, space_after: float, font_size: float, bold: bool = False
     ) -> Paragraph:
         """
-        :return: A centred paragraph in the structure blue.
+        :return: A centred paragraph in the structure blue, all bold if *bold*.
         """
         return Paragraph(
             text=text,
             space_after=space_after,
             color=Color.BLUE,
+            bold=bold,
             font_size=font_size,
             alignment=Alignment.CENTER,
         )
@@ -310,9 +312,10 @@ class TitleSlide(Slide):
     def content(self, *, page_size: Size) -> list[Element]:
         layout = self.layout
         course = self.centered_paragraph(
-            text=f"{{b:{self.course}}}",
+            text=self.course,
             space_after=0,
             font_size=layout.course_font_size,
+            bold=True,
         )
         elements = [
             Box(

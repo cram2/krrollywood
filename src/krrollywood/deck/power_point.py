@@ -360,7 +360,6 @@ class PowerPointRenderer(Renderer):
         """
         Fill *cell* with the content and rules of the cell of *table* it stands for.
         """
-        cell.fill.background()
         cell.margin_left = cell.margin_right = Inches(table.cell_padding)
         cell.margin_top = cell.margin_bottom = Inches(0)
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -381,6 +380,9 @@ class PowerPointRenderer(Renderer):
             border=CellBorder.BOTTOM,
             width=table.rule_width(boundary=row_index + 1),
         )
+        # After the borders: OOXML puts a cell's fill after its border lines, and
+        # python-pptx inserts the fill in that order only if the borders exist.
+        cell.fill.background()
 
     def write_cell_border(
         self, *, cell: _Cell, border: CellBorder, width: float

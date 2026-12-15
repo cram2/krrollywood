@@ -19,7 +19,6 @@ from krrood.patterns.classproperty import classproperty
 from krrollywood.deck.assets import Asset
 from krrollywood.deck.exceptions import FormulaTypesettingFailure, MissingLatexTool
 from krrollywood.deck.geometry import Length, Size
-from krrollywood.deck.style import Color
 
 # %% tools
 
@@ -137,15 +136,15 @@ class FormulaTypesetter:
     The resolution of the PNG files, in dots per inch.
     """
 
-    def typeset(self, *, latex: str, color: Color) -> TypesetFormula:
+    def typeset(self, *, latex: str, color: str) -> TypesetFormula:
         """
         :param latex: The formula as LaTeX math, without dollar signs.
-        :param color: The colour of the formula.
+        :param color: The colour of the formula, as hexadecimal RGB.
         :return: The rendered formula, typeset now or read from the cache.
         """
         document = (
             self.template.read_text()
-            .replace(TemplatePlaceholder.COLOR, color.value)
+            .replace(TemplatePlaceholder.COLOR, str(color))
             .replace(TemplatePlaceholder.FORMULA, latex)
         )
         key = hashlib.sha256(

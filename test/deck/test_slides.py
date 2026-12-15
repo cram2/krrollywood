@@ -11,6 +11,8 @@ from krrollywood.deck.deck import Deck
 from krrollywood.deck.elements import Paragraph, TextFrame
 from krrollywood.deck.geometry import Rectangle
 from krrollywood.deck.slides import (
+    Person,
+    TitleSlide,
     ContentSlide,
     PlainSlide,
     TableOfContentsEntry,
@@ -101,3 +103,21 @@ def test_footer_highlights_the_slides_section():
         Color.GRAY,
         Color.BLUE,
     ]
+
+
+def test_title_slide_keeps_the_markup_of_a_name():
+    """
+    A name is set in bold without wrapping it in a span, so markup inside it, which
+    cannot nest, still applies.
+    """
+    slide = TitleSlide(
+        title="t",
+        course="c",
+        people=[Person(name="{i:Dr.} Ada")],
+        place="p",
+        date="d",
+    )
+    name = slide.people_paragraphs()[0]
+    italic, plain = name.markup.runs()
+    assert (italic.text, italic.italic, italic.bold) == ("Dr.", True, True)
+    assert (plain.text, plain.italic, plain.bold) == (" Ada", False, True)

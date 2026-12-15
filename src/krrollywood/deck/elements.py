@@ -277,7 +277,7 @@ class Formula(Element):
     The font size the formula is set at, in points.
     """
 
-    color: Color = Color.BLACK
+    color: str = Color.BLACK
     """
     The colour of the formula.
     """

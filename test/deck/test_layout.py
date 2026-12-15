@@ -138,6 +138,19 @@ def test_code_block_keeps_indentation_and_widens_the_gap_at_blank_lines():
     assert second.indent == pytest.approx(4 * character_width)
 
 
+def test_code_block_skips_blank_lines_before_the_code():
+    """
+    A line of spaces before the first line of code adds nothing, rather than widening
+    a gap after a line that does not exist.
+    """
+    code = CodeBlock(
+        area=Rectangle(left=0, top=0, width=5, height=2),
+        source_code="    \n    def f():\n        return 1\n",
+    )
+    first, second = code.code_paragraphs()
+    assert second.indent > first.indent
+
+
 def test_todo_note_grows_by_one_line_per_line_of_text():
     """
     Text one character longer than a line makes the note one line taller.
