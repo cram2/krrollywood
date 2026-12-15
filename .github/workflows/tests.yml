@@ -15,10 +15,18 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - name: Install cairo and pango, which Manim draws animated scenes with
-        run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev
-      - name: Install the package, its animated scenes and its test dependencies
-        run: uv sync --extra dev --extra animation
+      - name: Install cairo and pango, which Manim draws animated scenes with, and the fonts decks are written in
+        run: >-
+          sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev
+          fonts-liberation fonts-dejavu-core
+      - name: Install the TeX that deck formulas are typeset with
+        # Only what the formula template needs: texlive-latex-extra holds its document
+        # class, standalone, and brings amsmath, amssymb and xcolor with it.
+        run: >-
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra dvisvgm
+          dvipng
+      - name: Install the package, its animated scenes, its decks and its test dependencies
+        run: uv sync --extra dev --extra animation --extra deck
       - name: Check the code against the rules that have a checker
         run: uv run krrood check --all-lines $(git ls-files '*.py')
       - name: Check the generated skills
