@@ -12,8 +12,9 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
 
-from krrollywood.deck.style import Color, Typeface
+from krrollywood.deck.style import DeckColor, Typeface
 
 # %% styled text
 
@@ -29,9 +30,9 @@ class TextRun:
     The characters of the run.
     """
 
-    color: str
+    color: Color | DeckColor
     """
-    The text colour as hexadecimal RGB, usually a :class:`~krrollywood.deck.style.Color`.
+    The text colour: a role of the deck's theme, or a colour of its own.
     """
 
     bold: bool = False
@@ -57,7 +58,7 @@ class MarkupStyle(StrEnum):
 
     ALERT = "a"
     """
-    Alert red.
+    In the alert colour.
     """
 
     BOLD = "b"
@@ -77,7 +78,7 @@ class MarkupStyle(StrEnum):
 
     STRUCTURE = "s"
     """
-    Bold in the structure blue.
+    Bold in the accent colour.
     """
 
     SYMBOL = "y"
@@ -87,7 +88,7 @@ class MarkupStyle(StrEnum):
 
     TODO = "t"
     """
-    Bold in the to-do orange.
+    Bold in the to-do colour.
     """
 
     CODE_KEYWORD = "k"
@@ -122,7 +123,7 @@ class MarkupStyle(StrEnum):
         """
         match self:
             case MarkupStyle.ALERT:
-                return replace(run, color=Color.ALERT)
+                return replace(run, color=DeckColor.ALERT)
             case MarkupStyle.BOLD:
                 return replace(run, bold=True)
             case MarkupStyle.ITALIC:
@@ -130,32 +131,34 @@ class MarkupStyle(StrEnum):
             case MarkupStyle.MONOSPACE:
                 return replace(run, typeface=Typeface.MONOSPACE)
             case MarkupStyle.STRUCTURE:
-                return replace(run, color=Color.BLUE, bold=True)
+                return replace(run, color=DeckColor.ACCENT, bold=True)
             case MarkupStyle.SYMBOL:
                 return replace(run, typeface=Typeface.SYMBOL)
             case MarkupStyle.TODO:
-                return replace(run, color=Color.TODO, bold=True)
+                return replace(run, color=DeckColor.TODO, bold=True)
             case MarkupStyle.CODE_KEYWORD:
                 return replace(
-                    run, color=Color.CODE_KEYWORD, typeface=Typeface.MONOSPACE
+                    run, color=DeckColor.CODE_KEYWORD, typeface=Typeface.MONOSPACE
                 )
             case MarkupStyle.CODE_STRING:
                 return replace(
-                    run, color=Color.CODE_STRING, typeface=Typeface.MONOSPACE
+                    run, color=DeckColor.CODE_STRING, typeface=Typeface.MONOSPACE
                 )
             case MarkupStyle.CODE_COMMENT:
                 return replace(
                     run,
-                    color=Color.CODE_COMMENT,
+                    color=DeckColor.CODE_COMMENT,
                     italic=True,
                     typeface=Typeface.MONOSPACE,
                 )
             case MarkupStyle.CODE_NUMBER:
                 return replace(
-                    run, color=Color.CODE_NUMBER, typeface=Typeface.MONOSPACE
+                    run, color=DeckColor.CODE_NUMBER, typeface=Typeface.MONOSPACE
                 )
             case MarkupStyle.CODE_NAME:
-                return replace(run, color=Color.CODE_NAME, typeface=Typeface.MONOSPACE)
+                return replace(
+                    run, color=DeckColor.CODE_NAME, typeface=Typeface.MONOSPACE
+                )
 
 
 # %% parsing
@@ -172,9 +175,9 @@ class Markup:
     The markup.
     """
 
-    color: str = Color.BLACK
+    color: Color | DeckColor = DeckColor.TEXT
     """
-    The colour of the text outside colouring spans, as hexadecimal RGB.
+    The colour of the text outside colouring spans.
     """
 
     bold: bool = False

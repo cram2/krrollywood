@@ -57,3 +57,24 @@ def test_footage_colours_do_not_depend_on_the_theme() -> None:
     neutral, dark = VideoTheme.neutral(), VideoTheme.dark()
     assert neutral.footage_text == dark.footage_text
     assert neutral.footage_badge == dark.footage_badge
+
+
+def test_the_uni_bremen_theme_is_the_lecture_look() -> None:
+    """
+    The Uni Bremen theme writes black on white, with its structure blue as the accent
+    and its dark red for alerts.
+    """
+    theme = VideoTheme.uni_bremen()
+    assert theme.page.to_hexadecimal() == "#FFFFFF"
+    assert theme.text.to_hexadecimal() == "#000000"
+    assert theme.accent.to_hexadecimal() == "#144F78"
+    assert theme.alert.to_hexadecimal() == "#8C021F"
+
+
+def test_code_comments_are_muted_in_the_neutral_and_dark_themes() -> None:
+    """
+    The neutral and dark themes write code comments in their muted colour, as before
+    comments had a colour of their own.
+    """
+    for theme in (VideoTheme.neutral(), VideoTheme.dark()):
+        assert theme.syntax.comment == theme.muted

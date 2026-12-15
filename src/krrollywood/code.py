@@ -224,7 +224,7 @@ class CodeTypesetting:
             Token.STRING: self.theme.syntax.string,
             Token.NUMBER: self.theme.syntax.number,
             Token.KEYWORD: self.theme.syntax.keyword,
-            Token.COMMENT: self.theme.muted,
+            Token.COMMENT: self.theme.syntax.comment,
             Token.NAME: self.theme.text,
             Token.PUNCTUATION: self.theme.muted,
         }[token]

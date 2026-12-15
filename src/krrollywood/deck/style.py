@@ -1,5 +1,5 @@
 """
-The colours, typefaces, bullets and alignments of the Uni Bremen lecture look.
+The colour roles, typefaces, bullets and alignments of a lecture deck.
 """
 
 from __future__ import annotations
@@ -8,136 +8,213 @@ from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
 
 from krrollywood.deck.geometry import Length
+from krrollywood.theme import VideoTheme
 
 # %% colours
 
 
-class Color(StrEnum):
+@dataclass(frozen=True, kw_only=True)
+class DeckPalette:
     """
-    The palette, as hexadecimal RGB values without a leading ``#``.
-    """
-
-    BLACK = "000000"
-    """
-    Body text, outlines and table rules.
+    The colours only a deck draws, beside those of its
+    :class:`~krrollywood.theme.VideoTheme`.
     """
 
-    WHITE = "FFFFFF"
-    """
-    The page background and the default fill of boxes.
-    """
-
-    BLUE = "144F78"
-    """
-    The structure colour: titles, level-one bullets, the title bar and the footer rule.
-    """
-
-    LIGHT_BLUE = "ABDBF4"
+    band: Color
     """
     The logo band of the title slide.
     """
 
-    FADED_BLUE = "B4C6D6"
+    faded_accent: Color
     """
     The entries of the inactive sections in a table of contents.
     """
 
-    ALERT = "8C021F"
-    """
-    Alerted text.
-    """
-
-    TODO = "C2410C"
-    """
-    The text and outline of a to-do note.
-    """
-
-    TODO_FILL = "FFF1B8"
-    """
-    The fill of a to-do note.
-    """
-
-    GRAY = "6B6B6B"
-    """
-    The inactive sections in the footer navigation.
-    """
-
-    DARK_GRAY = "555555"
-    """
-    Diagram arrows and captions.
-    """
-
-    LABEL_GRAY = "444444"
-    """
-    Diagram labels.
-    """
-
-    SLATE = "44546A"
+    divider_heading: Color
     """
     The heading of a section divider slide.
     """
 
-    CODE_BACKGROUND = "F3F3F3"
+    todo: Color
     """
-    The fill of a code block.
+    The text and outline of a to-do note.
     """
 
-    CODE_BORDER = "C8C8C8"
+    diagram_line: Color
+    """
+    Diagram arrows and captions.
+    """
+
+    diagram_label: Color
+    """
+    Diagram labels.
+    """
+
+    @classmethod
+    def uni_bremen(cls) -> DeckPalette:
+        """
+        :return: The colours of the University of Bremen's lecture decks, to go with
+            :meth:`~krrollywood.theme.VideoTheme.uni_bremen`.
+        """
+        return cls(
+            band=Color.from_hexadecimal(hexadecimal_color="#ABDBF4"),
+            faded_accent=Color.from_hexadecimal(hexadecimal_color="#B4C6D6"),
+            divider_heading=Color.from_hexadecimal(hexadecimal_color="#44546A"),
+            todo=Color.from_hexadecimal(hexadecimal_color="#C2410C"),
+            diagram_line=Color.from_hexadecimal(hexadecimal_color="#555555"),
+            diagram_label=Color.from_hexadecimal(hexadecimal_color="#444444"),
+        )
+
+
+class DeckColor(StrEnum):
+    """
+    What a part of a slide is drawn in, by its role; a deck resolves the role against
+    its theme and palette when it is drawn.
+    """
+
+    PAGE = "page"
+    """
+    The page background and the default fill of boxes.
+    """
+
+    TEXT = "text"
+    """
+    Body text, outlines and table rules.
+    """
+
+    MUTED = "muted"
+    """
+    The inactive sections in the footer navigation.
+    """
+
+    HAIRLINE = "hairline"
     """
     The outline of a code block.
     """
 
-    CODE_KEYWORD = "0033B3"
+    PANEL = "panel"
+    """
+    The fill of a code block.
+    """
+
+    MARKER = "marker"
+    """
+    The fill of a to-do note.
+    """
+
+    ACCENT = "accent"
+    """
+    The structure colour: titles, level-one bullets, the title bar and the footer rule.
+    """
+
+    ALERT = "alert"
+    """
+    Alerted text.
+    """
+
+    CODE_KEYWORD = "code_keyword"
     """
     Keywords and keyword constants in code.
     """
 
-    CODE_STRING = "067D17"
+    CODE_STRING = "code_string"
     """
     String literals in code.
     """
 
-    CODE_COMMENT = "8C8C8C"
+    CODE_COMMENT = "code_comment"
     """
     Comments in code.
     """
 
-    CODE_NUMBER = "1750EB"
+    CODE_NUMBER = "code_number"
     """
     Number literals in code.
     """
 
-    CODE_NAME = "00627A"
+    CODE_NAME = "code_name"
     """
     Built-in and function names in code.
     """
 
-    PALE_GREEN = "DDF0D8"
+    BAND = "band"
     """
-    A fill for boxes and diagram nodes.
-    """
-
-    PALE_PINK = "F6DCE0"
-    """
-    A fill for boxes and diagram nodes.
+    The logo band of the title slide.
     """
 
-    PALE_BLUE = "DCE7F3"
+    FADED_ACCENT = "faded_accent"
     """
-    A fill for boxes and diagram nodes.
-    """
-
-    PALE_YELLOW = "FFF4CC"
-    """
-    A fill for boxes and diagram nodes.
+    The entries of the inactive sections in a table of contents.
     """
 
-    PALE_PURPLE = "EADCF0"
+    DIVIDER_HEADING = "divider_heading"
     """
-    A fill for boxes and diagram nodes.
+    The heading of a section divider slide.
     """
+
+    TODO = "todo"
+    """
+    The text and outline of a to-do note.
+    """
+
+    DIAGRAM_LINE = "diagram_line"
+    """
+    Diagram arrows and captions.
+    """
+
+    DIAGRAM_LABEL = "diagram_label"
+    """
+    Diagram labels.
+    """
+
+    def resolved(self, *, theme: VideoTheme, palette: DeckPalette) -> Color:
+        """
+        :param theme: The theme of the deck being drawn.
+        :param palette: The colours only that deck draws.
+        :return: The colour this role has in them.
+        """
+        match self:
+            case DeckColor.PAGE:
+                return theme.page
+            case DeckColor.TEXT:
+                return theme.text
+            case DeckColor.MUTED:
+                return theme.muted
+            case DeckColor.HAIRLINE:
+                return theme.hairline
+            case DeckColor.PANEL:
+                return theme.panel
+            case DeckColor.MARKER:
+                return theme.marker
+            case DeckColor.ACCENT:
+                return theme.accent
+            case DeckColor.ALERT:
+                return theme.alert
+            case DeckColor.CODE_KEYWORD:
+                return theme.syntax.keyword
+            case DeckColor.CODE_STRING:
+                return theme.syntax.string
+            case DeckColor.CODE_COMMENT:
+                return theme.syntax.comment
+            case DeckColor.CODE_NUMBER:
+                return theme.syntax.number
+            case DeckColor.CODE_NAME:
+                return theme.syntax.call
+            case DeckColor.BAND:
+                return palette.band
+            case DeckColor.FADED_ACCENT:
+                return palette.faded_accent
+            case DeckColor.DIVIDER_HEADING:
+                return palette.divider_heading
+            case DeckColor.TODO:
+                return palette.todo
+            case DeckColor.DIAGRAM_LINE:
+                return palette.diagram_line
+            case DeckColor.DIAGRAM_LABEL:
+                return palette.diagram_label
 
 
 # %% typefaces
@@ -278,7 +355,7 @@ class BulletStyle:
     The bullet character.
     """
 
-    color: Color
+    color: DeckColor
     """
     The colour of the bullet character.
     """
@@ -294,17 +371,17 @@ class BulletLevel(BulletStyle, Enum):
     The nesting levels of bulleted paragraphs.
     """
 
-    FIRST = 0, "▶", Color.BLUE, 0.6
+    FIRST = 0, "▶", DeckColor.ACCENT, 0.6
     """
-    The outermost level, with a blue triangle.
+    The outermost level, with a triangle in the accent colour.
     """
 
-    SECOND = 1, "–", Color.BLACK, 1.0
+    SECOND = 1, "–", DeckColor.TEXT, 1.0
     """
     The second level, with an en dash.
     """
 
-    THIRD = 2, "•", Color.BLACK, 1.0
+    THIRD = 2, "•", DeckColor.TEXT, 1.0
     """
     The third level, with a round bullet.
     """

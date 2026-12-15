@@ -19,7 +19,7 @@ from krrollywood.typesetting import Typesetting
 class SyntaxColors:
     """
     What the kinds of piece of a line of code are written in, as an editor colours them;
-    names take the theme's text colour, punctuation and comments its muted one.
+    names take the theme's text colour, punctuation its muted one.
     """
 
     call: Color
@@ -45,6 +45,11 @@ class SyntaxColors:
     keyword: Color
     """
     A word of the language itself.
+    """
+
+    comment: Color
+    """
+    A comment.
     """
 
 
@@ -90,6 +95,11 @@ class VideoTheme:
     The one colour that marks what to look at, and how far the video has played.
     """
 
+    alert: Color
+    """
+    What a warning is written in.
+    """
+
     syntax: SyntaxColors
     """
     What code is coloured in.
@@ -113,12 +123,14 @@ class VideoTheme:
             panel=Color.from_hexadecimal(hexadecimal_color="#F6F7F9"),
             marker=Color.from_hexadecimal(hexadecimal_color="#FFEE8C"),
             accent=Color.from_hexadecimal(hexadecimal_color="#C85A19"),
+            alert=Color.from_hexadecimal(hexadecimal_color="#B42318"),
             syntax=SyntaxColors(
                 call=Color.from_hexadecimal(hexadecimal_color="#1D4ED8"),
                 class_name=Color.from_hexadecimal(hexadecimal_color="#6D28D9"),
                 string=Color.from_hexadecimal(hexadecimal_color="#15803D"),
                 number=Color.from_hexadecimal(hexadecimal_color="#B45309"),
                 keyword=Color.from_hexadecimal(hexadecimal_color="#BE123C"),
+                comment=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
             ),
         )
 
@@ -136,12 +148,40 @@ class VideoTheme:
             panel=Color.from_hexadecimal(hexadecimal_color="#161B22"),
             marker=Color.from_hexadecimal(hexadecimal_color="#4D3F12"),
             accent=Color.from_hexadecimal(hexadecimal_color="#F0883E"),
+            alert=Color.from_hexadecimal(hexadecimal_color="#F85149"),
             syntax=SyntaxColors(
                 call=Color.from_hexadecimal(hexadecimal_color="#5B8DEF"),
                 class_name=Color.from_hexadecimal(hexadecimal_color="#BC8CFF"),
                 string=Color.from_hexadecimal(hexadecimal_color="#3FB97A"),
                 number=Color.from_hexadecimal(hexadecimal_color="#E3B341"),
                 keyword=Color.from_hexadecimal(hexadecimal_color="#FF7B72"),
+                comment=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+            ),
+        )
+
+    @classmethod
+    def uni_bremen(cls) -> VideoTheme:
+        """
+        :return: Black text on a white page with the University of Bremen's structure
+            blue as the accent: the look of its lecture decks, so a video can match a
+            lecture.
+        """
+        return cls(
+            page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+            text=Color.from_hexadecimal(hexadecimal_color="#000000"),
+            muted=Color.from_hexadecimal(hexadecimal_color="#6B6B6B"),
+            hairline=Color.from_hexadecimal(hexadecimal_color="#C8C8C8"),
+            panel=Color.from_hexadecimal(hexadecimal_color="#F3F3F3"),
+            marker=Color.from_hexadecimal(hexadecimal_color="#FFF1B8"),
+            accent=Color.from_hexadecimal(hexadecimal_color="#144F78"),
+            alert=Color.from_hexadecimal(hexadecimal_color="#8C021F"),
+            syntax=SyntaxColors(
+                call=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+                class_name=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+                string=Color.from_hexadecimal(hexadecimal_color="#067D17"),
+                number=Color.from_hexadecimal(hexadecimal_color="#1750EB"),
+                keyword=Color.from_hexadecimal(hexadecimal_color="#0033B3"),
+                comment=Color.from_hexadecimal(hexadecimal_color="#8C8C8C"),
             ),
         )
 

@@ -11,7 +11,7 @@ from krrollywood.deck.components import CodeBlock, Matrix, TodoNote
 from krrollywood.deck.elements import Box, Picture, Table
 from krrollywood.deck.exceptions import UnsizedPicture
 from krrollywood.deck.geometry import Length, Position, Rectangle
-from krrollywood.deck.style import Alignment, BulletLevel, Color, Rotation, Typeface
+from krrollywood.deck.style import Alignment, BulletLevel, DeckColor, Rotation, Typeface
 
 # %% geometry
 
@@ -185,9 +185,9 @@ def test_code_block_highlights_keywords_numbers_and_comments():
     first, second = code.code_paragraphs()
     keyword, _, comment = first.markup.runs()
     number = second.markup.runs()[-1]
-    assert (keyword.text, keyword.color) == ("import", Color.CODE_KEYWORD)
-    assert (comment.color, comment.italic) == (Color.CODE_COMMENT, True)
-    assert (number.text, number.color) == ("2.0", Color.CODE_NUMBER)
+    assert (keyword.text, keyword.color) == ("import", DeckColor.CODE_KEYWORD)
+    assert (comment.color, comment.italic) == (DeckColor.CODE_COMMENT, True)
+    assert (number.text, number.color) == ("2.0", DeckColor.CODE_NUMBER)
 
 
 def test_code_block_keeps_closing_braces_monospaced():

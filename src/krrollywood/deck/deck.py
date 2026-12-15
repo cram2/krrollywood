@@ -7,11 +7,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from krrood_image.color import Color
+
 from krrollywood.deck.assets import Asset
 from krrollywood.deck.elements import Arrow, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
 from krrollywood.deck.slides import Slide
-from krrollywood.deck.style import Color, VerticalAnchor
+from krrollywood.deck.style import DeckColor, DeckPalette, VerticalAnchor
+from krrollywood.theme import VideoTheme
 
 # %% page decoration
 
@@ -95,7 +98,7 @@ class PageDecoration:
         :param page_size: The size of the page.
         :return: The title, the footer rule, page number, navigation and logo.
         """
-        title = Paragraph(text=slide.title, space_after=0, color=Color.BLUE)
+        title = Paragraph(text=slide.title, space_after=0, color=DeckColor.ACCENT)
         page_number_paragraph = Paragraph(text=f"{{s:{page_number}}}", space_after=0)
         return [
             TextFrame(
@@ -107,7 +110,7 @@ class PageDecoration:
             Arrow(
                 start=Position(x=0, y=self.footer_rule_top),
                 end=Position(x=page_size.width, y=self.footer_rule_top),
-                color=Color.BLUE,
+                color=DeckColor.ACCENT,
                 line_width=self.footer_rule_width,
                 has_head=False,
             ),
@@ -124,7 +127,7 @@ class PageDecoration:
         self, *, sections: list[str], active_section: str | None
     ) -> list[TextFrame]:
         """
-        :return: The section names side by side, the active one in the structure blue.
+        :return: The section names side by side, the active one in the accent colour.
         """
         area = self.first_section_area
         return [
@@ -139,7 +142,9 @@ class PageDecoration:
                     Paragraph(
                         text=section,
                         space_after=0,
-                        color=Color.BLUE if section == active_section else Color.GRAY,
+                        color=DeckColor.ACCENT
+                        if section == active_section
+                        else DeckColor.MUTED,
                     )
                 ],
                 font_size=self.footer_font_size,
@@ -186,6 +191,26 @@ class Deck:
     """
     The title bar and footer of the slides that have them.
     """
+
+    theme: VideoTheme = field(default_factory=VideoTheme.uni_bremen)
+    """
+    The colours the roles of :class:`DeckColor` have, shared with videos.
+    """
+
+    palette: DeckPalette = field(default_factory=DeckPalette.uni_bremen)
+    """
+    The colours of the roles only a deck draws.
+    """
+
+    def resolved_color(self, *, color: Color | DeckColor) -> Color:
+        """
+        :param color: A role, or a colour of its own.
+        :return: The colour the role has in this deck's theme and palette, or *color*
+            itself.
+        """
+        if isinstance(color, DeckColor):
+            return color.resolved(theme=self.theme, palette=self.palette)
+        return color
 
     def page_elements(self, *, slide: Slide, page_number: int) -> list[Element]:
         """

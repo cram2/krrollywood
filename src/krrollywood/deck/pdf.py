@@ -29,7 +29,7 @@ from krrollywood.deck.geometry import Length
 from krrollywood.deck.renderer import Renderer
 from krrollywood.deck.style import (
     Alignment,
-    Color,
+    DeckColor,
     Rotation,
     Typeface,
     VerticalAnchor,
@@ -204,7 +204,7 @@ class PDFRenderer(Renderer):
 
     def start_slide(self, *, slide: Slide) -> None:
         page_size = self.deck.page_size
-        self.canvas.setFillColor(HexColor(f"#{Color.WHITE}"))
+        self.canvas.setFillColor(HexColor(f"#{self.hexadecimal(color=DeckColor.PAGE)}"))
         self.canvas.rect(
             0,
             0,
@@ -243,7 +243,9 @@ class PDFRenderer(Renderer):
                 styled = f"<i>{styled}</i>"
             if underline:
                 styled = f"<u>{styled}</u>"
-            text += f'<font color="#{run.color}">{styled}</font>'
+            text += (
+                f'<font color="#{self.hexadecimal(color=run.color)}">{styled}</font>'
+            )
         return text
 
     def reportlab_alignment(self, *, alignment: Alignment) -> int:
@@ -290,7 +292,9 @@ class PDFRenderer(Renderer):
             style.bulletIndent = Length(inches=offsets.bullet).points
             style.bulletFontName = Typeface.SYMBOL.pdf
             style.bulletFontSize = size * paragraph.level.relative_size
-            style.bulletColor = HexColor(f"#{paragraph.level.color}")
+            style.bulletColor = HexColor(
+                f"#{self.hexadecimal(color=paragraph.level.color)}"
+            )
             bullet_character = paragraph.level.character
         flowable = ReportLabParagraph(text, style, bulletText=bullet_character)
         _, height = flowable.wrap(
@@ -340,8 +344,9 @@ class PDFRenderer(Renderer):
         )
 
     def draw_formula(self, *, formula: Formula) -> None:
-        area = formula.displayed_area()
-        drawing = svg2rlg(str(formula.typeset_formula.vector_image))
+        typeset_formula = self.typeset_formula(formula=formula)
+        area = formula.displayed_area(natural_size=typeset_formula.natural_size)
+        drawing = svg2rlg(str(typeset_formula.vector_image))
         scale = Length(inches=area.width).points / drawing.width
         drawing.scale(scale, scale)
         renderPDF.draw(
@@ -376,11 +381,17 @@ class PDFRenderer(Renderer):
         center_x = right - Length(inches=button.margin).points - radius
         center_y = bottom + Length(inches=button.margin).points + radius
         self.canvas.saveState()
-        self.canvas.setFillColor(HexColor(f"#{Color.WHITE}"), alpha=button.opacity)
-        self.canvas.setStrokeColor(HexColor(f"#{Color.BLUE}"))
+        self.canvas.setFillColor(
+            HexColor(f"#{self.hexadecimal(color=DeckColor.PAGE)}"), alpha=button.opacity
+        )
+        self.canvas.setStrokeColor(
+            HexColor(f"#{self.hexadecimal(color=DeckColor.ACCENT)}")
+        )
         self.canvas.setLineWidth(1)
         self.canvas.circle(center_x, center_y, radius, stroke=1, fill=1)
-        self.canvas.setFillColor(HexColor(f"#{Color.BLUE}"))
+        self.canvas.setFillColor(
+            HexColor(f"#{self.hexadecimal(color=DeckColor.ACCENT)}")
+        )
         triangle = self.canvas.beginPath()
         triangle.moveTo(center_x - 0.35 * radius, center_y - 0.5 * radius)
         triangle.lineTo(center_x - 0.35 * radius, center_y + 0.5 * radius)
@@ -422,9 +433,11 @@ class PDFRenderer(Renderer):
         """
         self.canvas.setLineWidth(box.outline_width)
         if box.outline:
-            self.canvas.setStrokeColor(HexColor(f"#{box.outline}"))
+            self.canvas.setStrokeColor(
+                HexColor(f"#{self.hexadecimal(color=box.outline)}")
+            )
         if box.fill:
-            self.canvas.setFillColor(HexColor(f"#{box.fill}"))
+            self.canvas.setFillColor(HexColor(f"#{self.hexadecimal(color=box.fill)}"))
         stroke, fill = int(bool(box.outline)), int(bool(box.fill))
         if box.rounded:
             radius = min(width, height) * box.corner_radius
@@ -451,7 +464,7 @@ class PDFRenderer(Renderer):
             top -= item_height
 
     def draw_arrow(self, *, arrow: Arrow) -> None:
-        color = HexColor(f"#{arrow.color}")
+        color = HexColor(f"#{self.hexadecimal(color=arrow.color)}")
         self.canvas.setStrokeColor(color)
         self.canvas.setFillColor(color)
         self.canvas.setLineWidth(arrow.line_width)
@@ -502,7 +515,9 @@ class PDFRenderer(Renderer):
                         anchor=VerticalAnchor.MIDDLE,
                     )
                 )
-        self.canvas.setStrokeColor(HexColor(f"#{Color.BLACK}"))
+        self.canvas.setStrokeColor(
+            HexColor(f"#{self.hexadecimal(color=DeckColor.TEXT)}")
+        )
         left = Length(inches=table.position.x).points
         right = Length(inches=table.position.x + sum(table.column_widths)).points
         for boundary in range(len(table.rows) + 1):

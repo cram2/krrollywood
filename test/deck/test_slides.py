@@ -18,7 +18,7 @@ from krrollywood.deck.slides import (
     TableOfContentsEntry,
     TableOfContentsSlide,
 )
-from krrollywood.deck.style import Color
+from krrollywood.deck.style import DeckColor
 
 # %% table of contents
 
@@ -52,10 +52,10 @@ def test_table_of_contents_fades_all_but_the_highlighted_section(
     slide = TableOfContentsSlide(entries=entries, highlighted_section="second")
     (frame,) = slide.content(page_size=Deck(title="", author="", slides=[]).page_size)
     assert [paragraph.color for paragraph in frame.paragraphs] == [
-        Color.FADED_BLUE,
-        Color.BLUE,
-        Color.BLUE,
-        Color.BLUE,
+        DeckColor.FADED_ACCENT,
+        DeckColor.ACCENT,
+        DeckColor.ACCENT,
+        DeckColor.ACCENT,
     ]
     assert slide.section == "second"
 
@@ -100,8 +100,8 @@ def test_footer_highlights_the_slides_section():
     deck = Deck(title="", author="", slides=[], sections=["a", "b"])
     navigation = deck.decoration.navigation(sections=deck.sections, active_section="b")
     assert [frame.paragraphs[0].color for frame in navigation] == [
-        Color.GRAY,
-        Color.BLUE,
+        DeckColor.MUTED,
+        DeckColor.ACCENT,
     ]
 
 

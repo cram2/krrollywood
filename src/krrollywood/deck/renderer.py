@@ -11,6 +11,8 @@ from pathlib import Path
 from typing_extensions import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from krrood_image.color import Color
+
     from krrollywood.deck.deck import Deck
     from krrollywood.deck.elements import (
         Arrow,
@@ -21,7 +23,9 @@ if TYPE_CHECKING:
         TextFrame,
         Video,
     )
+    from krrollywood.deck.formulas import TypesetFormula
     from krrollywood.deck.slides import Slide
+    from krrollywood.deck.style import DeckColor
 
 # %% renderer interface
 
@@ -54,6 +58,20 @@ class Renderer(ABC):
                 element.draw(renderer=self)
             self.finish_slide(slide=slide)
         self.save()
+
+    def hexadecimal(self, *, color: Color | DeckColor) -> str:
+        """
+        :param color: A role, or a colour of its own.
+        :return: The colour it has in the deck, as hexadecimal RGB without a ``#``.
+        """
+        return self.deck.resolved_color(color=color).to_hexadecimal(prefix="")
+
+    def typeset_formula(self, *, formula: Formula) -> TypesetFormula:
+        """
+        :param formula: A formula on a slide of the deck.
+        :return: The formula rendered in the colour it has in the deck.
+        """
+        return formula.typeset(color=self.deck.resolved_color(color=formula.color))
 
     @abstractmethod
     def start_slide(self, *, slide: Slide) -> None:

@@ -166,11 +166,12 @@ the tests of the beats still run.
 ## The look
 
 A `theme.VideoTheme` holds the colours and fonts the slides and captions are drawn
-in: the page, text, muted, hairline, panel, marker and accent colours, how code is
+in: the page, text, muted, hairline, panel, marker, accent and alert colours, how code is
 coloured, and a `lettering.Typeface` (DejaVu by default, since matplotlib ships it). Slides
 take one as `theme=`. `VideoTheme.neutral()`, dark text on white, is the default;
-`VideoTheme.dark()` is light text on a near-black page. Footage keeps white text and dark
-badges whatever the theme.
+`VideoTheme.dark()` is light text on a near-black page; `VideoTheme.uni_bremen()` is the
+look of the [lecture decks](#lecture-decks), so a video can match a lecture. Footage keeps
+white text and dark badges whatever the theme.
 
 Burned-in subtitles are drawn in the band every scene keeps clear
 (`captions.BandCaption`, given the video's theme), or in white on a shaded box over
@@ -366,7 +367,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
-| `style` | `Color` palette, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
+| `style` | `DeckColor` roles, `DeckPalette`, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |
 | `power_point`, `pdf` | the renderers |
@@ -375,11 +376,18 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 Inside any string, not nested: `{b:bold}` `{i:italic}` `{a:alert red}`
 `{s:structure blue bold}` `{m:monospace}` `{y:math symbol font}` `{t:todo marker}`.
 
+A deck draws in a `VideoTheme`, `Deck.theme`, the same one videos take, and
+`VideoTheme.uni_bremen()` by default. An element's colour is a `style.DeckColor` role
+(`TEXT`, `ACCENT`, `ALERT`, …) that the deck resolves against its theme, or a
+`krrood_image.color.Color` of its own, such as a diagram node's fill. The few colours
+only a deck draws (the title slide's band, faded contents entries, the divider heading,
+to-do notes, diagram lines and labels) are its `Deck.palette`, a `style.DeckPalette`.
+
 - A page is 13.333 × 7.5 in; every coordinate is in inches from the top left.
 - The title bar is at the top and the footer (page number, section navigation, logo)
   below y = 6.97, so content goes between y ≈ 1.2 and 6.8.
 - `Deck.sections` lists the footer's sections; each slide's `section` highlights one.
-- Bullets: `BulletLevel.FIRST` a blue ▶, `SECOND` –, `THIRD` •.
+- Bullets: `BulletLevel.FIRST` a ▶ in the accent colour, `SECOND` –, `THIRD` •.
 - `TitleSlide` and `PlainSlide` have no title bar and no footer.
 - A slide's `todo` shows as a sticky note on it and leads its speaker notes.
 

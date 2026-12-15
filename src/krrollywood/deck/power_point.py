@@ -21,7 +21,7 @@ from typing_extensions import TYPE_CHECKING
 from krrood.patterns.classproperty import classproperty
 
 from krrollywood.deck.renderer import Renderer
-from krrollywood.deck.style import Alignment, Color, Typeface, VerticalAnchor
+from krrollywood.deck.style import Alignment, DeckColor, Typeface, VerticalAnchor
 
 if TYPE_CHECKING:
     from pptx.presentation import Presentation as PresentationDocument
@@ -187,7 +187,9 @@ class PowerPointRenderer(Renderer):
         properties.set("marL", str(Emu(Inches(offsets.text))))
         properties.set("indent", str(-Emu(Inches(offsets.text - offsets.bullet))))
         color = etree.SubElement(properties, qn("a:buClr"))
-        etree.SubElement(color, qn("a:srgbClr")).set("val", paragraph.level.color)
+        etree.SubElement(color, qn("a:srgbClr")).set(
+            "val", self.hexadecimal(color=paragraph.level.color)
+        )
         relative_size = str(int(paragraph.level.relative_size * 100000))
         etree.SubElement(properties, qn("a:buSzPct")).set("val", relative_size)
         typeface = Typeface.SANS_SERIF.power_point
@@ -214,7 +216,7 @@ class PowerPointRenderer(Renderer):
         font.name = run.typeface.power_point
         font.bold = run.bold
         font.italic = run.italic
-        font.color.rgb = RGBColor.from_string(run.color)
+        font.color.rgb = RGBColor.from_string(self.hexadecimal(color=run.color))
         if underline:
             font.underline = True
 
@@ -255,9 +257,10 @@ class PowerPointRenderer(Renderer):
         )
 
     def draw_formula(self, *, formula: Formula) -> None:
-        area = formula.displayed_area()
+        typeset_formula = self.typeset_formula(formula=formula)
+        area = formula.displayed_area(natural_size=typeset_formula.natural_size)
         self.current_slide.shapes.add_picture(
-            str(formula.typeset_formula.raster_image),
+            str(typeset_formula.raster_image),
             Inches(area.left),
             Inches(area.top),
             Inches(area.width),
@@ -291,11 +294,15 @@ class PowerPointRenderer(Renderer):
         shape.shadow.inherit = False
         if box.fill:
             shape.fill.solid()
-            shape.fill.fore_color.rgb = RGBColor.from_string(box.fill)
+            shape.fill.fore_color.rgb = RGBColor.from_string(
+                self.hexadecimal(color=box.fill)
+            )
         else:
             shape.fill.background()
         if box.outline:
-            shape.line.color.rgb = RGBColor.from_string(box.outline)
+            shape.line.color.rgb = RGBColor.from_string(
+                self.hexadecimal(color=box.outline)
+            )
             shape.line.width = Pt(box.outline_width)
         else:
             shape.line.fill.background()
@@ -317,7 +324,9 @@ class PowerPointRenderer(Renderer):
             Inches(arrow.end.x),
             Inches(arrow.end.y),
         )
-        connector.line.color.rgb = RGBColor.from_string(arrow.color)
+        connector.line.color.rgb = RGBColor.from_string(
+            self.hexadecimal(color=arrow.color)
+        )
         connector.line.width = Pt(arrow.line_width)
         if arrow.dashed:
             connector.line.dash_style = MSO_LINE_DASH_STYLE.SQUARE_DOT
@@ -388,7 +397,8 @@ class PowerPointRenderer(Renderer):
         self, *, cell: _Cell, border: CellBorder, width: float
     ) -> None:
         """
-        Draw *border* of *cell* in black at *width* points, or remove it for a width of 0.
+        Draw *border* of *cell* in the text colour at *width* points, or remove it for a
+        width of 0.
         """
         properties = cell._tc.get_or_add_tcPr()
         for old in properties.findall(qn(border)):
@@ -400,4 +410,6 @@ class PowerPointRenderer(Renderer):
             return
         line.set("w", str(int(Pt(width))))
         fill = etree.SubElement(line, qn("a:solidFill"))
-        etree.SubElement(fill, qn("a:srgbClr")).set("val", Color.BLACK)
+        etree.SubElement(fill, qn("a:srgbClr")).set(
+            "val", self.hexadecimal(color=DeckColor.TEXT)
+        )

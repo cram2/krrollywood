@@ -15,6 +15,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
 
 from krrollywood.deck.assets import Asset
 from krrollywood.deck.exceptions import FormulaTypesettingFailure, MissingLatexTool
@@ -136,15 +137,15 @@ class FormulaTypesetter:
     The resolution of the PNG files, in dots per inch.
     """
 
-    def typeset(self, *, latex: str, color: str) -> TypesetFormula:
+    def typeset(self, *, latex: str, color: Color) -> TypesetFormula:
         """
         :param latex: The formula as LaTeX math, without dollar signs.
-        :param color: The colour of the formula, as hexadecimal RGB.
+        :param color: The colour of the formula.
         :return: The rendered formula, typeset now or read from the cache.
         """
         document = (
             self.template.read_text()
-            .replace(TemplatePlaceholder.COLOR, str(color))
+            .replace(TemplatePlaceholder.COLOR, color.to_hexadecimal(prefix=""))
             .replace(TemplatePlaceholder.FORMULA, latex)
         )
         key = hashlib.sha256(

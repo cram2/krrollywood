@@ -9,6 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from krrood_image.color import Color
 from PIL import Image
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
@@ -20,7 +21,9 @@ from krrollywood.deck.formulas import FormulaTypesetter
 from krrollywood.deck.geometry import Rectangle
 from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
-from krrollywood.deck.style import Color
+from krrollywood.theme import VideoTheme
+
+THEME = VideoTheme.uni_bremen()
 
 # %% typesetting
 
@@ -31,14 +34,14 @@ class TestFormulaTypesetting:
     Formulas compiled with LaTeX into SVG and PNG files.
     """
 
-    def test_a_colour_may_be_given_as_hexadecimal_rgb(
+    def test_a_formula_may_be_typeset_in_a_colour_of_its_own(
         self, *, typesetter: FormulaTypesetter
     ):
         """
-        Like every other element, a formula takes any colour as hexadecimal RGB, not
-        only one of the palette.
+        Like every other element, a formula takes any colour, not only one of a theme.
         """
-        typeset = typesetter.typeset(latex="x", color="FF0000")
+        red = Color.from_hexadecimal(hexadecimal_color="#FF0000")
+        typeset = typesetter.typeset(latex="x", color=red)
         assert typeset.vector_image.is_file()
 
     def test_vector_and_raster_images_have_the_same_shape(
@@ -47,7 +50,7 @@ class TestFormulaTypesetting:
         """
         The SVG and the PNG show the same formula, so their aspect ratios agree.
         """
-        typeset = typesetter.typeset(latex=r"\sum_j x_j^2", color=Color.BLACK)
+        typeset = typesetter.typeset(latex=r"\sum_j x_j^2", color=THEME.text)
         with Image.open(typeset.raster_image) as image:
             pixel_width, pixel_height = image.size
         natural = typeset.natural_size
@@ -61,9 +64,9 @@ class TestFormulaTypesetting:
         """
         A formula typeset before is read from the cache instead of compiled again.
         """
-        first = typesetter.typeset(latex="x^2", color=Color.BLUE)
+        first = typesetter.typeset(latex="x^2", color=THEME.accent)
         written = first.vector_image.stat().st_mtime_ns
-        second = typesetter.typeset(latex="x^2", color=Color.BLUE)
+        second = typesetter.typeset(latex="x^2", color=THEME.accent)
         assert second == first
         assert second.vector_image.stat().st_mtime_ns == written
 
@@ -72,7 +75,7 @@ class TestFormulaTypesetting:
         LaTeX that does not compile raises instead of producing a broken image.
         """
         with pytest.raises(FormulaTypesettingFailure):
-            typesetter.typeset(latex=r"\frac{", color=Color.BLACK)
+            typesetter.typeset(latex=r"\frac{", color=THEME.text)
 
     def test_formula_grows_with_its_font_size(self, *, formula_deck: Deck):
         """
@@ -80,8 +83,9 @@ class TestFormulaTypesetting:
         """
         (formula,) = formula_deck.slides[0].items
         larger = replace(formula, font_size=2 * formula.font_size)
-        assert larger.displayed_area().width == pytest.approx(
-            2 * formula.displayed_area().width
+        natural_size = formula.typeset(color=THEME.text).natural_size
+        assert larger.displayed_area(natural_size=natural_size).width == pytest.approx(
+            2 * formula.displayed_area(natural_size=natural_size).width
         )
 
     def test_formula_too_wide_for_its_area_is_scaled_down(self, *, formula_deck: Deck):
@@ -90,7 +94,9 @@ class TestFormulaTypesetting:
         """
         (formula,) = formula_deck.slides[0].items
         narrow = replace(formula, area=Rectangle(left=1, top=1, width=0.5, height=2))
-        assert narrow.displayed_area().width == pytest.approx(narrow.area.width)
+        natural_size = formula.typeset(color=THEME.text).natural_size
+        displayed = narrow.displayed_area(natural_size=natural_size)
+        assert displayed.width == pytest.approx(narrow.area.width)
 
     # %% rendering
 
@@ -113,4 +119,7 @@ class TestFormulaTypesetting:
         (shape,) = Presentation(path).slides[0].shapes
         (formula,) = formula_deck.slides[0].items
         assert shape.shape_type == MSO_SHAPE_TYPE.PICTURE
-        assert shape.image.blob == formula.typeset_formula.raster_image.read_bytes()
+        typeset = formula.typeset(
+            color=formula_deck.resolved_color(color=formula.color)
+        )
+        assert shape.image.blob == typeset.raster_image.read_bytes()

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from functools import cached_property
 from pathlib import Path
 
+from krrood_image.color import Color
 from PIL import Image
 from typing_extensions import TYPE_CHECKING
 
@@ -20,7 +20,7 @@ from krrollywood.deck.markup import Markup
 from krrollywood.deck.style import (
     Alignment,
     BulletLevel,
-    Color,
+    DeckColor,
     Rotation,
     VerticalAnchor,
 )
@@ -85,9 +85,9 @@ class Paragraph:
     The space below the paragraph, in points.
     """
 
-    color: str = Color.BLACK
+    color: Color | DeckColor = DeckColor.TEXT
     """
-    The text colour outside colouring spans, as hexadecimal RGB.
+    The text colour outside colouring spans.
     """
 
     bold: bool = False
@@ -277,7 +277,7 @@ class Formula(Element):
     The font size the formula is set at, in points.
     """
 
-    color: str = Color.BLACK
+    color: Color | DeckColor = DeckColor.TEXT
     """
     The colour of the formula.
     """
@@ -292,18 +292,18 @@ class Formula(Element):
     The typesetter that renders the formula.
     """
 
-    @cached_property
-    def typeset_formula(self) -> TypesetFormula:
+    def typeset(self, *, color: Color) -> TypesetFormula:
         """
-        The formula rendered to image files.
+        :param color: The colour :attr:`color` has in the deck it is drawn in.
+        :return: The formula rendered to image files in that colour.
         """
-        return self.typesetter.typeset(latex=self.latex, color=self.color)
+        return self.typesetter.typeset(latex=self.latex, color=color)
 
-    def displayed_area(self) -> Rectangle:
+    def displayed_area(self, *, natural_size: Size) -> Rectangle:
         """
+        :param natural_size: The size of the typeset formula at its natural font size.
         :return: The area the formula is drawn in.
         """
-        natural_size = self.typeset_formula.natural_size
         scale = min(
             self.font_size / TypesetFormula.natural_font_size,
             self.area.width / natural_size.width,
@@ -344,14 +344,14 @@ class Box(Element):
     The markup of the text; each line break starts a new centred line.
     """
 
-    fill: str | None = Color.WHITE
+    fill: Color | DeckColor | None = DeckColor.PAGE
     """
-    The fill colour as hexadecimal RGB, or ``None`` for a transparent box.
+    The fill colour, or ``None`` for a transparent box.
     """
 
-    outline: str | None = Color.BLACK
+    outline: Color | DeckColor | None = DeckColor.TEXT
     """
-    The outline colour as hexadecimal RGB, or ``None`` for no outline.
+    The outline colour, or ``None`` for no outline.
     """
 
     outline_width: float = 1
@@ -374,9 +374,9 @@ class Box(Element):
     The font size of the text, in points.
     """
 
-    text_color: str = Color.BLACK
+    text_color: Color | DeckColor = DeckColor.TEXT
     """
-    The colour of the text outside colouring spans, as hexadecimal RGB.
+    The colour of the text outside colouring spans.
     """
 
     bold: bool = False
@@ -445,9 +445,9 @@ class Arrow(Element):
     Where the line ends, at the tip of the arrowhead.
     """
 
-    color: str = Color.BLACK
+    color: Color | DeckColor = DeckColor.TEXT
     """
-    The line colour as hexadecimal RGB.
+    The line colour.
     """
 
     line_width: float = 1.5

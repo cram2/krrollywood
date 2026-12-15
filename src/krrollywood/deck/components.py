@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
 from pygments.lexers import get_lexer_by_name, get_lexer_for_filename
 from pygments.token import Comment, Keyword, Name, Number, Operator, String, _TokenType
 
@@ -23,7 +24,7 @@ from krrollywood.deck.elements import (
 )
 from krrollywood.deck.geometry import Length, Position, Rectangle, Size
 from krrollywood.deck.markup import MarkupStyle
-from krrollywood.deck.style import Alignment, Color, VerticalAnchor
+from krrollywood.deck.style import Alignment, DeckColor, VerticalAnchor
 
 # %% diagrams
 
@@ -66,9 +67,9 @@ class Label(CompositeElement):
     The font size, in points.
     """
 
-    color: str = Color.LABEL_GRAY
+    color: Color | DeckColor = DeckColor.DIAGRAM_LABEL
     """
-    The text colour, as hexadecimal RGB.
+    The text colour: a role of the deck's theme, or a colour of its own.
     """
 
     alignment: Alignment = Alignment.CENTER
@@ -106,9 +107,9 @@ class Caption(Label):
     The font size, in points.
     """
 
-    color: str = Color.DARK_GRAY
+    color: Color | DeckColor = DeckColor.DIAGRAM_LINE
     """
-    The text colour, as hexadecimal RGB.
+    The text colour: a role of the deck's theme, or a colour of its own.
     """
 
     anchor: VerticalAnchor = VerticalAnchor.TOP
@@ -168,12 +169,12 @@ class TakeAway(CompositeElement):
 @dataclass(kw_only=True)
 class CodeBlock(CompositeElement):
     """
-    Source code in a grey box, highlighted, keeping the indentation of its lines.
+    Source code in a panel, highlighted, keeping the indentation of its lines.
     """
 
     area: Rectangle
     """
-    The area of the grey box.
+    The area of the panel.
     """
 
     source_code: str
@@ -218,7 +219,7 @@ class CodeBlock(CompositeElement):
         cls, *, area: Rectangle, path: Path, font_size: float = 12
     ) -> CodeBlock:
         """
-        :param area: The area of the grey box.
+        :param area: The area of the panel.
         :param path: The file holding the code.
         :param font_size: The font size, in points.
         :return: A code block showing the file's content.
@@ -309,8 +310,8 @@ class CodeBlock(CompositeElement):
     def parts(self) -> list[Element]:
         background = Box(
             area=self.area,
-            fill=Color.CODE_BACKGROUND,
-            outline=Color.CODE_BORDER,
+            fill=DeckColor.PANEL,
+            outline=DeckColor.HAIRLINE,
             outline_width=0.75,
             rounded=True,
             corner_radius=0.04,
@@ -373,7 +374,7 @@ class Matrix(CompositeElement):
     The width of the bracket lines, in points.
     """
 
-    color: str = Color.BLACK
+    color: Color | DeckColor = DeckColor.TEXT
     """
     The colour of the brackets and of the entries outside colouring spans.
     """
@@ -516,8 +517,8 @@ class TodoNote(CompositeElement):
         area = self.area
         note = Box(
             area=area,
-            fill=Color.TODO_FILL,
-            outline=Color.TODO,
+            fill=DeckColor.MARKER,
+            outline=DeckColor.TODO,
             outline_width=0.75,
         )
         text_area = area.inset(

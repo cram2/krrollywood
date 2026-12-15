@@ -101,7 +101,7 @@ Each section below is one step of the conversation, in order. `example_video.py`
 - Ask which look the video takes, and never pick one for the author
   - Still slides: `krrollywood.pyramid_slides.PyramidSlideLook`, a point over labelled rows. It needs nothing beyond krrollywood
   - Animated scenes: `krrollywood.pyramid_paintings.ManimPyramidLook`, revealing a card with each line. It needs the `animation` extra, and cairo and pango on the machine
-- Ask for the theme: `krrollywood.theme.VideoTheme.neutral`, dark on white, or `krrollywood.theme.VideoTheme.dark`
+- Ask for the theme: `krrollywood.theme.VideoTheme.neutral`, dark on white, `krrollywood.theme.VideoTheme.dark`, or `krrollywood.theme.VideoTheme.uni_bremen`, to match a lecture deck
 - Ask whether subtitles are burned in, the default, or a track the viewer can switch off (`Subtitling.SOFT`)
 - Labels in another language than English are a `krrollywood.pyramid_storyboard.PyramidWording`
 

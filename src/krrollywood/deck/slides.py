@@ -14,7 +14,7 @@ from krrollywood.deck.assets import Asset
 from krrollywood.deck.components import TakeAway, TodoNote
 from krrollywood.deck.elements import Box, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
-from krrollywood.deck.style import Alignment, Color, VerticalAnchor
+from krrollywood.deck.style import Alignment, DeckColor, VerticalAnchor
 
 # %% slide interface
 
@@ -137,7 +137,7 @@ class TitleSlideLayout:
 
     band_height: float = 1.15
     """
-    The height of the light blue band holding the logos, in inch.
+    The height of the band holding the logos, in inch.
     """
 
     university_logo_position: Position = Position(x=4.03, y=0.27)
@@ -177,12 +177,12 @@ class TitleSlideLayout:
 
     title_bar_top: float = 2.3
     """
-    The top of the blue bar holding the title, in inch.
+    The top of the bar in the accent colour holding the title, in inch.
     """
 
     title_bar_height: float = 0.82
     """
-    The height of the blue bar holding the title, in inch.
+    The height of the bar in the accent colour holding the title, in inch.
     """
 
     title_font_size: float = 26
@@ -298,12 +298,12 @@ class TitleSlide(Slide):
         self, *, text: str, space_after: float, font_size: float, bold: bool = False
     ) -> Paragraph:
         """
-        :return: A centred paragraph in the structure blue, all bold if *bold*.
+        :return: A centred paragraph in the accent colour, all bold if *bold*.
         """
         return Paragraph(
             text=text,
             space_after=space_after,
-            color=Color.BLUE,
+            color=DeckColor.ACCENT,
             bold=bold,
             font_size=font_size,
             alignment=Alignment.CENTER,
@@ -322,7 +322,7 @@ class TitleSlide(Slide):
                 area=Rectangle(
                     left=0, top=0, width=page_size.width, height=layout.band_height
                 ),
-                fill=Color.LIGHT_BLUE,
+                fill=DeckColor.BAND,
                 outline=None,
             ),
             Picture(
@@ -354,11 +354,11 @@ class TitleSlide(Slide):
                     height=layout.title_bar_height,
                 ),
                 text=self.title,
-                fill=Color.BLUE,
+                fill=DeckColor.ACCENT,
                 outline=None,
                 rounded=True,
                 font_size=layout.title_font_size,
-                text_color=Color.WHITE,
+                text_color=DeckColor.PAGE,
             ),
             TextFrame(
                 area=layout.people_area,
@@ -468,7 +468,7 @@ class TableOfContentsSlide(Slide):
         :return: The paragraph of *entry* followed by those of its subentries.
         """
         is_highlighted = self.highlighted_section in (None, entry.section)
-        color = Color.BLUE if is_highlighted else Color.FADED_BLUE
+        color = DeckColor.ACCENT if is_highlighted else DeckColor.FADED_ACCENT
         heading = Paragraph(
             text=entry.text,
             space_after=self.space_between_subentries
@@ -534,7 +534,7 @@ class SectionDividerSlide(Slide):
         heading = Paragraph(
             text=self.heading,
             space_after=0,
-            color=Color.SLATE,
+            color=DeckColor.DIVIDER_HEADING,
             bold=True,
             alignment=Alignment.CENTER,
         )
