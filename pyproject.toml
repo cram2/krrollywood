@@ -8,7 +8,7 @@ authors = [
     { name = "Abdelrhman Bassiouny", email = "abassiou@uni-bremen.de" },
     { name = "Naren Vasantakumaar", email = "naren.vasant@gmail.com" },
 ]
-description = "Narrated, subtitled videos: scenes on a timeline, a narrator, subtitles and H.264 encoding to a size budget."
+description = "Narrated, subtitled videos: scenes on a timeline, a narrator, subtitles and H.264 encoding to a size budget; and lecture decks rendered to PowerPoint and PDF."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 classifiers = [
@@ -38,6 +38,13 @@ narrator = [
 animation = [
     "manim>=0.18",  # draws animated scenes; needs cairo and pango on the machine
 ]
+deck = [
+    # krrollywood.deck renders lecture decks with these
+    "lxml",
+    "python-pptx",
+    "reportlab",
+    "svglib",
+]
 dev = [
     "krrood-development-tools",  # krrood check, the rules the code is held to
     "pytest>=7.0.0,<8.0.0",
@@ -50,6 +57,9 @@ dev = [
 where = ["src"]
 include = ["krrollywood*"]
 
+[tool.setuptools.package-data]
+"krrollywood.deck" = ["assets/*"]
+
 [tool.setuptools.dynamic]
 version = { attr = "krrollywood._version.__version__" }
 
@@ -58,6 +68,10 @@ version = { attr = "krrollywood._version.__version__" }
 # written against.
 krrood_image = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e0e98e011f286f2c46e564c9abc005c9dd938b4c", subdirectory = "domain_models/krrood_image" }
 krrood_spatial_math = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e0e98e011f286f2c46e564c9abc005c9dd938b4c", subdirectory = "domain_models/krrood_spatial_math" }
+
+[tool.krrood.check]
+# The deck library's example code is shown verbatim on a slide.
+exclude = ['^src/krrollywood/deck/assets/']
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
