@@ -373,7 +373,7 @@ class ManimCard(ThemedManimDrawingBuilder):
             color=self.color,
             weight=ManimLetterWeight.BOLD,
             theme=self.theme,
-        ).built()
+        ).fitted_to(width=self.width - 0.4)
         rows = VGroup(
             *[
                 ManimHeadline(words=row, size=self.body_size, theme=self.theme).built()

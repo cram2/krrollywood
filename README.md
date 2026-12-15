@@ -246,7 +246,9 @@ pyramid from the top down. These are its scenes, each with one line said per ide
 
 A `PyramidExhibit` is evidence shown as a video the author made: footage, a
 `TabularDataSlide` or code, with its fact said over it. It is compared by its fact
-alone. An evidenced idea without evidence was already said with its grouping, so it
+alone. A slide exhibit is held as long as its fact needs. Footage keeps its own length,
+like any video: the author makes it long enough for the fact, or the production raises
+`NarrationOverrun`. An evidenced idea without evidence was already said with its grouping, so it
 gets no scene of its own.
 
 The look is the author's choice, a `PyramidLook`:

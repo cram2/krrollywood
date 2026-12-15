@@ -30,6 +30,53 @@ from krrollywood.typesetting import Anchor, TextSize, Typesetting
 
 
 @dataclass(frozen=True, kw_only=True)
+class PyramidSlideLayout:
+    """
+    A pyramid slide's text at one size, broken into lines to fit its column.
+    """
+
+    blocks: tuple[tuple[Typesetting, str], ...]
+    """
+    The label and the point, those the slide has, each with what it is written in.
+    """
+
+    row_label: Typesetting
+    """
+    What the rows' labels are written in.
+    """
+
+    row_text: Typesetting
+    """
+    What the rows' text is written in.
+    """
+
+    label_width: float
+    """
+    Pixels from the column's left edge to the rows' text.
+    """
+
+    labels: tuple[str, ...]
+    """
+    Each row's label, broken into lines.
+    """
+
+    texts: tuple[str, ...]
+    """
+    Each row's text, broken into lines.
+    """
+
+    row_heights: tuple[float, ...]
+    """
+    How tall each row is: the taller of its label and its text, in pixels.
+    """
+
+    height: float
+    """
+    How tall the whole column is, in pixels.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class PyramidSlideRow:
     """
     One row of a pyramid's slide: a short label on its left and what it says.
@@ -99,51 +146,43 @@ class PyramidPointSlide(HeldSlide):
     Pixels between one block of text and the next.
     """
 
+    widest_label_share: float = 1 / 3
+    """
+    The share of the column the rows' labels may take; a longer label, such as a long
+    source, breaks into lines within it.
+    """
+
+    shrink_step: float = 0.9
+    """
+    The share the letters are made smaller by at each step, while the column is too
+    tall for the room above the subtitles.
+    """
+
+    smallest_scale: float = 0.6
+    """
+    The smallest share of their own sizes the letters are made; a column still too tall
+    at that size runs into the subtitles.
+    """
+
     def frame_at(self, *, moment: timedelta) -> ColorImage:
         """
         :param moment: A moment of the slide, from its start.
-        :return: The slide, the same at every moment.
+        :return: The slide, the same at every moment, its letters made smaller where
+            the column would otherwise run into the subtitles.
         """
-        label = replace(
-            self.theme.typesetting(size=TextSize.LABEL, face=FontFace.BOLD),
-            color=self.theme.muted,
-        )
-        point = self.theme.typesetting(size=TextSize.CLAIM, face=FontFace.BOLD)
-        row_label = replace(
-            self.theme.typesetting(size=TextSize.BODY, face=FontFace.BOLD),
-            color=self.theme.accent,
-        )
-        row_text = self.theme.typesetting(size=TextSize.BODY)
-        label_width = (
-            max((row_label.text_width(text=row.label) for row in self.rows), default=0)
-            + self.label_gap
-        )
-        text_width = self.column_width - label_width
-        blocks: list[tuple[Typesetting, str]] = []
-        if self.label is not None:
-            blocks.append(
-                (label, label.wrapped(text=self.label, width=self.column_width))
-            )
-        if self.point is not None:
-            blocks.append(
-                (point, point.wrapped(text=self.point, width=self.column_width))
-            )
-        wrapped_rows = [
-            row_text.wrapped(text=row.text, width=text_width) for row in self.rows
-        ]
-        height = sum(
-            self.block_height(setting=setting, text=text) for setting, text in blocks
-        )
-        height += sum(
-            self.block_height(setting=row_text, text=text) for text in wrapped_rows
-        )
-        height += self.gap * (len(blocks) + len(wrapped_rows) - 1)
+        room = self.resolution.stage_height - 2 * self.resolution.margin
+        scale = 1.0
+        layout = self.layout(scale=scale)
+        while layout.height > room and scale * self.shrink_step >= self.smallest_scale:
+            scale *= self.shrink_step
+            layout = self.layout(scale=scale)
         left = (self.resolution.width - self.column_width) / 2
         top = max(
-            float(self.resolution.margin), (self.resolution.stage_height - height) / 2
+            float(self.resolution.margin),
+            (self.resolution.stage_height - layout.height) / 2,
         )
         frame = self.theme.blank_page(resolution=self.resolution)
-        for setting, text in blocks:
+        for setting, text in layout.blocks:
             frame = setting.written(
                 frame=frame,
                 text=text,
@@ -151,21 +190,86 @@ class PyramidPointSlide(HeldSlide):
                 anchor=Anchor.LEFT_TOP,
             )
             top += self.block_height(setting=setting, text=text) + self.gap
-        for row, text in zip(self.rows, wrapped_rows):
-            frame = row_label.written(
+        for label_text, text, row_height in zip(
+            layout.labels, layout.texts, layout.row_heights
+        ):
+            frame = layout.row_label.written(
                 frame=frame,
-                text=row.label,
+                text=label_text,
                 at=ImagePoint(x=left, y=top),
                 anchor=Anchor.LEFT_TOP,
             )
-            frame = row_text.written(
+            frame = layout.row_text.written(
                 frame=frame,
                 text=text,
-                at=ImagePoint(x=left + label_width, y=top),
+                at=ImagePoint(x=left + layout.label_width, y=top),
                 anchor=Anchor.LEFT_TOP,
             )
-            top += self.block_height(setting=row_text, text=text) + self.gap
+            top += row_height + self.gap
         return frame
+
+    def layout(self, *, scale: float) -> PyramidSlideLayout:
+        """
+        :param scale: How large the letters are, as a share of their own sizes.
+        :return: The slide's text set at that scale and broken to fit the column.
+        """
+
+        def sized(size: int, face: FontFace) -> Typesetting:
+            """
+            :param size: The height of the letters at their own size.
+            :param face: The face they are set in.
+            :return: Text of that size at the scale, in the theme.
+            """
+            return self.theme.typesetting(size=round(size * scale), face=face)
+
+        label = replace(sized(TextSize.LABEL, FontFace.BOLD), color=self.theme.muted)
+        point = sized(TextSize.CLAIM, FontFace.BOLD)
+        row_label = replace(
+            sized(TextSize.BODY, FontFace.BOLD), color=self.theme.accent
+        )
+        row_text = sized(TextSize.BODY, FontFace.REGULAR)
+        widest_label = min(
+            max((row_label.text_width(text=row.label) for row in self.rows), default=0),
+            self.column_width * self.widest_label_share,
+        )
+        label_width = widest_label + self.label_gap
+        labels = tuple(
+            row_label.wrapped(text=row.label, width=widest_label) for row in self.rows
+        )
+        texts = tuple(
+            row_text.wrapped(text=row.text, width=self.column_width - label_width)
+            for row in self.rows
+        )
+        blocks = tuple(
+            (setting, setting.wrapped(text=text, width=self.column_width))
+            for setting, text in ((label, self.label), (point, self.point))
+            if text is not None
+        )
+        row_heights = tuple(
+            max(
+                self.block_height(setting=row_label, text=label_text),
+                self.block_height(setting=row_text, text=text),
+            )
+            for label_text, text in zip(labels, texts)
+        )
+        height = (
+            sum(
+                self.block_height(setting=setting, text=text)
+                for setting, text in blocks
+            )
+            + sum(row_heights)
+            + self.gap * (len(blocks) + len(texts) - 1)
+        )
+        return PyramidSlideLayout(
+            blocks=blocks,
+            row_label=row_label,
+            row_text=row_text,
+            label_width=label_width,
+            labels=labels,
+            texts=texts,
+            row_heights=row_heights,
+            height=height,
+        )
 
     @staticmethod
     def block_height(*, setting: Typesetting, text: str) -> float:

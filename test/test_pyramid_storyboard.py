@@ -26,7 +26,11 @@ from krrollywood.pyramid import (
     PyramidIntroduction,
     SummarisingIdea,
 )
-from krrollywood.pyramid_slides import PyramidPointSlide, PyramidSlideLook
+from krrollywood.pyramid_slides import (
+    PyramidPointSlide,
+    PyramidSlideLook,
+    PyramidSlideRow,
+)
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
 from krrollywood.slides import SingleFrameSlide
 from krrollywood.speech import SoundLevel
@@ -265,6 +269,27 @@ def test_a_slide_writes_above_the_subtitles_and_leaves_their_band_clear() -> Non
 
     assert (frame.pixels[band] == page).all()
     assert not (frame.pixels[: int(RESOLUTION.stage_height)] == page).all()
+
+
+def test_a_slide_of_many_long_rows_makes_its_letters_smaller_to_stay_clear() -> None:
+    """
+    Rows too many and too long for the room above the subtitles are set smaller, so
+    the band stays clear.
+    """
+    theme = VideoTheme.neutral()
+    row = PyramidSlideRow(
+        label="A long source, Table 4 of the report on the kitchen trials",
+        text="An idea long enough that it breaks over two lines of the slide, or "
+        "maybe even three of them.",
+    )
+    slide = PyramidPointSlide(
+        label="Why?", point="Let it pour for guests.", rows=(row,) * 6, theme=theme
+    )
+    frame = slide.frame_at(moment=timedelta(0))
+    band = slice(int(RESOLUTION.stage_height), RESOLUTION.height)
+
+    assert slide.layout(scale=1.0).height > RESOLUTION.stage_height
+    assert (frame.pixels[band] == tuple(theme.page.to_red_green_blue_bytes())).all()
 
 
 # %% the video
