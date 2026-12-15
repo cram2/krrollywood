@@ -6,12 +6,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 from enum import Enum, IntEnum, StrEnum
+from typing import Self
 
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
 
 from krrollywood.deck.geometry import Length
-from krrollywood.theme import PredefinedVideoTheme, Theme
+from krrollywood.theme import SyntaxColors, Theme
 
 # %% colours
 
@@ -53,42 +54,50 @@ class DeckTheme(Theme):
     Diagram labels.
     """
 
-    @classmethod
-    def matching(
-        cls,
-        *,
-        theme: Theme,
-        band: Color,
-        faded_accent: Color,
-        divider_heading: Color,
-        todo: Color,
-        diagram_line: Color,
-        diagram_label: Color,
-    ) -> DeckTheme:
+
+class PredefinedDeckTheme(DeckTheme, Enum):
+    """
+    The themes a deck can take without choosing its own colours; each member is the
+    theme itself.
+    """
+
+    def __new__(cls, theme: DeckTheme) -> Self:
         """
-        :param theme: The theme, such as a video's, whose colours the deck shares.
-        :return: A deck theme in the colours of *theme*, with the given colours for
-            what only a deck draws.
+        Create a member that is its own value, as an enum of frozen dataclasses needs.
         """
-        shared = {color.name: getattr(theme, color.name) for color in fields(Theme)}
-        return cls(
-            **shared,
-            band=band,
-            faded_accent=faded_accent,
-            divider_heading=divider_heading,
-            todo=todo,
-            diagram_line=diagram_line,
-            diagram_label=diagram_label,
+        member = object.__new__(cls)
+        object.__setattr__(member, "_value_", member)
+        return member
+
+    def __init__(self, theme: DeckTheme) -> None:
+        """
+        :param theme: The theme the member is, whose fields it takes.
+        """
+        DeckTheme.__init__(
+            self,
+            **{
+                attribute.name: getattr(theme, attribute.name)
+                for attribute in fields(DeckTheme)
+            },
         )
 
-
-class PredefinedDeckTheme(Enum):
-    """
-    The themes a deck can take without choosing its own colours.
-    """
-
-    UNI_BREMEN = DeckTheme.matching(
-        theme=PredefinedVideoTheme.UNI_BREMEN.value,
+    UNI_BREMEN = DeckTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+        text=Color.from_hexadecimal(hexadecimal_color="#000000"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#6B6B6B"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#C8C8C8"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#F3F3F3"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#FFF1B8"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#144F78"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#8C021F"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+            string=Color.from_hexadecimal(hexadecimal_color="#067D17"),
+            number=Color.from_hexadecimal(hexadecimal_color="#1750EB"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#0033B3"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#8C8C8C"),
+        ),
         band=Color.from_hexadecimal(hexadecimal_color="#ABDBF4"),
         faded_accent=Color.from_hexadecimal(hexadecimal_color="#B4C6D6"),
         divider_heading=Color.from_hexadecimal(hexadecimal_color="#44546A"),

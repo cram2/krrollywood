@@ -7,7 +7,7 @@ from __future__ import annotations
 from krrollywood.deck.markup import Markup, TextRun
 from krrollywood.deck.style import PredefinedDeckTheme, Typeface
 
-THEME = PredefinedDeckTheme.UNI_BREMEN.value
+THEME = PredefinedDeckTheme.UNI_BREMEN
 
 # %% spans
 

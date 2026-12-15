@@ -196,9 +196,7 @@ class Deck:
     The title bar and footer of the slides that have them.
     """
 
-    theme: DeckTheme = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value
-    )
+    theme: DeckTheme = PredefinedDeckTheme.UNI_BREMEN
     """
     The colours the slides are drawn in.
     """

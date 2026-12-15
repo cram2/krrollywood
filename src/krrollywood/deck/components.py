@@ -73,7 +73,7 @@ class Label(CompositeElement):
     """
 
     color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.diagram_label
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.diagram_label
     )
     """
     The text colour.
@@ -115,7 +115,7 @@ class Caption(Label):
     """
 
     color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.diagram_line
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.diagram_line
     )
     """
     The text colour.
@@ -394,9 +394,7 @@ class Matrix(CompositeElement):
     The width of the bracket lines, in points.
     """
 
-    color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
-    )
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The colour of the brackets and of the entries outside colouring spans.
     """

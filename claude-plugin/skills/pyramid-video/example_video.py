@@ -34,7 +34,7 @@ AUDIENCE = "The kitchen staff, who decide whether the robot serves guests."
 Who the video is for: what they know already and what they are to decide.
 """
 
-THEME = PredefinedVideoTheme.NEUTRAL.value
+THEME = PredefinedVideoTheme.NEUTRAL
 """
 The colours and fonts every scene is drawn in.
 """

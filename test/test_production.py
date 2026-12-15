@@ -303,7 +303,7 @@ def test_a_production_draws_its_overlays_and_its_captions_in_their_style() -> No
     assert picture.style.overlays == [bar]
     top = picture.frame_at(moment=timedelta(0)).pixels[: bar.thickness]
     assert (
-        top == tuple(PredefinedVideoTheme.NEUTRAL.value.panel.to_red_green_blue_bytes())
+        top == tuple(PredefinedVideoTheme.NEUTRAL.panel.to_red_green_blue_bytes())
     ).all()
 
 

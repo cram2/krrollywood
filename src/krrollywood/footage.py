@@ -111,9 +111,7 @@ class FootageFrame(Role[ColorImage]):
     letters whatever the theme.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours the badge is drawn in.
     """

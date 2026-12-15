@@ -37,9 +37,7 @@ class CaptionStyle(ABC):
     What the rows are read on wherever they are written over a picture.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours the rows are written in.
     """

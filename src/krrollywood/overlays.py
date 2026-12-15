@@ -4,7 +4,7 @@ What is drawn over a whole video rather than one scene of it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import timedelta
 
 
@@ -20,9 +20,7 @@ class ProgressBar(Overlay):
     video has played, so it grows on across the scenes as one bar.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours of the bar: the accent for what has played, the panel colour for what
     has not.

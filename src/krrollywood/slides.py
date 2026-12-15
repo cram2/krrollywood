@@ -107,9 +107,7 @@ class TabularDataSlide(HeldSlide):
     The size of the slide.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours and fonts it is drawn in.
     """
@@ -211,9 +209,7 @@ class TextCard(HeldSlide):
     The size of the slide.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours and fonts it is drawn in.
     """

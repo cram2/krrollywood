@@ -174,9 +174,7 @@ class ThemedManimDrawingBuilder(ManimDrawingBuilder, ABC):
     A piece drawn in the colours and fonts of a video's theme.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours and fonts it is drawn in.
     """
@@ -1482,9 +1480,7 @@ class ManimRenderer(AnimationRenderer):
     What the scene draws.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours and fonts it draws in.
     """

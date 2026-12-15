@@ -55,7 +55,7 @@ def theme() -> VideoTheme:
     """
     The dark theme.
     """
-    return PredefinedVideoTheme.DARK.value
+    return PredefinedVideoTheme.DARK
 
 
 # %% positions and colours as Manim takes them
@@ -184,7 +184,7 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> AnimatedScene:
             painting=ManimTitleCard(
                 heading="A rendered title", standfirst="drawn by a test"
             ),
-            theme=PredefinedVideoTheme.DARK.value,
+            theme=PredefinedVideoTheme.DARK,
             cache=SceneCache(
                 name="test_title_card", root=tmp_path_factory.mktemp("animation")
             ),

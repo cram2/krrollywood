@@ -99,7 +99,7 @@ def test_coloured_code_is_as_wide_as_the_same_line_in_one_colour_and_carries_its
         size=CODE_SIZE, face=FontFace.MONO
     ).text_width(text=line.text)
     blank = ColorImage.uniform(
-        resolution=FRAME_SIZE, color=PredefinedVideoTheme.NEUTRAL.value.page
+        resolution=FRAME_SIZE, color=PredefinedVideoTheme.NEUTRAL.page
     )
     inks = ink_colors(code.written(frame=blank, line=line, at=ImagePoint(x=10, y=30)))
     for token in (Token.CLASS, Token.STRING, Token.CALL):
@@ -131,7 +131,7 @@ def test_code_is_coloured_in_the_colours_of_its_theme() -> None:
     """
     The syntax colours come from the theme the code is written in, not from another.
     """
-    dark = CodeTypesetting(size=CODE_SIZE, theme=PredefinedVideoTheme.DARK.value)
+    dark = CodeTypesetting(size=CODE_SIZE, theme=PredefinedVideoTheme.DARK)
     neutral = CodeTypesetting(size=CODE_SIZE)
     line = CodeLine(text='Tick(name="pick")')
     written = dark.written(

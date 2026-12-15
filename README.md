@@ -142,7 +142,7 @@ lines = (NarratedLine(written="The robot pours into a cup twelve times."),)
 opening = AnimatedScene(
     renderer=ManimRenderer(
         painting=ManimTitleCard(heading="Pouring in simulation", standfirst="12 runs"),
-        theme=PredefinedVideoTheme.DARK.value,
+        theme=PredefinedVideoTheme.DARK,
     ),
     lines=lines,
     voice=voice,
@@ -153,7 +153,7 @@ VideoProduction(
         scenes=[NarratedScene(role_taker=opening, lines=lines)], pause=pause
     ),
     voice=voice,
-    timeline_style=TimelineStyle(overlays=[ProgressBar(theme=PredefinedVideoTheme.DARK.value)]),
+    timeline_style=TimelineStyle(overlays=[ProgressBar(theme=PredefinedVideoTheme.DARK)]),
 ).written_to(path=Path("pouring.mp4"))
 ```
 
@@ -171,9 +171,9 @@ coloured, and a `lettering.Typeface` (DejaVu by default, since matplotlib ships 
 take one as `theme=`. The colours are those of a `theme.Theme`, which a lecture deck's
 `DeckTheme` has too. `theme.PredefinedVideoTheme` lists ready themes: `NEUTRAL`, dark
 text on white, is the default; `DARK` is light text on a near-black page; `UNI_BREMEN`
-is the look of the [lecture decks](#lecture-decks), so a video can match a lecture. Take
-one as `PredefinedVideoTheme.DARK.value`. Footage keeps white text and dark badges
-whatever the theme.
+is the look of the [lecture decks](#lecture-decks), so a video can match a lecture. Each
+member is a `VideoTheme`, so pass it as it is: `theme=PredefinedVideoTheme.DARK`. Footage
+keeps white text and dark badges whatever the theme.
 
 Burned-in subtitles are drawn in the band every scene keeps clear
 (`captions.BandCaption`, given the video's theme), or in white on a shaded box over
@@ -379,10 +379,10 @@ Inside any string, not nested: `{b:bold}` `{i:italic}` `{a:alert red}`
 `{s:structure blue bold}` `{m:monospace}` `{y:math symbol font}` `{t:todo marker}`.
 
 A deck draws in a `style.DeckTheme`, `Deck.theme`, by default
-`PredefinedDeckTheme.UNI_BREMEN.value`. It has the colours of every `theme.Theme`, which
+`PredefinedDeckTheme.UNI_BREMEN`, which shares its colours with
+`PredefinedVideoTheme.UNI_BREMEN`. It has the colours of every `theme.Theme`, which
 a video's theme has too, and the few only a deck draws (the title slide's band, faded
-contents entries, the divider heading, to-do notes, diagram lines and labels).
-`DeckTheme.matching(theme=..., ...)` makes one in a video theme's colours. What the deck
+contents entries, the divider heading, to-do notes, diagram lines and labels). What the deck
 lays out itself (the title bar and footer, the title slide, the table of contents,
 section dividers, take-aways, code blocks, to-do notes and markup spans) is coloured from
 that theme. Colours are `krrood_image.color.Color` values. An element you make yourself,

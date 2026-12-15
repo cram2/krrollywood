@@ -23,7 +23,7 @@ from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
 from krrollywood.deck.style import PredefinedDeckTheme
 
-THEME = PredefinedDeckTheme.UNI_BREMEN.value
+THEME = PredefinedDeckTheme.UNI_BREMEN
 
 # %% typesetting
 

@@ -80,7 +80,7 @@ def mixed_storyboard(*, cache_root: Path) -> Storyboard:
                     heading="A mixed video",
                     line="two ways to draw",
                     held_for=timedelta(seconds=1),
-                    theme=PredefinedVideoTheme.DARK.value,
+                    theme=PredefinedVideoTheme.DARK,
                 ),
                 lines=(NarratedLine(written="This video draws its scenes two ways."),),
             ),
@@ -90,7 +90,7 @@ def mixed_storyboard(*, cache_root: Path) -> Storyboard:
                         painting=ManimTitleCard(
                             heading="Animated", standfirst="in a mixed video"
                         ),
-                        theme=PredefinedVideoTheme.DARK.value,
+                        theme=PredefinedVideoTheme.DARK,
                         cache=SceneCache(name="test_mixed_video", root=cache_root),
                         quality=ManimRenderQuality.LOW,
                     ),
@@ -124,7 +124,7 @@ def production(*, cache_root: Path) -> VideoProduction:
         timeline_style=TimelineStyle(
             frames_per_second=FRAMES_PER_SECOND,
             dissolve=timedelta(seconds=0.2),
-            overlays=[ProgressBar(theme=PredefinedVideoTheme.DARK.value)],
+            overlays=[ProgressBar(theme=PredefinedVideoTheme.DARK)],
         ),
         captions=BoxedCaption(),
         encoder=H264Encoder(preset=EncoderPreset.FAST),

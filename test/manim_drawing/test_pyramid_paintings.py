@@ -39,7 +39,7 @@ def look(*, cache_root: Path) -> ManimPyramidLook:
     return ManimPyramidLook(
         voice=VOICE,
         pause=timedelta(seconds=0.2),
-        theme=PredefinedVideoTheme.DARK.value,
+        theme=PredefinedVideoTheme.DARK,
         cache=SceneCache(name="test_pyramid", root=cache_root),
         quality=ManimRenderQuality.LOW,
         frames_per_second=FRAMES_PER_SECOND,

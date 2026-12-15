@@ -176,9 +176,7 @@ class Markup:
     The markup.
     """
 
-    color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
-    )
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The colour of the text outside colouring spans.
     """

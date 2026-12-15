@@ -200,9 +200,7 @@ class CodeTypesetting:
     The height of the letters, in pixels.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     What the pieces are coloured in, what a marked stretch is filled behind with, and
     the mono font.

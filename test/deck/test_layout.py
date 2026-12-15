@@ -19,7 +19,7 @@ from krrollywood.deck.style import (
     Typeface,
 )
 
-THEME = PredefinedDeckTheme.UNI_BREMEN.value
+THEME = PredefinedDeckTheme.UNI_BREMEN
 
 # %% geometry
 

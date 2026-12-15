@@ -81,7 +81,7 @@ def test_slides_are_drawn_on_the_page_of_their_theme_in_its_text_colour() -> Non
     """
     Every kind of slide takes its page and text colours from its theme.
     """
-    theme = PredefinedVideoTheme.DARK.value
+    theme = PredefinedVideoTheme.DARK
     for slide in (
         TextCard(heading="The code", line="a line", theme=theme),
         TabularDataSlide(title="On the real robot", rows=ROWS, theme=theme),

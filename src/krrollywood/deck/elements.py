@@ -89,9 +89,7 @@ class Paragraph:
     The space below the paragraph, in points.
     """
 
-    color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
-    )
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The text colour outside colouring spans.
     """
@@ -283,9 +281,7 @@ class Formula(Element):
     The font size the formula is set at, in points.
     """
 
-    color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
-    )
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The colour of the formula.
     """
@@ -353,14 +349,14 @@ class Box(Element):
     """
 
     fill: Color | None = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.page
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.page
     )
     """
     The fill colour, or ``None`` for a transparent box.
     """
 
     outline: Color | None = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text
     )
     """
     The outline colour, or ``None`` for no outline.
@@ -387,7 +383,7 @@ class Box(Element):
     """
 
     text_color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text
     )
     """
     The colour of the text outside colouring spans.
@@ -459,9 +455,7 @@ class Arrow(Element):
     Where the line ends, at the tip of the arrowhead.
     """
 
-    color: Color = field(
-        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
-    )
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The line colour.
     """

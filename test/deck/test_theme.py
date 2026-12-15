@@ -53,7 +53,7 @@ def test_the_uni_bremen_deck_theme_keeps_the_deck_colours(
     Each colour of the Uni Bremen deck theme is the one the deck drew that part in
     before decks took a theme, so no deck changes.
     """
-    color = attrgetter(attribute)(PredefinedDeckTheme.UNI_BREMEN.value)
+    color = attrgetter(attribute)(PredefinedDeckTheme.UNI_BREMEN)
     assert color.to_hexadecimal(prefix="") == hexadecimal
 
 
@@ -62,8 +62,8 @@ def test_a_uni_bremen_video_matches_a_uni_bremen_deck():
     The Uni Bremen deck and video themes agree on every colour a theme has.
     """
     deck, video = (
-        PredefinedDeckTheme.UNI_BREMEN.value,
-        PredefinedVideoTheme.UNI_BREMEN.value,
+        PredefinedDeckTheme.UNI_BREMEN,
+        PredefinedVideoTheme.UNI_BREMEN,
     )
     for color in fields(Theme):
         assert getattr(deck, color.name) == getattr(video, color.name)
@@ -74,7 +74,7 @@ def test_an_element_an_author_makes_is_drawn_in_the_uni_bremen_colours():
     An element knows no deck when it is made, so it takes the Uni Bremen colours unless
     given others.
     """
-    assert Paragraph(text="x").color == PredefinedDeckTheme.UNI_BREMEN.value.text
+    assert Paragraph(text="x").color == PredefinedDeckTheme.UNI_BREMEN.text
 
 
 # %% other themes
@@ -85,9 +85,10 @@ def dark_theme() -> DeckTheme:
     """
     A deck theme in the colours of the dark video theme.
     """
+    dark = PredefinedVideoTheme.DARK
     grey = Color.from_hexadecimal(hexadecimal_color="#8B949E")
-    return DeckTheme.matching(
-        theme=PredefinedVideoTheme.DARK.value,
+    return DeckTheme(
+        **{color.name: getattr(dark, color.name) for color in fields(Theme)},
         band=grey,
         faded_accent=grey,
         divider_heading=grey,

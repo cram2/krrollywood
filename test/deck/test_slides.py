@@ -20,7 +20,7 @@ from krrollywood.deck.slides import (
 )
 from krrollywood.deck.style import PredefinedDeckTheme
 
-THEME = PredefinedDeckTheme.UNI_BREMEN.value
+THEME = PredefinedDeckTheme.UNI_BREMEN
 
 # %% table of contents
 

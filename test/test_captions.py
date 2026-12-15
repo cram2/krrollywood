@@ -227,7 +227,7 @@ def test_a_band_caption_on_the_page_of_its_theme_is_written_in_its_text_colour()
     On the theme's own page the band is not shaded, and the caption takes the theme's
     text colour rather than the footage's white.
     """
-    theme = PredefinedVideoTheme.DARK.value
+    theme = PredefinedVideoTheme.DARK
     subtitled = Subtitled(
         scenes=[
             TimelineScene(

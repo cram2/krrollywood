@@ -37,7 +37,7 @@ def example_deck() -> Deck:
     """
     :return: A deck with a slide for each kind of slide and element.
     """
-    theme = PredefinedDeckTheme.UNI_BREMEN.value
+    theme = PredefinedDeckTheme.UNI_BREMEN
     contents = [
         TableOfContentsEntry(text="What This Is About", section="Introduction"),
         TableOfContentsEntry(

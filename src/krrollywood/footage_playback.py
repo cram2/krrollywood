@@ -84,9 +84,7 @@ class FootagePlayback(Video):
     Pixels wide the second view is in the corner of the footage, at the video's size.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours of the badge and of the frame around the inset.
     """
@@ -191,9 +189,7 @@ class TitleOverFootage(Video):
     What the footage is shaded with under the title.
     """
 
-    theme: VideoTheme = field(
-        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
-    )
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colour the title is written in.
     """
