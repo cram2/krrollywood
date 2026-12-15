@@ -303,6 +303,13 @@ pyramid. The skill is in `claude-plugin/skills/pyramid-video`. Its `example_vide
 is the shape of the file it writes, and `test/test_claude_plugin.py` makes a video of
 it.
 
+Like krrood's other skills, the skill is code. `PyramidVideoSkill` in `agent_skills.py`
+subclasses krrood's `Skill`, and each step of the conversation is a `Section` of rules.
+These rules name the package's classes as `CodeReference`s, so a renamed class breaks the
+skill rather than leaving it stale. `krrood skills` writes its `SKILL.md`, and
+`krrood skills --check` (run in CI) fails when that file was edited by hand or not
+regenerated.
+
 ## Size
 
 Sizes are `krrood.units.DataSize` and bit rates `krrood.units.BitRate` (`DataSize.from_bytes(count=40_000)`,

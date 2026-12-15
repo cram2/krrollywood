@@ -1,23 +1,25 @@
 """
-Tests for the Claude Code plugin in ``claude-plugin``: its manifests find the skill, the
-names the skill cites are krrollywood's, and the video file it shows makes a video.
+Tests for the Claude Code plugin in ``claude-plugin``: its manifests find the skill, its
+``SKILL.md`` is generated from ``agent_skills.py``, and the video file it shows makes a
+video.
 """
 
 from __future__ import annotations
 
-import importlib
-import importlib.util
 import json
-import pkgutil
-import re
 import runpy
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from krrood.development_tools.agents.instructions import SkillInstructions
+from krrood.development_tools.agents.repository_files import (
+    RepositoryInstructionsFile,
+)
+from krrood.development_tools.agents.rule_module import RuleModule
+from krrood.development_tools.agents.skill import Skill
 
-import krrollywood
 from krrollywood.encoding import EncoderPreset, H264Encoder
 from krrollywood.production import VideoProduction
 from krrollywood.pyramid import MintoPyramid
@@ -42,29 +44,6 @@ VOICE = EvenlyPacedTextToSpeech(
 A voice at a rate an audio encoder takes, quiet enough not to clip.
 """
 
-CITED_NAME = re.compile(r"`([a-z_]+(?:\.[A-Za-z_]\w*)+)")
-"""
-A dotted name in backticks, such as `pyramid.MintoPyramid`, up to anything that is not
-part of a name, such as a call's parentheses.
-"""
-
-CITED_CLASS = re.compile(r"`([A-Z]\w*[a-z]\w*(?:\.[A-Za-z_]\w*)*)`")
-"""
-A class's name in backticks, alone or with what it holds, such as
-`InductiveOrder.TIME`. A word in capitals alone, such as `TODO`, is not one.
-"""
-
-
-def frontmatter(*, document: Path) -> dict[str, str]:
-    """
-    :param document: A markdown file that starts with YAML frontmatter of plain lines.
-    :return: Each key of the frontmatter and its value.
-    """
-    head = document.read_text().split("---")[1]
-    pairs = (line.split(":", 1) for line in head.strip().splitlines())
-    return {key.strip(): value.strip() for key, value in pairs}
-
-
 # %% the manifests
 
 
@@ -80,99 +59,34 @@ def test_the_marketplace_offers_the_plugin_in_the_repository() -> None:
     assert entry["name"] == plugin["name"] == "krrollywood"
 
 
-def test_the_skill_is_named_as_its_folder_and_says_when_to_use_it() -> None:
+@pytest.fixture(scope="module")
+def skill() -> type[Skill]:
     """
-    Claude Code finds a skill by its folder and decides to use it by its description.
+    The skill as ``agent_skills.py`` declares it. It names the animated look, so it
+    needs Manim.
     """
-    fields = frontmatter(document=SKILL / "SKILL.md")
-    assert fields["name"] == SKILL.name
-    assert "Minto pyramid" in fields["description"]
+    pytest.importorskip("manim")
+    skills = RuleModule.import_from(
+        directory=REPOSITORY, module_name=RepositoryInstructionsFile.PROJECT_SKILLS
+    ).skills
+    (declared,) = skills
+    return declared
 
 
-# %% what the skill cites
+def test_the_skill_is_named_as_its_folder_in_the_plugin(skill: type[Skill]) -> None:
+    """
+    Claude Code finds a skill by its folder, inside the plugin's ``skills``.
+    """
+    assert skill.name == SKILL.name
+    assert (REPOSITORY / skill.path).parent == SKILL
 
 
-def cited_names() -> list[str]:
+def test_the_skill_md_is_generated_from_the_declared_skill(skill: type[Skill]) -> None:
     """
-    :return: Every dotted name the skill's documents cite whose first part is a module
-        of krrollywood.
+    ``SKILL.md`` is what ``krrood skills`` writes from the declared skill, so it names
+    the package's classes as they are now.
     """
-    names = []
-    for document in SKILL.glob("*.md"):
-        for name in CITED_NAME.findall(document.read_text()):
-            module = name.split(".")[0]
-            if importlib.util.find_spec(f"krrollywood.{module}") is not None:
-                names.append(name)
-    return sorted(set(names))
-
-
-def test_the_skill_cites_names_of_the_package() -> None:
-    """
-    The skill names the package's pyramid, its looks and its production, so the check
-    of the names below has something to check.
-    """
-    assert "pyramid.MintoPyramid" in cited_names()
-    assert "pyramid_slides.PyramidSlideLook" in cited_names()
-    assert "pyramid_paintings.ManimPyramidLook" in cited_names()
-
-
-@pytest.mark.parametrize("name", cited_names())
-def test_every_name_the_skill_cites_is_in_the_package(name: str) -> None:
-    """
-    A name the package drops or renames fails here rather than in a video file the
-    skill writes.
-    """
-    module_name, *attributes = name.split(".")
-    if module_name == "pyramid_paintings":
-        pytest.importorskip("manim")
-    found = importlib.import_module(f"krrollywood.{module_name}")
-    for attribute in attributes:
-        found = getattr(found, attribute)
-
-
-def package_names() -> dict[str, object]:
-    """
-    :return: Every name the package's modules define, with what it names. Modules that
-        draw with Manim are left out where Manim is not installed.
-    """
-    names: dict[str, object] = {}
-    for module_info in pkgutil.iter_modules(krrollywood.__path__):
-        try:
-            module = importlib.import_module(f"krrollywood.{module_info.name}")
-        except ModuleNotFoundError as missing:
-            if missing.name != "manim":
-                raise
-            continue
-        names.update(vars(module))
-    return names
-
-
-def cited_classes() -> list[str]:
-    """
-    :return: Every class name the skill's documents cite without its module.
-    """
-    return sorted(
-        {
-            name
-            for document in SKILL.glob("*.md")
-            for name in CITED_CLASS.findall(document.read_text())
-        }
-    )
-
-
-@pytest.mark.parametrize("name", cited_classes())
-def test_every_class_the_skill_cites_alone_is_in_the_package(name: str) -> None:
-    """
-    A class named without its module, such as an exception the skill warns of, is one
-    of the package's.
-    """
-    class_name, *attributes = name.split(".")
-    names = package_names()
-    if class_name not in names and importlib.util.find_spec("manim") is None:
-        pytest.skip("the class may be in a module that draws with Manim")
-    found = names[class_name]
-    for attribute in attributes:
-        found = getattr(found, attribute)
+    assert SkillInstructions(repository_root=REPOSITORY, skill=skill).is_current()
 
 
 # %% the example video file
