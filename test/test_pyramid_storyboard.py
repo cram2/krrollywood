@@ -110,14 +110,6 @@ def small_pyramid() -> MintoPyramid:
     )
 
 
-def said(scene: NarratedScene) -> list[str]:
-    """
-    :param scene: A narrated scene.
-    :return: What is said over it, in order.
-    """
-    return [line.written for line in scene.lines]
-
-
 @pytest.fixture
 def scenes() -> list[NarratedScene]:
     """
@@ -134,7 +126,7 @@ def test_the_story_is_told_from_the_top_down(scenes: list[NarratedScene]) -> Non
     The introduction, the answer with its key line, the grouping under it, the evidence
     of each idea that has some, and a recap, each saying its own lines.
     """
-    assert [said(scene) for scene in scenes] == [
+    assert [[line.written for line in scene.lines] for scene in scenes] == [
         [
             "The robot pours drinks in simulation.",
             "The kitchen wants it to pour for guests.",

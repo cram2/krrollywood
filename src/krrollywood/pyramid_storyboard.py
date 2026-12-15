@@ -187,8 +187,13 @@ class PyramidNarrative:
             under it in reading order; and the recap.
         """
         introduction = self.pyramid.introduction
-        opening = said(
-            introduction.situation, introduction.complication, introduction.question
+        opening = tuple(
+            NarratedLine(written=text)
+            for text in (
+                introduction.situation,
+                introduction.complication,
+                introduction.question,
+            )
         )
         scenes = [
             NarratedScene(
@@ -201,9 +206,9 @@ class PyramidNarrative:
         ]
         for idea in self.pyramid.key_line.ideas:
             scenes.extend(self._scenes_under(idea=idea))
-        closing = said(
-            *(idea.statement for idea in self.pyramid.key_line.ideas),
-            self.pyramid.governing_thought.statement,
+        closing = tuple(
+            NarratedLine(written=idea.statement)
+            for idea in (*self.pyramid.key_line.ideas, self.pyramid.governing_thought)
         )
         scenes.append(
             NarratedScene(
@@ -233,7 +238,9 @@ class PyramidNarrative:
         :param idea: An idea that sums up a grouping.
         :return: The scene saying the idea, then each idea of its grouping.
         """
-        lines = said(idea.statement, *(below.statement for below in idea.support.ideas))
+        lines = tuple(
+            NarratedLine(written=each.statement) for each in (idea, *idea.support.ideas)
+        )
         return NarratedScene(
             role_taker=self.look.grouping(idea=idea, lines=lines), lines=lines
         )
@@ -249,7 +256,9 @@ class PyramidNarrative:
             for evidence in idea.evidence
             if not isinstance(evidence, PyramidExhibit)
         )
-        lines = said(idea.statement, *(fact.fact for fact in facts))
+        lines = (NarratedLine(written=idea.statement),) + tuple(
+            NarratedLine(written=fact.fact) for fact in facts
+        )
         scenes = [
             NarratedScene(
                 role_taker=self.look.evidenced_idea(
@@ -259,16 +268,11 @@ class PyramidNarrative:
             )
         ]
         scenes.extend(
-            NarratedScene(role_taker=evidence.exhibit, lines=said(evidence.fact))
+            NarratedScene(
+                role_taker=evidence.exhibit,
+                lines=(NarratedLine(written=evidence.fact),),
+            )
             for evidence in idea.evidence
             if isinstance(evidence, PyramidExhibit)
         )
         return scenes
-
-
-def said(*written: str) -> tuple[NarratedLine, ...]:
-    """
-    :param written: What is said, in order.
-    :return: One line of narration for each, said as it is written.
-    """
-    return tuple(NarratedLine(written=text) for text in written)
