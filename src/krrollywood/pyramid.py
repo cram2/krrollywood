@@ -8,10 +8,11 @@ and says nothing twice (MECE) stays the author's judgment.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 
 from krrollywood.exceptions import IdeaInTwoPlaces, TooFewSupportingIdeas
+from krrollywood.video import Video
 
 # %% ideas
 
@@ -32,6 +33,20 @@ class PyramidEvidence:
     """
     Where it comes from, such as an experiment or a paper; ``None`` when it is not
     given.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PyramidExhibit(PyramidEvidence):
+    """
+    Evidence shown as a video of the author's own, such as footage of a run, a table of
+    results or a walk through code, with its fact said over it.
+    """
+
+    exhibit: Video = field(compare=False)
+    """
+    What is shown. It is left out when evidence is compared, so two exhibits of one fact
+    are one piece of evidence.
     """
 
 
