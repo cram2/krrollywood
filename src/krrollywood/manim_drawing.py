@@ -8,6 +8,7 @@ Manim needs cairo and pango on the machine; :mod:`krrollywood.animation` stays f
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -372,7 +373,7 @@ class ManimCard(ThemedManimDrawingBuilder):
             color=self.color,
             weight=ManimLetterWeight.BOLD,
             theme=self.theme,
-        ).built()
+        ).fitted_to(width=self.width - 0.4)
         rows = VGroup(
             *[
                 ManimHeadline(words=row, size=self.body_size, theme=self.theme).built()
@@ -1536,13 +1537,16 @@ class ManimRenderer(AnimationRenderer):
         :param schedule: The beats the scene plays against.
         :param resolution: The size every frame has.
         :param frames_per_second: The rate the frames are drawn at.
-        :return: What a drawing of those beats at that size and rate is kept under.
+        :return: What a drawing of those beats at that size and rate is kept under:
+            the painting's class, a digest of what it and the theme hold, so two
+            paintings of one class never share frames, and the lengths of the beats.
         """
         lengths = "-".join(
             f"{beat.duration.total_seconds():.3f}" for beat in schedule.beats
         )
+        held = hashlib.sha256(repr((self.painting, self.theme)).encode()).hexdigest()
         return (
-            f"{type(self.painting).__name__}"
+            f"{type(self.painting).__name__}_{held[:12]}"
             f"_{resolution.width}x{resolution.height}"
             f"_{frames_per_second}fps_{lengths}"
         )

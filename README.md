@@ -232,6 +232,52 @@ An `EvidencedIdea` sits at the bottom and carries the `PyramidEvidence` a scene 
 `TooFewSupportingIdeas`, and an idea placed twice `IdeaInTwoPlaces`; whether a grouping
 leaves nothing out and repeats nothing (MECE) stays the author's judgment.
 
+### A pyramid made into a video
+
+`pyramid_storyboard.PyramidNarrative(pyramid=..., look=...).storyboard()` tells a
+pyramid from the top down. These are its scenes, each with one line said per idea or fact:
+
+1. The introduction: the situation, the complication and the question.
+2. The answer: the governing thought, then each idea of the key line.
+3. Every summarising idea, in reading order: the idea, then each idea of its grouping.
+4. Every evidenced idea that has evidence: the idea and its stated facts, then one
+   scene per `PyramidExhibit`.
+5. A recap: the key line, then the governing thought.
+
+A `PyramidExhibit` is evidence shown as a video the author made: footage, a
+`TabularDataSlide` or code, with its fact said over it. It is compared by its fact
+alone. A slide exhibit is held as long as its fact needs. Footage keeps its own length,
+like any video: the author makes it long enough for the fact, or the production raises
+`NarrationOverrun`. An evidenced idea without evidence was already said with its grouping, so it
+gets no scene of its own.
+
+The look is the author's choice, a `PyramidLook`:
+
+- `pyramid_slides.PyramidSlideLook` draws still slides: a point over labelled rows,
+  held while their lines are said.
+- `pyramid_paintings.ManimPyramidLook(voice=...)` (the `animation` extra) draws animated
+  scenes that reveal a card with each line. It is given the production's voice, to pace
+  its beats. Each scene holds its last frame for `held_after`, so its last line ends
+  before the next scene dissolves in. That must be at least the storyboard's `lead` and
+  the timeline's `dissolve` together.
+
+The look's `pause` is the storyboard's. The labels a look writes (Situation, So, In
+short, ...) are a `PyramidWording`, which a video in another language replaces.
+
+```python
+from pathlib import Path
+
+from krrollywood.production import VideoProduction
+from krrollywood.pyramid_slides import PyramidSlideLook
+from krrollywood.pyramid_storyboard import PyramidNarrative
+
+storyboard = PyramidNarrative(pyramid=pyramid, look=PyramidSlideLook()).storyboard()
+VideoProduction(storyboard=storyboard).written_to(path=Path("pyramid.mp4"))
+```
+
+`test/test_pyramid_storyboard.py` makes a video of a small pyramid this way, and
+`test/manim_drawing/test_pyramid_paintings.py` makes one in the animated look.
+
 ## Size
 
 Sizes are `krrood.units.DataSize` and bit rates `krrood.units.BitRate` (`DataSize.from_bytes(count=40_000)`,

@@ -226,6 +226,12 @@ class AnimatedScene(Video):
     twice.
     """
 
+    held_after: timedelta = timedelta(0)
+    """
+    How long the last frame is held once the beats have played: room for the last line,
+    which starts a lead after the scene, to end before the next scene dissolves in.
+    """
+
     @cached_property
     def schedule(self) -> BeatSchedule:
         """
@@ -249,14 +255,17 @@ class AnimatedScene(Video):
     @property
     def duration(self) -> timedelta:
         """
-        How long the drawn scene lasts.
+        How long the drawn scene lasts, its last frame held included.
         """
-        return timedelta(seconds=len(self.frames) / self.frames_per_second)
+        return (
+            timedelta(seconds=len(self.frames) / self.frames_per_second)
+            + self.held_after
+        )
 
     def frame_at(self, *, moment: timedelta) -> ColorImage:
         """
         :param moment: A moment of the scene, from its start.
-        :return: The frame drawn for that moment.
+        :return: The frame drawn for that moment, or the last one while it is held.
         """
         index = int(moment.total_seconds() * self.frames_per_second)
         return self.frames[min(index, len(self.frames) - 1)]

@@ -254,6 +254,18 @@ def test_a_scene_shows_the_frame_drawn_for_a_moment(scene: AnimatedScene) -> Non
     assert scene.frame_at(moment=scene.duration) is scene.frames[-1]
 
 
+def test_a_scene_holds_its_last_frame_as_long_as_it_is_held_after(
+    scene: AnimatedScene,
+) -> None:
+    """
+    A scene held after its beats lasts that much longer, showing its last frame.
+    """
+    scene.held_after = timedelta(seconds=0.8)
+
+    assert scene.duration == scene.schedule.duration + scene.held_after
+    assert scene.frame_at(moment=scene.duration) is scene.frames[-1]
+
+
 def test_a_scene_is_drawn_once_however_often_it_is_read(
     scene: AnimatedScene,
 ) -> None:
