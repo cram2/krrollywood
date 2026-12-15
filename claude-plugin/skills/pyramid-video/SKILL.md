@@ -57,7 +57,7 @@ Each section below is one step of the conversation, in order. `example_video.py`
   - *The author's*: every idea is one of that kind. If one is not, the kind is wrong or the idea belongs elsewhere
 - `order`: by `InductiveOrder.TIME` (steps), `STRUCTURE` (the parts of a whole) or `DEGREE` (the most important first)
   - *The author's*: the ideas are in that order
-- *The author's*: the ideas are MECE. No two overlap, and together they leave out nothing the point claims
+- *The author's*: the ideas are mutually exclusive and collectively exhaustive. No two overlap, and together they leave out nothing the point claims
 
 ### Deductive grouping
 <!-- from DeductiveGroupingRules in agent_skills.py -->

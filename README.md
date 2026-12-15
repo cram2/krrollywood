@@ -307,7 +307,7 @@ Like krrood's other skills, the skill is code. `PyramidVideoSkill` in `agent_ski
 subclasses krrood's `Skill`, and each step of the conversation is a `Section` of rules.
 These rules name the package's classes as `CodeReference`s, so a renamed class breaks the
 skill rather than leaving it stale. `krrood skills` writes its `SKILL.md`, and
-`krrood skills --check` (run in CI) fails when that file was edited by hand or not
+`krrood skills --check`, which the tests workflow runs on every pull request, fails when that file was edited by hand or not
 regenerated.
 
 ## Size

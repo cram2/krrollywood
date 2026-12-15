@@ -210,8 +210,9 @@ class InductiveGroupingRules(Section):
         ("*The author's*: the ideas are in that order",),
     )
 
-    MECE = (
-        "*The author's*: the ideas are MECE. No two overlap, and together they leave "
+    MUTUALLY_EXCLUSIVE_AND_COLLECTIVELY_EXHAUSTIVE = (
+        "*The author's*: the ideas are mutually exclusive and collectively "
+        "exhaustive. No two overlap, and together they leave "
         "out nothing the point claims"
     )
 
