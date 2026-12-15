@@ -17,7 +17,7 @@ from krrollywood.exceptions import IdeaInTwoPlaces, TooFewSupportingIdeas
 
 
 @dataclass(frozen=True, kw_only=True)
-class Evidence:
+class PyramidEvidence:
     """
     Something a scene can show to bear out an idea at the bottom of the pyramid. Kinds a
     scene shows differently, such as a table or a figure, are subclasses.
@@ -36,7 +36,7 @@ class Evidence:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Idea(ABC):
+class PyramidIdea(ABC):
     """
     One statement of the pyramid.
     """
@@ -48,44 +48,44 @@ class Idea(ABC):
 
     @property
     @abstractmethod
-    def reading_order(self) -> tuple[Idea, ...]:
+    def reading_order(self) -> tuple[PyramidIdea, ...]:
         """
         This idea, then every idea under it, from the top down and left to right.
         """
 
 
 @dataclass(frozen=True, kw_only=True)
-class Leaf(Idea):
+class EvidencedIdea(PyramidIdea):
     """
     An idea at the bottom of the pyramid, borne out by evidence rather than by ideas.
     """
 
-    evidence: tuple[Evidence, ...] = ()
+    evidence: tuple[PyramidEvidence, ...] = ()
     """
     What bears it out; none for a statement that needs no showing.
     """
 
     @property
-    def reading_order(self) -> tuple[Idea, ...]:
+    def reading_order(self) -> tuple[PyramidIdea, ...]:
         """
-        The leaf alone.
+        The idea alone.
         """
         return (self,)
 
 
 @dataclass(frozen=True, kw_only=True)
-class Point(Idea):
+class SummarisingIdea(PyramidIdea):
     """
     An idea that sums up the group of ideas under it.
     """
 
-    support: SupportingGroup
+    support: IdeaGrouping
     """
     The ideas it sums up, which answer the question it raises.
     """
 
     @property
-    def reading_order(self) -> tuple[Idea, ...]:
+    def reading_order(self) -> tuple[PyramidIdea, ...]:
         """
         The point, then each idea of its group with the ideas under that.
         """
@@ -97,7 +97,7 @@ class Point(Idea):
 # %% groups of ideas
 
 
-class IdeaOrder(Enum):
+class InductiveOrder(Enum):
     """
     The order the ideas of an inductive group are put in.
     """
@@ -120,7 +120,7 @@ class IdeaOrder(Enum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class SupportingGroup(ABC):
+class IdeaGrouping(ABC):
     """
     The ideas under a point, which answer the question it raises.
     """
@@ -130,7 +130,7 @@ class SupportingGroup(ABC):
     The question the point above raises, such as "Why?" or "How?".
     """
 
-    ideas: tuple[Idea, ...]
+    ideas: tuple[PyramidIdea, ...]
     """
     The ideas, at least two, in the order they are read.
     """
@@ -144,21 +144,21 @@ class SupportingGroup(ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
-class DeductiveGroup(SupportingGroup):
+class DeductiveGrouping(IdeaGrouping):
     """
     A chain of reasoning whose last idea follows from the ones before it; the point
     above sums it up, resting on that conclusion.
     """
 
     @property
-    def premises(self) -> tuple[Idea, ...]:
+    def premises(self) -> tuple[PyramidIdea, ...]:
         """
         The ideas the conclusion follows from.
         """
         return self.ideas[:-1]
 
     @property
-    def conclusion(self) -> Idea:
+    def conclusion(self) -> PyramidIdea:
         """
         The idea that follows from the premises.
         """
@@ -166,7 +166,7 @@ class DeductiveGroup(SupportingGroup):
 
 
 @dataclass(frozen=True, kw_only=True)
-class InductiveGroup(SupportingGroup):
+class InductiveGrouping(IdeaGrouping):
     """
     Ideas of one kind side by side, which the point above says what they have in common.
     """
@@ -176,7 +176,7 @@ class InductiveGroup(SupportingGroup):
     The plural noun each of the ideas is one of, such as "reasons" or "steps".
     """
 
-    order: IdeaOrder
+    order: InductiveOrder
     """
     The order the ideas are put in.
     """
@@ -186,7 +186,7 @@ class InductiveGroup(SupportingGroup):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Introduction:
+class PyramidIntroduction:
     """
     What the audience is told before the answer: what they know, what changed, and the
     question that raises.
@@ -209,18 +209,18 @@ class Introduction:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Pyramid:
+class MintoPyramid:
     """
     A whole message: the introduction, and the governing thought that answers its
     question with every idea under it.
     """
 
-    introduction: Introduction
+    introduction: PyramidIntroduction
     """
     What leads the audience to the question.
     """
 
-    governing_thought: Point
+    governing_thought: SummarisingIdea
     """
     The answer to the introduction's question, at the top of the pyramid.
     """
@@ -229,21 +229,21 @@ class Pyramid:
         """
         Refuses an idea that stands in two places.
         """
-        placed: list[Idea] = []
+        placed: list[PyramidIdea] = []
         for idea in self.reading_order:
             if idea in placed:
                 raise IdeaInTwoPlaces(idea=idea)
             placed.append(idea)
 
     @property
-    def key_line(self) -> SupportingGroup:
+    def key_line(self) -> IdeaGrouping:
         """
         The group under the governing thought, which answers the question it raises.
         """
         return self.governing_thought.support
 
     @property
-    def reading_order(self) -> tuple[Idea, ...]:
+    def reading_order(self) -> tuple[PyramidIdea, ...]:
         """
         Every idea, from the top down and left to right: each point before the ideas
         under it.
@@ -251,8 +251,10 @@ class Pyramid:
         return self.governing_thought.reading_order
 
     @property
-    def leaves(self) -> tuple[Leaf, ...]:
+    def evidenced_ideas(self) -> tuple[EvidencedIdea, ...]:
         """
         The ideas at the bottom of the pyramid, in reading order.
         """
-        return tuple(idea for idea in self.reading_order if isinstance(idea, Leaf))
+        return tuple(
+            idea for idea in self.reading_order if isinstance(idea, EvidencedIdea)
+        )

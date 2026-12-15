@@ -215,22 +215,22 @@ starts and how much silence follows it.
 ## Pyramids
 
 `pyramid` holds a message built by the Minto Pyramid Principle, for a video's own file to
-build and turn into scenes; it draws nothing itself. A `Pyramid` is an `Introduction`
-(`situation`, `complication`, `question`) and its `governing_thought`, the answer to that
-question. Every `Point` sums up the `SupportingGroup` under it (`support`), which answers
-the `question` the point raises; the group under the governing thought is the `key_line`.
-A group is either
+build and turn into scenes; it draws nothing itself. A `MintoPyramid` is a
+`PyramidIntroduction` (`situation`, `complication`, `question`) and its
+`governing_thought`, the answer to that question. Every `SummarisingIdea` sums up the
+`IdeaGrouping` under it (`support`), which answers the `question` the idea raises; the
+grouping under the governing thought is the `key_line`. A grouping is either
 
-- a `DeductiveGroup`, a chain whose last idea (`conclusion`) follows from the ones before
-  (`premises`), or
-- an `InductiveGroup`, ideas of one `kind` (a plural noun, such as "reasons") in an
-  `IdeaOrder`: `TIME`, `STRUCTURE` or `DEGREE`.
+- a `DeductiveGrouping`, a chain whose last idea (`conclusion`) follows from the ones
+  before (`premises`), or
+- an `InductiveGrouping`, ideas of one `kind` (a plural noun, such as "reasons") in an
+  `InductiveOrder`: `TIME`, `STRUCTURE` or `DEGREE`.
 
-A `Leaf` sits at the bottom and carries the `Evidence` a scene can show. `reading_order`
-gives every idea from the top down and left to right, and `leaves` the leaves alone. A
-group of fewer than two ideas raises `TooFewSupportingIdeas`, and an idea placed twice
-`IdeaInTwoPlaces`; whether a group leaves nothing out and repeats nothing (MECE) stays
-the author's judgment.
+An `EvidencedIdea` sits at the bottom and carries the `PyramidEvidence` a scene can show.
+`reading_order` gives every idea from the top down and left to right, and
+`evidenced_ideas` the bottom ones alone. A grouping of fewer than two ideas raises
+`TooFewSupportingIdeas`, and an idea placed twice `IdeaInTwoPlaces`; whether a grouping
+leaves nothing out and repeats nothing (MECE) stays the author's judgment.
 
 ## Size
 

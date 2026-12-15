@@ -15,7 +15,7 @@ from typing_extensions import TYPE_CHECKING
 if TYPE_CHECKING:
     from krrollywood.frame import Resolution
     from krrollywood.narration import NarratedLine
-    from krrollywood.pyramid import Idea
+    from krrollywood.pyramid import PyramidIdea
 
 
 @dataclass(kw_only=True)
@@ -233,7 +233,7 @@ class TooFewSupportingIdeas(DataclassException):
     The question the group would answer.
     """
 
-    ideas: tuple[Idea, ...]
+    ideas: tuple[PyramidIdea, ...]
     """
     The ideas it was given.
     """
@@ -260,7 +260,7 @@ class IdeaInTwoPlaces(DataclassException):
     Raised when one idea stands in two places of a pyramid, which says it twice.
     """
 
-    idea: Idea
+    idea: PyramidIdea
     """
     The idea placed twice.
     """
