@@ -19,7 +19,7 @@ from typing_extensions import TYPE_CHECKING, Sequence
 from krrood_image.coordinates import ImageBox
 from krrood_image.image import ColorImage
 from krrollywood.lettering import FontFace
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.typesetting import Anchor, Typesetting
 
 if TYPE_CHECKING:
@@ -200,7 +200,9 @@ class CodeTypesetting:
     The height of the letters, in pixels.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     What the pieces are coloured in, what a marked stretch is filled behind with, and
     the mono font.

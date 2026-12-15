@@ -14,8 +14,7 @@ from krrollywood.deck.assets import Asset
 from krrollywood.deck.components import TakeAway, TodoNote
 from krrollywood.deck.elements import Box, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
-from krrollywood.deck.style import Alignment, DeckPalette, VerticalAnchor
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import Alignment, DeckTheme, VerticalAnchor
 
 # %% slide interface
 
@@ -55,26 +54,20 @@ class Slide(ABC):
         return True
 
     @abstractmethod
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         """
         :param page_size: The size of the page the slide is drawn on.
         :param theme: The theme of the deck the slide is drawn in.
-        :param palette: The colours only that deck draws.
         :return: The elements of the slide besides the title bar, footer and to-do note.
         """
 
-    def elements(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def elements(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         """
         :param page_size: The size of the page the slide is drawn on.
         :param theme: The theme of the deck the slide is drawn in.
-        :param palette: The colours only that deck draws.
         :return: The content followed by the to-do note, if there is one.
         """
-        content = self.content(page_size=page_size, theme=theme, palette=palette)
+        content = self.content(page_size=page_size, theme=theme)
         if not self.todo:
             return content
         return [*content, TodoNote(text=self.todo)]
@@ -101,9 +94,7 @@ class ContentSlide(Slide):
     The elements, in drawing order.
     """
 
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         return self.items
 
 
@@ -271,7 +262,7 @@ class TitleSlide(Slide):
         """
         return False
 
-    def people_paragraphs(self, *, theme: VideoTheme) -> list[Paragraph]:
+    def people_paragraphs(self, *, theme: DeckTheme) -> list[Paragraph]:
         """
         :param theme: The theme of the deck the slide is drawn in.
         :return: The names and roles of the people, then the place and the date.
@@ -318,7 +309,7 @@ class TitleSlide(Slide):
     def centered_paragraph(
         self,
         *,
-        theme: VideoTheme,
+        theme: DeckTheme,
         text: str,
         space_after: float,
         font_size: float,
@@ -337,9 +328,7 @@ class TitleSlide(Slide):
             alignment=Alignment.CENTER,
         )
 
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         layout = self.layout
         course = self.centered_paragraph(
             theme=theme,
@@ -353,7 +342,7 @@ class TitleSlide(Slide):
                 area=Rectangle(
                     left=0, top=0, width=page_size.width, height=layout.band_height
                 ),
-                fill=palette.band,
+                fill=theme.band,
                 outline=None,
             ),
             Picture(
@@ -498,17 +487,15 @@ class TableOfContentsSlide(Slide):
         self,
         *,
         entry: TableOfContentsEntry,
-        theme: VideoTheme,
-        palette: DeckPalette,
+        theme: DeckTheme,
     ) -> list[Paragraph]:
         """
         :param entry: An entry of the table of contents.
         :param theme: The theme of the deck the slide is drawn in.
-        :param palette: The colours only that deck draws.
         :return: The paragraph of *entry* followed by those of its subentries.
         """
         is_highlighted = self.highlighted_section in (None, entry.section)
-        color = theme.accent if is_highlighted else palette.faded_accent
+        color = theme.accent if is_highlighted else theme.faded_accent
         heading = Paragraph(
             text=entry.text,
             space_after=self.space_between_subentries
@@ -530,15 +517,11 @@ class TableOfContentsSlide(Slide):
         ]
         return [heading, *subentries]
 
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         paragraphs = [
             paragraph
             for entry in self.entries
-            for paragraph in self.entry_paragraphs(
-                entry=entry, theme=theme, palette=palette
-            )
+            for paragraph in self.entry_paragraphs(entry=entry, theme=theme)
         ]
         return [
             TextFrame(area=self.area, paragraphs=paragraphs, font_size=self.font_size)
@@ -574,13 +557,11 @@ class SectionDividerSlide(Slide):
     The font size of the heading, in points.
     """
 
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         heading = Paragraph(
             text=self.heading,
             space_after=0,
-            color=palette.divider_heading,
+            color=theme.divider_heading,
             bold=True,
             alignment=Alignment.CENTER,
         )
@@ -634,9 +615,7 @@ class BulletSlide(Slide):
     The font size of the paragraphs, in points.
     """
 
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         elements = [
             TextFrame(
                 area=self.text_area,
@@ -737,9 +716,7 @@ class ComparisonSlide(Slide):
             ),
         ]
 
-    def content(
-        self, *, page_size: Size, theme: VideoTheme, palette: DeckPalette
-    ) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         return [
             *self.column_elements(
                 column=self.left,

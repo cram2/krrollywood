@@ -14,7 +14,7 @@ from krrood_image.coordinates import ImagePoint
 from krrood_image.image import ColorImage
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.typesetting import Anchor, TextSize
 from krrollywood.video import Video
 
@@ -107,7 +107,9 @@ class TabularDataSlide(HeldSlide):
     The size of the slide.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours and fonts it is drawn in.
     """
@@ -209,7 +211,9 @@ class TextCard(HeldSlide):
     The size of the slide.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours and fonts it is drawn in.
     """

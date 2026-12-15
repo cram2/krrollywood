@@ -21,11 +21,11 @@ from krrollywood.deck.markup import Markup
 from krrollywood.deck.style import (
     Alignment,
     BulletLevel,
-    DeckPalette,
+    DeckTheme,
+    PredefinedDeckTheme,
     Rotation,
     VerticalAnchor,
 )
-from krrollywood.theme import VideoTheme
 
 if TYPE_CHECKING:
     from krrollywood.deck.renderer import Renderer
@@ -53,15 +53,14 @@ class CompositeElement(Element, ABC):
     """
 
     @abstractmethod
-    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         """
         :param theme: The theme of the deck the element is drawn in.
-        :param palette: The colours only that deck draws.
         :return: The elements this one is made of, in drawing order.
         """
 
     def draw(self, *, renderer: Renderer) -> None:
-        parts = self.parts(theme=renderer.deck.theme, palette=renderer.deck.palette)
+        parts = self.parts(theme=renderer.deck.theme)
         for part in parts:
             part.draw(renderer=renderer)
 
@@ -90,7 +89,9 @@ class Paragraph:
     The space below the paragraph, in points.
     """
 
-    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The text colour outside colouring spans.
     """
@@ -282,7 +283,9 @@ class Formula(Element):
     The font size the formula is set at, in points.
     """
 
-    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The colour of the formula.
     """
@@ -349,12 +352,16 @@ class Box(Element):
     The markup of the text; each line break starts a new centred line.
     """
 
-    fill: Color | None = field(default_factory=lambda: VideoTheme.uni_bremen().page)
+    fill: Color | None = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.page
+    )
     """
     The fill colour, or ``None`` for a transparent box.
     """
 
-    outline: Color | None = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    outline: Color | None = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The outline colour, or ``None`` for no outline.
     """
@@ -379,7 +386,9 @@ class Box(Element):
     The font size of the text, in points.
     """
 
-    text_color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    text_color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The colour of the text outside colouring spans.
     """
@@ -450,7 +459,9 @@ class Arrow(Element):
     Where the line ends, at the tip of the arrowhead.
     """
 
-    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The line colour.
     """

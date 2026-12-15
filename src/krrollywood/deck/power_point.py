@@ -178,9 +178,7 @@ class PowerPointRenderer(Renderer):
         target.line_spacing = Pt(font_size * paragraph.line_spacing)
         target.space_after = Pt(paragraph.space_after)
         self.write_bullet(target=target, paragraph=paragraph, font_size=font_size)
-        for run in paragraph.markup.runs(
-            theme=self.deck.theme, palette=self.deck.palette
-        ):
+        for run in paragraph.markup.runs(theme=self.deck.theme):
             self.write_run(
                 target=target, run=run, font_size=font_size, underline=underline
             )
@@ -327,9 +325,7 @@ class PowerPointRenderer(Renderer):
             target = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
             target.alignment = self.horizontal_alignment(alignment=paragraph.alignment)
             target.line_spacing = Pt(box.font_size * paragraph.line_spacing)
-            for run in paragraph.markup.runs(
-                theme=self.deck.theme, palette=self.deck.palette
-            ):
+            for run in paragraph.markup.runs(theme=self.deck.theme):
                 self.write_run(target=target, run=run, font_size=box.font_size)
 
     def draw_arrow(self, *, arrow: Arrow) -> None:
@@ -391,9 +387,7 @@ class PowerPointRenderer(Renderer):
         paragraph = table.cell_paragraph(row_index=row_index, column_index=column_index)
         target = cell.text_frame.paragraphs[0]
         target.alignment = self.horizontal_alignment(alignment=paragraph.alignment)
-        for run in paragraph.markup.runs(
-            theme=self.deck.theme, palette=self.deck.palette
-        ):
+        for run in paragraph.markup.runs(theme=self.deck.theme):
             self.write_run(target=target, run=run, font_size=table.font_size)
         self.write_cell_border(cell=cell, border=CellBorder.LEFT, width=0)
         self.write_cell_border(cell=cell, border=CellBorder.RIGHT, width=0)

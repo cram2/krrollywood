@@ -20,7 +20,7 @@ from krrollywood.narration import NarratedLine
 from krrollywood.production import VideoProduction
 from krrollywood.pyramid_paintings import ManimPyramidCards, ManimPyramidLook
 from krrollywood.pyramid_storyboard import PyramidNarrative
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.timeline import TimelineStyle
 
 from ..test_pyramid_storyboard import RUN_TABLE, VOICE, small_pyramid
@@ -39,7 +39,7 @@ def look(*, cache_root: Path) -> ManimPyramidLook:
     return ManimPyramidLook(
         voice=VOICE,
         pause=timedelta(seconds=0.2),
-        theme=VideoTheme.dark(),
+        theme=PredefinedVideoTheme.DARK.value,
         cache=SceneCache(name="test_pyramid", root=cache_root),
         quality=ManimRenderQuality.LOW,
         frames_per_second=FRAMES_PER_SECOND,

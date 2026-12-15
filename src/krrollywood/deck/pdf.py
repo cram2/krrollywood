@@ -226,7 +226,7 @@ class PDFRenderer(Renderer):
         :return: *markup* in reportlab's paragraph markup.
         """
         text = ""
-        for run in markup.runs(theme=self.deck.theme, palette=self.deck.palette):
+        for run in markup.runs(theme=self.deck.theme):
             styled = escape(run.text)
             match run.typeface:
                 case Typeface.MONOSPACE:

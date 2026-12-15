@@ -1,15 +1,15 @@
 """
-The colours and fonts every scene of a video draws in, so its scenes look like one
-piece.
+The colours a video and a lecture deck are drawn in, and the fonts of a video.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from enum import Enum
 
 from krrood_image.color import Color
-
 from krrood_image.image import ColorImage
+
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace, Typeface
 from krrollywood.typesetting import Typesetting
@@ -54,10 +54,11 @@ class SyntaxColors:
 
 
 @dataclass(frozen=True, kw_only=True)
-class VideoTheme:
+class Theme:
     """
-    The colours and fonts every scene of a video draws in; the hues a video gives its
-    own subjects are its own to choose, as :class:`Color` values.
+    The colours a video's scenes and a deck's slides alike are drawn in, so a video can
+    match a lecture by sharing them; the hues a piece gives its own subjects are its own
+    to choose, as :class:`Color` values.
     """
 
     page: Color
@@ -92,7 +93,8 @@ class VideoTheme:
 
     accent: Color
     """
-    The one colour that marks what to look at, and how far the video has played.
+    The one colour that marks what to look at, such as a title, or how far a video has
+    played.
     """
 
     alert: Color
@@ -105,85 +107,18 @@ class VideoTheme:
     What code is coloured in.
     """
 
+
+@dataclass(frozen=True, kw_only=True)
+class VideoTheme(Theme):
+    """
+    The colours and fonts every scene of a video draws in, so its scenes look like one
+    piece.
+    """
+
     typeface: Typeface = field(default_factory=Typeface)
     """
     The fonts text is set in.
     """
-
-    @classmethod
-    def neutral(cls) -> VideoTheme:
-        """
-        :return: Dark text on a white page, in greys, with an orange accent: the default.
-        """
-        return cls(
-            page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
-            text=Color.from_hexadecimal(hexadecimal_color="#1F2328"),
-            muted=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
-            hairline=Color.from_hexadecimal(hexadecimal_color="#CFD4DC"),
-            panel=Color.from_hexadecimal(hexadecimal_color="#F6F7F9"),
-            marker=Color.from_hexadecimal(hexadecimal_color="#FFEE8C"),
-            accent=Color.from_hexadecimal(hexadecimal_color="#C85A19"),
-            alert=Color.from_hexadecimal(hexadecimal_color="#B42318"),
-            syntax=SyntaxColors(
-                call=Color.from_hexadecimal(hexadecimal_color="#1D4ED8"),
-                class_name=Color.from_hexadecimal(hexadecimal_color="#6D28D9"),
-                string=Color.from_hexadecimal(hexadecimal_color="#15803D"),
-                number=Color.from_hexadecimal(hexadecimal_color="#B45309"),
-                keyword=Color.from_hexadecimal(hexadecimal_color="#BE123C"),
-                comment=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
-            ),
-        )
-
-    @classmethod
-    def dark(cls) -> VideoTheme:
-        """
-        :return: Light text on a near-black page with an orange accent: the look of an
-            explainer video.
-        """
-        return cls(
-            page=Color.from_hexadecimal(hexadecimal_color="#0D1117"),
-            text=Color.from_hexadecimal(hexadecimal_color="#E6EDF3"),
-            muted=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
-            hairline=Color.from_hexadecimal(hexadecimal_color="#6E7681"),
-            panel=Color.from_hexadecimal(hexadecimal_color="#161B22"),
-            marker=Color.from_hexadecimal(hexadecimal_color="#4D3F12"),
-            accent=Color.from_hexadecimal(hexadecimal_color="#F0883E"),
-            alert=Color.from_hexadecimal(hexadecimal_color="#F85149"),
-            syntax=SyntaxColors(
-                call=Color.from_hexadecimal(hexadecimal_color="#5B8DEF"),
-                class_name=Color.from_hexadecimal(hexadecimal_color="#BC8CFF"),
-                string=Color.from_hexadecimal(hexadecimal_color="#3FB97A"),
-                number=Color.from_hexadecimal(hexadecimal_color="#E3B341"),
-                keyword=Color.from_hexadecimal(hexadecimal_color="#FF7B72"),
-                comment=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
-            ),
-        )
-
-    @classmethod
-    def uni_bremen(cls) -> VideoTheme:
-        """
-        :return: Black text on a white page with the University of Bremen's structure
-            blue as the accent: the look of its lecture decks, so a video can match a
-            lecture.
-        """
-        return cls(
-            page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
-            text=Color.from_hexadecimal(hexadecimal_color="#000000"),
-            muted=Color.from_hexadecimal(hexadecimal_color="#6B6B6B"),
-            hairline=Color.from_hexadecimal(hexadecimal_color="#C8C8C8"),
-            panel=Color.from_hexadecimal(hexadecimal_color="#F3F3F3"),
-            marker=Color.from_hexadecimal(hexadecimal_color="#FFF1B8"),
-            accent=Color.from_hexadecimal(hexadecimal_color="#144F78"),
-            alert=Color.from_hexadecimal(hexadecimal_color="#8C021F"),
-            syntax=SyntaxColors(
-                call=Color.from_hexadecimal(hexadecimal_color="#00627A"),
-                class_name=Color.from_hexadecimal(hexadecimal_color="#00627A"),
-                string=Color.from_hexadecimal(hexadecimal_color="#067D17"),
-                number=Color.from_hexadecimal(hexadecimal_color="#1750EB"),
-                keyword=Color.from_hexadecimal(hexadecimal_color="#0033B3"),
-                comment=Color.from_hexadecimal(hexadecimal_color="#8C8C8C"),
-            ),
-        )
 
     @property
     def footage_text(self) -> Color:
@@ -218,3 +153,78 @@ class VideoTheme:
         return Typesetting(
             size=size, face=face, color=self.text, typeface=self.typeface
         )
+
+
+class PredefinedVideoTheme(Enum):
+    """
+    The themes a video can take without choosing its own colours.
+    """
+
+    NEUTRAL = VideoTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+        text=Color.from_hexadecimal(hexadecimal_color="#1F2328"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#CFD4DC"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#F6F7F9"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#FFEE8C"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#C85A19"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#B42318"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#1D4ED8"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#6D28D9"),
+            string=Color.from_hexadecimal(hexadecimal_color="#15803D"),
+            number=Color.from_hexadecimal(hexadecimal_color="#B45309"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#BE123C"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
+        ),
+    )
+    """
+    Dark text on a white page, in greys, with an orange accent: the default.
+    """
+
+    DARK = VideoTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#0D1117"),
+        text=Color.from_hexadecimal(hexadecimal_color="#E6EDF3"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#6E7681"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#161B22"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#4D3F12"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#F0883E"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#F85149"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#5B8DEF"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#BC8CFF"),
+            string=Color.from_hexadecimal(hexadecimal_color="#3FB97A"),
+            number=Color.from_hexadecimal(hexadecimal_color="#E3B341"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#FF7B72"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        ),
+    )
+    """
+    Light text on a near-black page with an orange accent: the look of an
+    explainer video.
+    """
+
+    UNI_BREMEN = VideoTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+        text=Color.from_hexadecimal(hexadecimal_color="#000000"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#6B6B6B"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#C8C8C8"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#F3F3F3"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#FFF1B8"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#144F78"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#8C021F"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+            string=Color.from_hexadecimal(hexadecimal_color="#067D17"),
+            number=Color.from_hexadecimal(hexadecimal_color="#1750EB"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#0033B3"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#8C8C8C"),
+        ),
+    )
+    """
+    Black text on a white page with the University of Bremen's structure
+    blue as the accent: the look of its lecture decks, so a video can match a
+    lecture.
+    """

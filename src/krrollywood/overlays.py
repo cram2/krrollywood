@@ -9,7 +9,7 @@ from datetime import timedelta
 
 
 from krrood_image.image import ColorImage
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.timeline import Overlay
 
 
@@ -20,7 +20,9 @@ class ProgressBar(Overlay):
     video has played, so it grows on across the scenes as one bar.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours of the bar: the accent for what has played, the panel colour for what
     has not.

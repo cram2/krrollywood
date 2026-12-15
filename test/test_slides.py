@@ -14,7 +14,7 @@ from numpy.typing import NDArray
 
 from krrood_image.image import ColorImage
 from krrollywood.slides import TabularDataRow, TabularDataSlide, HeldSlide, TextCard
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 
 ROWS = (
     TabularDataRow(row_name="Trials that succeeded", value="4 of 4"),
@@ -81,7 +81,7 @@ def test_slides_are_drawn_on_the_page_of_their_theme_in_its_text_colour() -> Non
     """
     Every kind of slide takes its page and text colours from its theme.
     """
-    theme = VideoTheme.dark()
+    theme = PredefinedVideoTheme.DARK.value
     for slide in (
         TextCard(heading="The code", line="a line", theme=theme),
         TabularDataSlide(title="On the real robot", rows=ROWS, theme=theme),

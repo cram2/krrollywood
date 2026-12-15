@@ -1,27 +1,26 @@
 """
-The colours only a deck draws, and the typefaces, bullets and alignments of a lecture
-deck.
+The themes, typefaces, bullets and alignments of a lecture deck.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from enum import Enum, IntEnum, StrEnum
 
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
 
 from krrollywood.deck.geometry import Length
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, Theme
 
 # %% colours
 
 
 @dataclass(frozen=True, kw_only=True)
-class DeckPalette:
+class DeckTheme(Theme):
     """
-    The colours only a deck draws, beside those of its
-    :class:`~krrollywood.theme.VideoTheme`.
+    The colours a deck's slides are drawn in: those every theme has, so a deck can
+    match a video, and those only a deck draws.
     """
 
     band: Color
@@ -55,19 +54,53 @@ class DeckPalette:
     """
 
     @classmethod
-    def uni_bremen(cls) -> DeckPalette:
+    def matching(
+        cls,
+        *,
+        theme: Theme,
+        band: Color,
+        faded_accent: Color,
+        divider_heading: Color,
+        todo: Color,
+        diagram_line: Color,
+        diagram_label: Color,
+    ) -> DeckTheme:
         """
-        :return: The colours of the University of Bremen's lecture decks, to go with
-            :meth:`~krrollywood.theme.VideoTheme.uni_bremen`.
+        :param theme: The theme, such as a video's, whose colours the deck shares.
+        :return: A deck theme in the colours of *theme*, with the given colours for
+            what only a deck draws.
         """
+        shared = {color.name: getattr(theme, color.name) for color in fields(Theme)}
         return cls(
-            band=Color.from_hexadecimal(hexadecimal_color="#ABDBF4"),
-            faded_accent=Color.from_hexadecimal(hexadecimal_color="#B4C6D6"),
-            divider_heading=Color.from_hexadecimal(hexadecimal_color="#44546A"),
-            todo=Color.from_hexadecimal(hexadecimal_color="#C2410C"),
-            diagram_line=Color.from_hexadecimal(hexadecimal_color="#555555"),
-            diagram_label=Color.from_hexadecimal(hexadecimal_color="#444444"),
+            **shared,
+            band=band,
+            faded_accent=faded_accent,
+            divider_heading=divider_heading,
+            todo=todo,
+            diagram_line=diagram_line,
+            diagram_label=diagram_label,
         )
+
+
+class PredefinedDeckTheme(Enum):
+    """
+    The themes a deck can take without choosing its own colours.
+    """
+
+    UNI_BREMEN = DeckTheme.matching(
+        theme=PredefinedVideoTheme.UNI_BREMEN.value,
+        band=Color.from_hexadecimal(hexadecimal_color="#ABDBF4"),
+        faded_accent=Color.from_hexadecimal(hexadecimal_color="#B4C6D6"),
+        divider_heading=Color.from_hexadecimal(hexadecimal_color="#44546A"),
+        todo=Color.from_hexadecimal(hexadecimal_color="#C2410C"),
+        diagram_line=Color.from_hexadecimal(hexadecimal_color="#555555"),
+        diagram_label=Color.from_hexadecimal(hexadecimal_color="#444444"),
+    )
+    """
+    The look of the University of Bremen's lecture decks, in the colours of the video
+    theme :attr:`~krrollywood.theme.PredefinedVideoTheme.UNI_BREMEN`, so a video can
+    match a lecture.
+    """
 
 
 # %% typefaces
@@ -241,7 +274,7 @@ class BulletLevel(BulletStyle, Enum):
         """
         return 1.25
 
-    def color(self, *, theme: VideoTheme) -> Color:
+    def color(self, *, theme: DeckTheme) -> Color:
         """
         :param theme: The theme of the deck the bullet is drawn in.
         :return: The colour of the bullet character: the accent at the outermost

@@ -14,13 +14,12 @@ from krrollywood.deck.geometry import Length, Position, Rectangle
 from krrollywood.deck.style import (
     Alignment,
     BulletLevel,
-    DeckPalette,
+    PredefinedDeckTheme,
     Rotation,
     Typeface,
 )
-from krrollywood.theme import VideoTheme
 
-THEME, PALETTE = VideoTheme.uni_bremen(), DeckPalette.uni_bremen()
+THEME = PredefinedDeckTheme.UNI_BREMEN.value
 
 # %% geometry
 
@@ -177,8 +176,8 @@ def test_matrix_brackets_enclose_all_entries():
         position=Position(x=1, y=2), entries=[["1", "2"], ["3", "4"], ["5", "6"]]
     )
     left_stroke, right_stroke = (
-        matrix.parts(theme=THEME, palette=PALETTE)[0],
-        matrix.parts(theme=THEME, palette=PALETTE)[3],
+        matrix.parts(theme=THEME)[0],
+        matrix.parts(theme=THEME)[3],
     )
     assert (left_stroke.start.y, left_stroke.end.y) == (2, 2 + 3 * matrix.row_height)
     assert right_stroke.start.x - left_stroke.start.x == pytest.approx(
@@ -195,8 +194,8 @@ def test_code_block_highlights_keywords_numbers_and_comments():
         source_code="import torch  # load\nx = 2.0\n",
     )
     first, second = code.code_paragraphs(theme=THEME)
-    keyword, _, comment = first.markup.runs(theme=THEME, palette=PALETTE)
-    number = second.markup.runs(theme=THEME, palette=PALETTE)[-1]
+    keyword, _, comment = first.markup.runs(theme=THEME)
+    number = second.markup.runs(theme=THEME)[-1]
     assert (keyword.text, keyword.color) == ("import", THEME.syntax.keyword)
     assert (comment.color, comment.italic) == (THEME.syntax.comment, True)
     assert (number.text, number.color) == ("2.0", THEME.syntax.number)
@@ -211,6 +210,6 @@ def test_code_block_keeps_closing_braces_monospaced():
         source_code='x = {"a": 1}\n',
     )
     (line,) = code.code_paragraphs(theme=THEME)
-    runs = line.markup.runs(theme=THEME, palette=PALETTE)
+    runs = line.markup.runs(theme=THEME)
     assert "".join(run.text for run in runs) == 'x = {"a": 1}'
     assert all(run.typeface == Typeface.MONOSPACE for run in runs)

@@ -23,7 +23,7 @@ from krrollywood.pyramid import (
 )
 from krrollywood.pyramid_storyboard import PyramidLook
 from krrollywood.slides import HeldSlide
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.typesetting import Anchor, TextSize, Typesetting
 
 # %% a slide of a point and its rows
@@ -126,7 +126,9 @@ class PyramidPointSlide(HeldSlide):
     The size of the slide.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours and fonts it is drawn in.
     """
@@ -296,7 +298,9 @@ class PyramidSlideLook(PyramidLook):
     The size of the slides.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours and fonts they are drawn in.
     """

@@ -35,7 +35,7 @@ from krrollywood.pyramid_paintings import ManimPyramidLook
 from krrollywood.pyramid_slides import PyramidSlideLook
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
 from krrollywood.slides import SingleFrameSlide, TabularDataSlide
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 
 # %% pyramid video
 
@@ -366,9 +366,8 @@ class LookRules(Section):
     )
 
     THEME = (
-        f"Ask for the theme: {CodeReference(target=VideoTheme.neutral).path}, dark on "
-        f"white, {CodeReference(target=VideoTheme.dark).path}, or "
-        f"{CodeReference(target=VideoTheme.uni_bremen).path}, to match a lecture deck"
+        f"Ask for the theme, one of {CodeReference(target=PredefinedVideoTheme).path}: "
+        "`NEUTRAL`, dark on white, `DARK`, or `UNI_BREMEN`, to match a lecture deck"
     )
 
     SUBTITLES = (

@@ -24,8 +24,12 @@ from krrollywood.deck.elements import (
 )
 from krrollywood.deck.geometry import Length, Position, Rectangle, Size
 from krrollywood.deck.markup import MarkupStyle
-from krrollywood.deck.style import Alignment, DeckPalette, VerticalAnchor
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import (
+    Alignment,
+    DeckTheme,
+    PredefinedDeckTheme,
+    VerticalAnchor,
+)
 
 # %% diagrams
 
@@ -68,7 +72,9 @@ class Label(CompositeElement):
     The font size, in points.
     """
 
-    color: Color = field(default_factory=lambda: DeckPalette.uni_bremen().diagram_label)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.diagram_label
+    )
     """
     The text colour.
     """
@@ -83,7 +89,7 @@ class Label(CompositeElement):
     Where the text sits in the area.
     """
 
-    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         paragraph = Paragraph(
             text=self.text, space_after=0, color=self.color, alignment=self.alignment
         )
@@ -108,7 +114,9 @@ class Caption(Label):
     The font size, in points.
     """
 
-    color: Color = field(default_factory=lambda: DeckPalette.uni_bremen().diagram_line)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.diagram_line
+    )
     """
     The text colour.
     """
@@ -160,7 +168,7 @@ class TakeAway(CompositeElement):
     The font size, in points.
     """
 
-    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         paragraph = Paragraph(
             text=f"{{y:\u21dd}} {self.text}", space_after=0, color=theme.text
         )
@@ -274,7 +282,7 @@ class CodeBlock(CompositeElement):
             lines.pop()
         return lines
 
-    def code_paragraphs(self, *, theme: VideoTheme) -> list[Paragraph]:
+    def code_paragraphs(self, *, theme: DeckTheme) -> list[Paragraph]:
         """
         :param theme: The theme of the deck the code is drawn in, which colours the
             code that no highlighting does.
@@ -317,7 +325,7 @@ class CodeBlock(CompositeElement):
             )
         return paragraphs
 
-    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         background = Box(
             area=self.area,
             fill=theme.panel,
@@ -386,7 +394,9 @@ class Matrix(CompositeElement):
     The width of the bracket lines, in points.
     """
 
-    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The colour of the brackets and of the entries outside colouring spans.
     """
@@ -426,7 +436,7 @@ class Matrix(CompositeElement):
             )
         ]
 
-    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         entries_left = self.position.x + self.bracket_gap
         cells = [
             TextFrame(
@@ -525,12 +535,12 @@ class TodoNote(CompositeElement):
             height=self.line_height * lines + 2 * self.padding,
         )
 
-    def parts(self, *, theme: VideoTheme, palette: DeckPalette) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         area = self.area
         note = Box(
             area=area,
             fill=theme.marker,
-            outline=palette.todo,
+            outline=theme.todo,
             outline_width=0.75,
         )
         text_area = area.inset(

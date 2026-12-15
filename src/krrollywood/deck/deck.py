@@ -11,8 +11,7 @@ from krrollywood.deck.assets import Asset
 from krrollywood.deck.elements import Arrow, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
 from krrollywood.deck.slides import Slide
-from krrollywood.deck.style import DeckPalette, VerticalAnchor
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme, VerticalAnchor
 
 # %% page decoration
 
@@ -88,7 +87,7 @@ class PageDecoration:
         page_number: int,
         sections: list[str],
         page_size: Size,
-        theme: VideoTheme,
+        theme: DeckTheme,
     ) -> list[Element]:
         """
         :param slide: The slide being decorated.
@@ -128,7 +127,7 @@ class PageDecoration:
         ]
 
     def navigation(
-        self, *, sections: list[str], active_section: str | None, theme: VideoTheme
+        self, *, sections: list[str], active_section: str | None, theme: DeckTheme
     ) -> list[TextFrame]:
         """
         :return: The section names side by side, the active one in the accent colour
@@ -197,14 +196,11 @@ class Deck:
     The title bar and footer of the slides that have them.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.uni_bremen)
+    theme: DeckTheme = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value
+    )
     """
-    The colours the slides are drawn in, shared with videos.
-    """
-
-    palette: DeckPalette = field(default_factory=DeckPalette.uni_bremen)
-    """
-    The colours only a deck draws.
+    The colours the slides are drawn in.
     """
 
     def page_elements(self, *, slide: Slide, page_number: int) -> list[Element]:
@@ -213,9 +209,7 @@ class Deck:
         :param page_number: The number of *slide* in the deck, starting at 1.
         :return: Everything drawn on the page of *slide*, in drawing order.
         """
-        content = slide.elements(
-            page_size=self.page_size, theme=self.theme, palette=self.palette
-        )
+        content = slide.elements(page_size=self.page_size, theme=self.theme)
         if not slide.has_page_decoration:
             return content
         decoration = self.decoration.elements(

@@ -28,8 +28,7 @@ from krrollywood.deck.slides import (
     TableOfContentsSlide,
     TitleSlide,
 )
-from krrollywood.deck.style import BulletLevel, DeckPalette
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import BulletLevel, PredefinedDeckTheme
 
 # %% example deck
 
@@ -38,7 +37,7 @@ def example_deck() -> Deck:
     """
     :return: A deck with a slide for each kind of slide and element.
     """
-    theme, palette = VideoTheme.uni_bremen(), DeckPalette.uni_bremen()
+    theme = PredefinedDeckTheme.UNI_BREMEN.value
     contents = [
         TableOfContentsEntry(text="What This Is About", section="Introduction"),
         TableOfContentsEntry(
@@ -115,12 +114,12 @@ def example_deck() -> Deck:
                 Arrow(
                     start=Position(x=3.4, y=2.9),
                     end=Position(x=5.0, y=2.9),
-                    color=palette.diagram_line,
+                    color=theme.diagram_line,
                 ),
                 Arrow(
                     start=Position(x=7.4, y=2.9),
                     end=Position(x=9.0, y=2.9),
-                    color=palette.diagram_line,
+                    color=theme.diagram_line,
                     dashed=True,
                 ),
                 Label(
@@ -180,7 +179,6 @@ def example_deck() -> Deck:
         slides=slides,
         sections=["Introduction", "Methods", "Summary"],
         theme=theme,
-        palette=palette,
     )
 
 

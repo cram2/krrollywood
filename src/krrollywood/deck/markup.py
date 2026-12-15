@@ -14,8 +14,7 @@ from enum import StrEnum
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
 
-from krrollywood.deck.style import DeckPalette, Typeface
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme, Typeface
 
 # %% styled text
 
@@ -117,13 +116,10 @@ class MarkupStyle(StrEnum):
     Monospaced in the colour of built-in and function names.
     """
 
-    def apply(
-        self, *, run: TextRun, theme: VideoTheme, palette: DeckPalette
-    ) -> TextRun:
+    def apply(self, *, run: TextRun, theme: DeckTheme) -> TextRun:
         """
         :param run: The run as the surrounding text styles it.
         :param theme: The theme of the deck the run is drawn in.
-        :param palette: The colours only that deck draws.
         :return: The run in this style.
         """
         match self:
@@ -140,7 +136,7 @@ class MarkupStyle(StrEnum):
             case MarkupStyle.SYMBOL:
                 return replace(run, typeface=Typeface.SYMBOL)
             case MarkupStyle.TODO:
-                return replace(run, color=palette.todo, bold=True)
+                return replace(run, color=theme.todo, bold=True)
             case MarkupStyle.CODE_KEYWORD:
                 return replace(
                     run, color=theme.syntax.keyword, typeface=Typeface.MONOSPACE
@@ -180,7 +176,9 @@ class Markup:
     The markup.
     """
 
-    color: Color = field(default_factory=lambda: VideoTheme.uni_bremen().text)
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.value.text
+    )
     """
     The colour of the text outside colouring spans.
     """
@@ -198,11 +196,10 @@ class Markup:
         """
         return re.compile(rf"\{{([{''.join(MarkupStyle)}]):((?:\}}\}}|[^}}])*)\}}")
 
-    def runs(self, *, theme: VideoTheme, palette: DeckPalette) -> list[TextRun]:
+    def runs(self, *, theme: DeckTheme) -> list[TextRun]:
         """
         :param theme: The theme of the deck the text is drawn in, which colours its
             spans.
-        :param palette: The colours only that deck draws.
         :return: The text split into runs, in order.
         """
         surrounding_style = TextRun(text="", color=self.color, bold=self.bold)
@@ -214,7 +211,7 @@ class Markup:
                 runs.append(replace(surrounding_style, text=plain_text))
             styled = replace(surrounding_style, text=span.group(2).replace("}}", "}"))
             style = MarkupStyle(span.group(1))
-            runs.append(style.apply(run=styled, theme=theme, palette=palette))
+            runs.append(style.apply(run=styled, theme=theme))
             position = span.end()
         if position < len(self.text):
             runs.append(replace(surrounding_style, text=self.text[position:]))

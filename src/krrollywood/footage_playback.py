@@ -15,7 +15,7 @@ from krrollywood.footage import FootageFrame, ViewOfTheRun
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace
 from krrollywood.shading import EvenShade, Shade
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.timeline import FrameFade
 from krrollywood.typesetting import Anchor, TextSize, Typesetting
 from krrollywood.video import Video
@@ -84,7 +84,9 @@ class FootagePlayback(Video):
     Pixels wide the second view is in the corner of the footage, at the video's size.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours of the badge and of the frame around the inset.
     """
@@ -189,7 +191,9 @@ class TitleOverFootage(Video):
     What the footage is shaded with under the title.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colour the title is written in.
     """

@@ -35,7 +35,7 @@ from krrollywood.pyramid import (
 )
 from krrollywood.pyramid_storyboard import PyramidLook
 from krrollywood.speech import TextToSpeech
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 
 # %% a point and its cards
 
@@ -229,7 +229,9 @@ class ManimPyramidLook(PyramidLook):
     What says the lines, measured to pace the beats: the production's own voice.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = field(
+        default_factory=lambda: PredefinedVideoTheme.NEUTRAL.value
+    )
     """
     The colours and fonts the scenes are drawn in.
     """

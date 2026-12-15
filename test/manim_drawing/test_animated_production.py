@@ -24,7 +24,7 @@ from krrollywood.manim_paintings import ManimTitleCard
 from krrollywood.production import VideoProduction
 from krrollywood.slides import SingleFrameSlide, TextCard
 from krrollywood.speech import SoundLevel
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.timeline import TimelineStyle
 
 from ..voices import EvenlyPacedTextToSpeech
@@ -80,7 +80,7 @@ def mixed_storyboard(*, cache_root: Path) -> Storyboard:
                     heading="A mixed video",
                     line="two ways to draw",
                     held_for=timedelta(seconds=1),
-                    theme=VideoTheme.dark(),
+                    theme=PredefinedVideoTheme.DARK.value,
                 ),
                 lines=(NarratedLine(written="This video draws its scenes two ways."),),
             ),
@@ -90,7 +90,7 @@ def mixed_storyboard(*, cache_root: Path) -> Storyboard:
                         painting=ManimTitleCard(
                             heading="Animated", standfirst="in a mixed video"
                         ),
-                        theme=VideoTheme.dark(),
+                        theme=PredefinedVideoTheme.DARK.value,
                         cache=SceneCache(name="test_mixed_video", root=cache_root),
                         quality=ManimRenderQuality.LOW,
                     ),
@@ -124,7 +124,7 @@ def production(*, cache_root: Path) -> VideoProduction:
         timeline_style=TimelineStyle(
             frames_per_second=FRAMES_PER_SECOND,
             dissolve=timedelta(seconds=0.2),
-            overlays=[ProgressBar(theme=VideoTheme.dark())],
+            overlays=[ProgressBar(theme=PredefinedVideoTheme.DARK.value)],
         ),
         captions=BoxedCaption(),
         encoder=H264Encoder(preset=EncoderPreset.FAST),

@@ -18,10 +18,9 @@ from krrollywood.deck.slides import (
     TableOfContentsEntry,
     TableOfContentsSlide,
 )
-from krrollywood.deck.style import DeckPalette
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import PredefinedDeckTheme
 
-THEME, PALETTE = VideoTheme.uni_bremen(), DeckPalette.uni_bremen()
+THEME = PredefinedDeckTheme.UNI_BREMEN.value
 
 # %% table of contents
 
@@ -56,10 +55,9 @@ def test_table_of_contents_fades_all_but_the_highlighted_section(
     (frame,) = slide.content(
         page_size=Deck(title="", author="", slides=[]).page_size,
         theme=THEME,
-        palette=PALETTE,
     )
     assert [paragraph.color for paragraph in frame.paragraphs] == [
-        PALETTE.faded_accent,
+        THEME.faded_accent,
         THEME.accent,
         THEME.accent,
         THEME.accent,
@@ -76,9 +74,7 @@ def test_todo_adds_a_note_and_leads_the_speaker_notes():
     """
     slide = ContentSlide(todo="fix", notes="say hello")
     page_size = Deck(title="", author="", slides=[]).page_size
-    assert isinstance(
-        slide.elements(page_size=page_size, theme=THEME, palette=PALETTE)[-1], TodoNote
-    )
+    assert isinstance(slide.elements(page_size=page_size, theme=THEME)[-1], TodoNote)
     assert slide.speaker_notes() == "TODO: fix\n\nsay hello"
 
 
@@ -129,6 +125,6 @@ def test_title_slide_keeps_the_markup_of_a_name():
         date="d",
     )
     name = slide.people_paragraphs(theme=THEME)[0]
-    italic, plain = name.markup.runs(theme=THEME, palette=PALETTE)
+    italic, plain = name.markup.runs(theme=THEME)
     assert (italic.text, italic.italic, italic.bold) == ("Dr.", True, True)
     assert (plain.text, plain.italic, plain.bold) == (" Ada", False, True)

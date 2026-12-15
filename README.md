@@ -133,7 +133,7 @@ from krrollywood.overlays import ProgressBar
 from krrollywood.manim_paintings import ManimTitleCard
 from krrollywood.production import VideoProduction
 from krrollywood.speech import KokoroTextToSpeech
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.timeline import TimelineStyle
 
 voice = KokoroTextToSpeech()
@@ -142,7 +142,7 @@ lines = (NarratedLine(written="The robot pours into a cup twelve times."),)
 opening = AnimatedScene(
     renderer=ManimRenderer(
         painting=ManimTitleCard(heading="Pouring in simulation", standfirst="12 runs"),
-        theme=VideoTheme.dark(),
+        theme=PredefinedVideoTheme.DARK.value,
     ),
     lines=lines,
     voice=voice,
@@ -153,7 +153,7 @@ VideoProduction(
         scenes=[NarratedScene(role_taker=opening, lines=lines)], pause=pause
     ),
     voice=voice,
-    timeline_style=TimelineStyle(overlays=[ProgressBar(theme=VideoTheme.dark())]),
+    timeline_style=TimelineStyle(overlays=[ProgressBar(theme=PredefinedVideoTheme.DARK.value)]),
 ).written_to(path=Path("pouring.mp4"))
 ```
 
@@ -168,10 +168,12 @@ the tests of the beats still run.
 A `theme.VideoTheme` holds the colours and fonts the slides and captions are drawn
 in: the page, text, muted, hairline, panel, marker, accent and alert colours, how code is
 coloured, and a `lettering.Typeface` (DejaVu by default, since matplotlib ships it). Slides
-take one as `theme=`. `VideoTheme.neutral()`, dark text on white, is the default;
-`VideoTheme.dark()` is light text on a near-black page; `VideoTheme.uni_bremen()` is the
-look of the [lecture decks](#lecture-decks), so a video can match a lecture. Footage keeps
-white text and dark badges whatever the theme.
+take one as `theme=`. The colours are those of a `theme.Theme`, which a lecture deck's
+`DeckTheme` has too. `theme.PredefinedVideoTheme` lists ready themes: `NEUTRAL`, dark
+text on white, is the default; `DARK` is light text on a near-black page; `UNI_BREMEN`
+is the look of the [lecture decks](#lecture-decks), so a video can match a lecture. Take
+one as `PredefinedVideoTheme.DARK.value`. Footage keeps white text and dark badges
+whatever the theme.
 
 Burned-in subtitles are drawn in the band every scene keeps clear
 (`captions.BandCaption`, given the video's theme), or in white on a shaded box over
@@ -367,7 +369,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
-| `style` | `DeckPalette`, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
+| `style` | `DeckTheme`, `PredefinedDeckTheme`, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |
 | `power_point`, `pdf` | the renderers |
@@ -376,14 +378,17 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 Inside any string, not nested: `{b:bold}` `{i:italic}` `{a:alert red}`
 `{s:structure blue bold}` `{m:monospace}` `{y:math symbol font}` `{t:todo marker}`.
 
-A deck draws in a `VideoTheme`, `Deck.theme`, the same one videos take, and
-`VideoTheme.uni_bremen()` by default. What the deck lays out itself (the title bar and
-footer, the title slide, the table of contents, section dividers, take-aways, code
-blocks, to-do notes and markup spans) is coloured from that theme and from `Deck.palette`,
-a `style.DeckPalette` holding the few colours only a deck draws. Colours are
-`krrood_image.color.Color` values. An element you make yourself, such as a `Paragraph`
-or a `Box`, has no deck yet, so it defaults to the Uni Bremen colours: in another theme,
-give it the theme's, as in `Paragraph(text=..., color=theme.text)`.
+A deck draws in a `style.DeckTheme`, `Deck.theme`, by default
+`PredefinedDeckTheme.UNI_BREMEN.value`. It has the colours of every `theme.Theme`, which
+a video's theme has too, and the few only a deck draws (the title slide's band, faded
+contents entries, the divider heading, to-do notes, diagram lines and labels).
+`DeckTheme.matching(theme=..., ...)` makes one in a video theme's colours. What the deck
+lays out itself (the title bar and footer, the title slide, the table of contents,
+section dividers, take-aways, code blocks, to-do notes and markup spans) is coloured from
+that theme. Colours are `krrood_image.color.Color` values. An element you make yourself,
+such as a `Paragraph` or a `Box`, has no deck yet, so it defaults to the Uni Bremen
+colours: in another theme, give it the theme's, as in
+`Paragraph(text=..., color=theme.text)`.
 
 - A page is 13.333 × 7.5 in; every coordinate is in inches from the top left.
 - The title bar is at the top and the footer (page number, section navigation, logo)

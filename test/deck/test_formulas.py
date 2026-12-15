@@ -21,9 +21,9 @@ from krrollywood.deck.formulas import FormulaTypesetter
 from krrollywood.deck.geometry import Rectangle
 from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
-from krrollywood.theme import VideoTheme
+from krrollywood.deck.style import PredefinedDeckTheme
 
-THEME = VideoTheme.uni_bremen()
+THEME = PredefinedDeckTheme.UNI_BREMEN.value
 
 # %% typesetting
 
