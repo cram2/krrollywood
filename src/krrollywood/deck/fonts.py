@@ -62,15 +62,22 @@ class PDFFonts:
 
         :raises MissingFontFile: If a font file is not found.
         """
-        for role in (FontRole.SANS_SERIF, FontRole.MONOSPACE):
-            family = self.family(role=role)
+        families = [
+            self.family(role=role) for role in (FontRole.SANS_SERIF, FontRole.MONOSPACE)
+        ]
+        for family in families:
             for variant in FontVariant:
-                name = family.font_name(variant=variant)
                 self.register_file(family=family, variant=variant)
-                addMapping(family.file_stem, variant.bold, variant.italic, name)
         self.register_file(
             family=self.family(role=FontRole.SYMBOL), variant=FontVariant.REGULAR
         )
+        # reportlab maps every weight of a registered file's name to the file itself,
+        # so the families are mapped only once all files are registered: the symbol
+        # font may be the sans-serif family's regular file, whose name is the family's.
+        for family in families:
+            for variant in FontVariant:
+                name = family.font_name(variant=variant)
+                addMapping(family.file_stem, variant.bold, variant.italic, name)
 
     def register_file(self, *, family: FontFamily, variant: FontVariant) -> None:
         """

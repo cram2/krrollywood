@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from krrood_image.color import Color
 from pptx import Presentation
+from reportlab.lib.fonts import tt2ps
 
 from krrollywood.deck.deck import Deck
 from krrollywood.deck.elements import Paragraph
@@ -211,3 +212,17 @@ def test_a_deck_is_set_in_the_typeface_of_its_theme(
     embedded = renderer.path.read_bytes()
     assert b"DejaVuSansMono" in embedded
     assert b"Liberation" not in embedded
+
+
+def test_bold_and_italic_text_of_a_dejavu_deck_take_their_own_files(
+    dark_theme: DeckTheme, tmp_path: Path
+):
+    """
+    In the DejaVu typeface the symbol font is the sans-serif family's regular file;
+    registering it must not send bold and italic running text to that file too.
+    """
+    theme = replace(dark_theme, typeface=PredefinedTypeface.DEJAVU)
+    deck = Deck(title="", author="", slides=[], theme=theme)
+    PDFRenderer(deck=deck, path=tmp_path / "deck.pdf")
+    assert tt2ps("DejaVuSans", 1, 0) == "DejaVuSans-Bold"
+    assert tt2ps("DejaVuSans", 0, 1) == "DejaVuSans-Oblique"
