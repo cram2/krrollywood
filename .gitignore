@@ -6,3 +6,6 @@ CLAUDE.local.md
 .claude/settings.local.json
 # The video the plugin's example makes when run
 claude-plugin/**/*.mp4
+# The deck the plugin's example makes when run
+claude-plugin/**/*.pptx
+claude-plugin/**/*.pdf
