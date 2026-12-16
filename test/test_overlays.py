@@ -12,7 +12,7 @@ import pytest
 
 from krrollywood.frame import Resolution
 from krrollywood.overlays import ProgressBar
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.slides import SingleFrameSlide
 from krrollywood.timeline import TimelineScene, TimelineStyle, VideoTimeline
 
@@ -28,7 +28,7 @@ def test_the_progress_bar_fills_the_top_of_the_frame_as_far_as_the_video_has_pla
     The bar's accent part is as long as the share of the video played, the rest of the
     bar is the panel colour, and the page below is untouched.
     """
-    theme = VideoTheme.dark()
+    theme = PredefinedVideoTheme.DARK
     bar = ProgressBar(theme=theme)
     drawn = bar.drawn_over(
         frame=theme.blank_page(resolution=FRAME_SIZE),
@@ -49,7 +49,7 @@ def test_the_progress_bar_runs_on_across_the_scenes_of_a_timeline() -> None:
     """
     Drawn by a timeline, the bar measures the whole video, not the scene it is in.
     """
-    theme = VideoTheme.dark()
+    theme = PredefinedVideoTheme.DARK
     page = theme.blank_page(resolution=FRAME_SIZE)
     hold = timedelta(seconds=2)
     moment = timedelta(seconds=3)

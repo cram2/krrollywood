@@ -35,9 +35,10 @@ from krrollywood.pyramid_paintings import ManimPyramidLook
 from krrollywood.pyramid_slides import PyramidSlideLook
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
 from krrollywood.slides import SingleFrameSlide, TabularDataSlide
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 
 # %% pyramid video
+
 
 class ConversationRules(Section):
     """
@@ -119,7 +120,9 @@ class IntroductionRules(Section):
     QUESTION = (
         "`question`: the question the complication raises, which the governing thought "
         "answers",
-        ("*The author's*: it is the one the audience would ask, and there is only one",),
+        (
+            "*The author's*: it is the one the audience would ask, and there is only one",
+        ),
     )
 
 
@@ -139,7 +142,7 @@ class GoverningThoughtRules(Section):
     )
 
     SAYS_SOMETHING = (
-        "*The author's*: it says something. \"There are three issues\" announces a "
+        '*The author\'s*: it says something. "There are three issues" announces a '
         'list; "Fix the pump first" says something'
     )
 
@@ -151,7 +154,7 @@ class GroupingRules(Section):
     """
 
     SETTLE_THE_QUESTION = (
-        "Settle the `question` the point above raises in the audience, often \"Why?\" "
+        'Settle the `question` the point above raises in the audience, often "Why?" '
         'or "How?"'
     )
 
@@ -195,7 +198,7 @@ class InductiveGroupingRules(Section):
         return GroupingRules
 
     KIND = (
-        "`kind`: the plural noun each idea is one of, such as \"reasons\", \"steps\" or "
+        '`kind`: the plural noun each idea is one of, such as "reasons", "steps" or '
         '"risks"',
         (
             "*The author's*: every idea is one of that kind. If one is not, the kind is "
@@ -363,8 +366,8 @@ class LookRules(Section):
     )
 
     THEME = (
-        f"Ask for the theme: {CodeReference(target=VideoTheme.neutral).path}, dark on "
-        f"white, or {CodeReference(target=VideoTheme.dark).path}"
+        f"Ask for the theme, one of {CodeReference(target=PredefinedVideoTheme).path}: "
+        "`NEUTRAL`, dark on white, `DARK`, or `UNI_BREMEN`, to match a lecture deck"
     )
 
     SUBTITLES = (
@@ -413,7 +416,7 @@ class VideoFileRules(Section):
     )
 
     CHECK_IT_BUILDS = (
-        "Check the file builds its pyramid with `python -c \"import runpy; "
+        'Check the file builds its pyramid with `python -c "import runpy; '
         "runpy.run_path('<file>', run_name='check')['pyramid']()\"`. This catches the "
         "package's rules, but not a statement said twice with other evidence"
     )

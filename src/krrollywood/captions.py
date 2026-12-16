@@ -19,7 +19,7 @@ from krrollywood.frame import Resolution
 from krrollywood.narration import NarratedTimeline
 from krrollywood.shading import EvenShade, GradientShade, Shade
 from krrollywood.subtitles import SubtitleCue, SubtitleRoom
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.timeline import VideoTimeline
 from krrollywood.typesetting import Anchor, TextSize, Typesetting
 
@@ -37,7 +37,7 @@ class CaptionStyle(ABC):
     What the rows are read on wherever they are written over a picture.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours the rows are written in.
     """

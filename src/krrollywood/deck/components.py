@@ -6,10 +6,11 @@ take-away lines, code blocks, matrices and to-do notes.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
 from pygments.lexers import get_lexer_by_name, get_lexer_for_filename
 from pygments.token import Comment, Keyword, Name, Number, Operator, String, _TokenType
 
@@ -23,7 +24,12 @@ from krrollywood.deck.elements import (
 )
 from krrollywood.deck.geometry import Length, Position, Rectangle, Size
 from krrollywood.deck.markup import MarkupStyle
-from krrollywood.deck.style import Alignment, Color, VerticalAnchor
+from krrollywood.deck.style import (
+    Alignment,
+    DeckTheme,
+    PredefinedDeckTheme,
+    VerticalAnchor,
+)
 
 # %% diagrams
 
@@ -66,9 +72,11 @@ class Label(CompositeElement):
     The font size, in points.
     """
 
-    color: str = Color.LABEL_GRAY
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.diagram_label
+    )
     """
-    The text colour, as hexadecimal RGB.
+    The text colour.
     """
 
     alignment: Alignment = Alignment.CENTER
@@ -81,7 +89,7 @@ class Label(CompositeElement):
     Where the text sits in the area.
     """
 
-    def parts(self) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         paragraph = Paragraph(
             text=self.text, space_after=0, color=self.color, alignment=self.alignment
         )
@@ -106,9 +114,11 @@ class Caption(Label):
     The font size, in points.
     """
 
-    color: str = Color.DARK_GRAY
+    color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.diagram_line
+    )
     """
-    The text colour, as hexadecimal RGB.
+    The text colour.
     """
 
     anchor: VerticalAnchor = VerticalAnchor.TOP
@@ -158,8 +168,10 @@ class TakeAway(CompositeElement):
     The font size, in points.
     """
 
-    def parts(self) -> list[Element]:
-        paragraph = Paragraph(text=f"{{y:\u21dd}} {self.text}", space_after=0)
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
+        paragraph = Paragraph(
+            text=f"{{y:\u21dd}} {self.text}", space_after=0, color=theme.text
+        )
         return [
             TextFrame(area=self.area, paragraphs=[paragraph], font_size=self.font_size)
         ]
@@ -168,12 +180,12 @@ class TakeAway(CompositeElement):
 @dataclass(kw_only=True)
 class CodeBlock(CompositeElement):
     """
-    Source code in a grey box, highlighted, keeping the indentation of its lines.
+    Source code in a panel, highlighted, keeping the indentation of its lines.
     """
 
     area: Rectangle
     """
-    The area of the grey box.
+    The area of the panel.
     """
 
     source_code: str
@@ -218,7 +230,7 @@ class CodeBlock(CompositeElement):
         cls, *, area: Rectangle, path: Path, font_size: float = 12
     ) -> CodeBlock:
         """
-        :param area: The area of the grey box.
+        :param area: The area of the panel.
         :param path: The file holding the code.
         :param font_size: The font size, in points.
         :return: A code block showing the file's content.
@@ -270,8 +282,10 @@ class CodeBlock(CompositeElement):
             lines.pop()
         return lines
 
-    def code_paragraphs(self) -> list[Paragraph]:
+    def code_paragraphs(self, *, theme: DeckTheme) -> list[Paragraph]:
         """
+        :param theme: The theme of the deck the code is drawn in, which colours the
+            code that no highlighting does.
         :return: One highlighted monospaced paragraph per non-blank line, indented
             like the line.
         """
@@ -302,15 +316,20 @@ class CodeBlock(CompositeElement):
                     escaped = kept.replace("}", "}}")
                     spans.append(f"{{{piece.style.value}:{escaped}}}")
             paragraphs.append(
-                Paragraph(text="".join(spans), space_after=1, indent=indentation)
+                Paragraph(
+                    text="".join(spans),
+                    space_after=1,
+                    indent=indentation,
+                    color=theme.text,
+                )
             )
         return paragraphs
 
-    def parts(self) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         background = Box(
             area=self.area,
-            fill=Color.CODE_BACKGROUND,
-            outline=Color.CODE_BORDER,
+            fill=theme.panel,
+            outline=theme.hairline,
             outline_width=0.75,
             rounded=True,
             corner_radius=0.04,
@@ -319,7 +338,9 @@ class CodeBlock(CompositeElement):
             horizontal=self.horizontal_padding, vertical=self.vertical_padding
         )
         code = TextFrame(
-            area=code_area, paragraphs=self.code_paragraphs(), font_size=self.font_size
+            area=code_area,
+            paragraphs=self.code_paragraphs(theme=theme),
+            font_size=self.font_size,
         )
         return [background, code]
 
@@ -373,7 +394,7 @@ class Matrix(CompositeElement):
     The width of the bracket lines, in points.
     """
 
-    color: str = Color.BLACK
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The colour of the brackets and of the entries outside colouring spans.
     """
@@ -413,7 +434,7 @@ class Matrix(CompositeElement):
             )
         ]
 
-    def parts(self) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         entries_left = self.position.x + self.bracket_gap
         cells = [
             TextFrame(
@@ -512,19 +533,21 @@ class TodoNote(CompositeElement):
             height=self.line_height * lines + 2 * self.padding,
         )
 
-    def parts(self) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         area = self.area
         note = Box(
             area=area,
-            fill=Color.TODO_FILL,
-            outline=Color.TODO,
+            fill=theme.marker,
+            outline=theme.todo,
             outline_width=0.75,
         )
         text_area = area.inset(
             horizontal=self.horizontal_text_margin,
             vertical=self.vertical_text_margin,
         )
-        paragraph = Paragraph(text=f"{{t:TODO:}} {self.text}", space_after=0)
+        paragraph = Paragraph(
+            text=f"{{t:TODO:}} {self.text}", space_after=0, color=theme.text
+        )
         text = TextFrame(
             area=text_area, paragraphs=[paragraph], font_size=self.font_size
         )

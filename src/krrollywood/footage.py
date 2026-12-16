@@ -17,7 +17,7 @@ from krrood_image.coordinates import ImageBox
 from krrood_image.image import ColorImage
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.typesetting import Anchor, TextSize, Typesetting
 from krrollywood.video import Video
 
@@ -111,7 +111,7 @@ class FootageFrame(Role[ColorImage]):
     letters whatever the theme.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours the badge is drawn in.
     """

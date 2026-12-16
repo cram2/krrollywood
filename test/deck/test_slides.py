@@ -18,7 +18,9 @@ from krrollywood.deck.slides import (
     TableOfContentsEntry,
     TableOfContentsSlide,
 )
-from krrollywood.deck.style import Color
+from krrollywood.deck.style import PredefinedDeckTheme
+
+THEME = PredefinedDeckTheme.UNI_BREMEN
 
 # %% table of contents
 
@@ -50,12 +52,15 @@ def test_table_of_contents_fades_all_but_the_highlighted_section(
     Entries outside the highlighted section are faded, subentries included.
     """
     slide = TableOfContentsSlide(entries=entries, highlighted_section="second")
-    (frame,) = slide.content(page_size=Deck(title="", author="", slides=[]).page_size)
+    (frame,) = slide.content(
+        page_size=Deck(title="", author="", slides=[]).page_size,
+        theme=THEME,
+    )
     assert [paragraph.color for paragraph in frame.paragraphs] == [
-        Color.FADED_BLUE,
-        Color.BLUE,
-        Color.BLUE,
-        Color.BLUE,
+        THEME.faded_accent,
+        THEME.accent,
+        THEME.accent,
+        THEME.accent,
     ]
     assert slide.section == "second"
 
@@ -69,7 +74,7 @@ def test_todo_adds_a_note_and_leads_the_speaker_notes():
     """
     slide = ContentSlide(todo="fix", notes="say hello")
     page_size = Deck(title="", author="", slides=[]).page_size
-    assert isinstance(slide.elements(page_size=page_size)[-1], TodoNote)
+    assert isinstance(slide.elements(page_size=page_size, theme=THEME)[-1], TodoNote)
     assert slide.speaker_notes() == "TODO: fix\n\nsay hello"
 
 
@@ -98,10 +103,12 @@ def test_footer_highlights_the_slides_section():
     The footer shows the slide's section in blue and the others in grey.
     """
     deck = Deck(title="", author="", slides=[], sections=["a", "b"])
-    navigation = deck.decoration.navigation(sections=deck.sections, active_section="b")
+    navigation = deck.decoration.navigation(
+        sections=deck.sections, active_section="b", theme=deck.theme
+    )
     assert [frame.paragraphs[0].color for frame in navigation] == [
-        Color.GRAY,
-        Color.BLUE,
+        THEME.muted,
+        THEME.accent,
     ]
 
 
@@ -117,7 +124,7 @@ def test_title_slide_keeps_the_markup_of_a_name():
         place="p",
         date="d",
     )
-    name = slide.people_paragraphs()[0]
-    italic, plain = name.markup.runs()
+    name = slide.people_paragraphs(theme=THEME)[0]
+    italic, plain = name.markup.runs(theme=THEME)
     assert (italic.text, italic.italic, italic.bold) == ("Dr.", True, True)
     assert (plain.text, plain.italic, plain.bold) == (" Ada", False, True)

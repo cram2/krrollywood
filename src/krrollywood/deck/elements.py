@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
+from krrood_image.color import Color
 from PIL import Image
 from typing_extensions import TYPE_CHECKING
 
@@ -20,7 +21,8 @@ from krrollywood.deck.markup import Markup
 from krrollywood.deck.style import (
     Alignment,
     BulletLevel,
-    Color,
+    DeckTheme,
+    PredefinedDeckTheme,
     Rotation,
     VerticalAnchor,
 )
@@ -51,13 +53,15 @@ class CompositeElement(Element, ABC):
     """
 
     @abstractmethod
-    def parts(self) -> list[Element]:
+    def parts(self, *, theme: DeckTheme) -> list[Element]:
         """
+        :param theme: The theme of the deck the element is drawn in.
         :return: The elements this one is made of, in drawing order.
         """
 
     def draw(self, *, renderer: Renderer) -> None:
-        for part in self.parts():
+        parts = self.parts(theme=renderer.deck.theme)
+        for part in parts:
             part.draw(renderer=renderer)
 
 
@@ -85,9 +89,9 @@ class Paragraph:
     The space below the paragraph, in points.
     """
 
-    color: str = Color.BLACK
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
-    The text colour outside colouring spans, as hexadecimal RGB.
+    The text colour outside colouring spans.
     """
 
     bold: bool = False
@@ -277,7 +281,7 @@ class Formula(Element):
     The font size the formula is set at, in points.
     """
 
-    color: str = Color.BLACK
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
     The colour of the formula.
     """
@@ -344,14 +348,18 @@ class Box(Element):
     The markup of the text; each line break starts a new centred line.
     """
 
-    fill: str | None = Color.WHITE
+    fill: Color | None = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.page
+    )
     """
-    The fill colour as hexadecimal RGB, or ``None`` for a transparent box.
+    The fill colour, or ``None`` for a transparent box.
     """
 
-    outline: str | None = Color.BLACK
+    outline: Color | None = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text
+    )
     """
-    The outline colour as hexadecimal RGB, or ``None`` for no outline.
+    The outline colour, or ``None`` for no outline.
     """
 
     outline_width: float = 1
@@ -374,9 +382,11 @@ class Box(Element):
     The font size of the text, in points.
     """
 
-    text_color: str = Color.BLACK
+    text_color: Color = field(
+        default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text
+    )
     """
-    The colour of the text outside colouring spans, as hexadecimal RGB.
+    The colour of the text outside colouring spans.
     """
 
     bold: bool = False
@@ -445,9 +455,9 @@ class Arrow(Element):
     Where the line ends, at the tip of the arrowhead.
     """
 
-    color: str = Color.BLACK
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
-    The line colour as hexadecimal RGB.
+    The line colour.
     """
 
     line_width: float = 1.5

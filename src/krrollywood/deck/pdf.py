@@ -29,7 +29,6 @@ from krrollywood.deck.geometry import Length
 from krrollywood.deck.renderer import Renderer
 from krrollywood.deck.style import (
     Alignment,
-    Color,
     Rotation,
     Typeface,
     VerticalAnchor,
@@ -204,7 +203,7 @@ class PDFRenderer(Renderer):
 
     def start_slide(self, *, slide: Slide) -> None:
         page_size = self.deck.page_size
-        self.canvas.setFillColor(HexColor(f"#{Color.WHITE}"))
+        self.canvas.setFillColor(HexColor(self.deck.theme.page.to_hexadecimal()))
         self.canvas.rect(
             0,
             0,
@@ -227,7 +226,7 @@ class PDFRenderer(Renderer):
         :return: *markup* in reportlab's paragraph markup.
         """
         text = ""
-        for run in markup.runs():
+        for run in markup.runs(theme=self.deck.theme):
             styled = escape(run.text)
             match run.typeface:
                 case Typeface.MONOSPACE:
@@ -243,7 +242,7 @@ class PDFRenderer(Renderer):
                 styled = f"<i>{styled}</i>"
             if underline:
                 styled = f"<u>{styled}</u>"
-            text += f'<font color="#{run.color}">{styled}</font>'
+            text += f'<font color="{run.color.to_hexadecimal()}">{styled}</font>'
         return text
 
     def reportlab_alignment(self, *, alignment: Alignment) -> int:
@@ -290,7 +289,9 @@ class PDFRenderer(Renderer):
             style.bulletIndent = Length(inches=offsets.bullet).points
             style.bulletFontName = Typeface.SYMBOL.pdf
             style.bulletFontSize = size * paragraph.level.relative_size
-            style.bulletColor = HexColor(f"#{paragraph.level.color}")
+            style.bulletColor = HexColor(
+                paragraph.level.color(theme=self.deck.theme).to_hexadecimal()
+            )
             bullet_character = paragraph.level.character
         flowable = ReportLabParagraph(text, style, bulletText=bullet_character)
         _, height = flowable.wrap(
@@ -376,11 +377,13 @@ class PDFRenderer(Renderer):
         center_x = right - Length(inches=button.margin).points - radius
         center_y = bottom + Length(inches=button.margin).points + radius
         self.canvas.saveState()
-        self.canvas.setFillColor(HexColor(f"#{Color.WHITE}"), alpha=button.opacity)
-        self.canvas.setStrokeColor(HexColor(f"#{Color.BLUE}"))
+        self.canvas.setFillColor(
+            HexColor(self.deck.theme.page.to_hexadecimal()), alpha=button.opacity
+        )
+        self.canvas.setStrokeColor(HexColor(self.deck.theme.accent.to_hexadecimal()))
         self.canvas.setLineWidth(1)
         self.canvas.circle(center_x, center_y, radius, stroke=1, fill=1)
-        self.canvas.setFillColor(HexColor(f"#{Color.BLUE}"))
+        self.canvas.setFillColor(HexColor(self.deck.theme.accent.to_hexadecimal()))
         triangle = self.canvas.beginPath()
         triangle.moveTo(center_x - 0.35 * radius, center_y - 0.5 * radius)
         triangle.lineTo(center_x - 0.35 * radius, center_y + 0.5 * radius)
@@ -422,9 +425,9 @@ class PDFRenderer(Renderer):
         """
         self.canvas.setLineWidth(box.outline_width)
         if box.outline:
-            self.canvas.setStrokeColor(HexColor(f"#{box.outline}"))
+            self.canvas.setStrokeColor(HexColor(box.outline.to_hexadecimal()))
         if box.fill:
-            self.canvas.setFillColor(HexColor(f"#{box.fill}"))
+            self.canvas.setFillColor(HexColor(box.fill.to_hexadecimal()))
         stroke, fill = int(bool(box.outline)), int(bool(box.fill))
         if box.rounded:
             radius = min(width, height) * box.corner_radius
@@ -451,7 +454,7 @@ class PDFRenderer(Renderer):
             top -= item_height
 
     def draw_arrow(self, *, arrow: Arrow) -> None:
-        color = HexColor(f"#{arrow.color}")
+        color = HexColor(arrow.color.to_hexadecimal())
         self.canvas.setStrokeColor(color)
         self.canvas.setFillColor(color)
         self.canvas.setLineWidth(arrow.line_width)
@@ -502,7 +505,7 @@ class PDFRenderer(Renderer):
                         anchor=VerticalAnchor.MIDDLE,
                     )
                 )
-        self.canvas.setStrokeColor(HexColor(f"#{Color.BLACK}"))
+        self.canvas.setStrokeColor(HexColor(self.deck.theme.text.to_hexadecimal()))
         left = Length(inches=table.position.x).points
         right = Length(inches=table.position.x + sum(table.column_widths)).points
         for boundary in range(len(table.rows) + 1):

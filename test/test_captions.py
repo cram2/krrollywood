@@ -16,7 +16,7 @@ from krrollywood.frame import Resolution
 from krrollywood.narration import NarratedLine, NarratedTimeline, Narration, SpokenLine
 from krrollywood.speech import SoundChannel
 from krrollywood.subtitles import SubtitleCue, SubtitleRoom
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.slides import SingleFrameSlide
 from krrollywood.timeline import TimelineScene, TimelineStyle, VideoTimeline
 
@@ -227,7 +227,7 @@ def test_a_band_caption_on_the_page_of_its_theme_is_written_in_its_text_colour()
     On the theme's own page the band is not shaded, and the caption takes the theme's
     text colour rather than the footage's white.
     """
-    theme = VideoTheme.dark()
+    theme = PredefinedVideoTheme.DARK
     subtitled = Subtitled(
         scenes=[
             TimelineScene(

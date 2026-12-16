@@ -8,12 +8,13 @@ do not nest, and ``}}`` inside a span stands for one closing brace of its text.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
 
-from krrollywood.deck.style import Color, Typeface
+from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme, Typeface
 
 # %% styled text
 
@@ -29,9 +30,9 @@ class TextRun:
     The characters of the run.
     """
 
-    color: str
+    color: Color
     """
-    The text colour as hexadecimal RGB, usually a :class:`~krrollywood.deck.style.Color`.
+    The text colour.
     """
 
     bold: bool = False
@@ -57,7 +58,7 @@ class MarkupStyle(StrEnum):
 
     ALERT = "a"
     """
-    Alert red.
+    In the alert colour.
     """
 
     BOLD = "b"
@@ -77,7 +78,7 @@ class MarkupStyle(StrEnum):
 
     STRUCTURE = "s"
     """
-    Bold in the structure blue.
+    Bold in the accent colour.
     """
 
     SYMBOL = "y"
@@ -87,7 +88,7 @@ class MarkupStyle(StrEnum):
 
     TODO = "t"
     """
-    Bold in the to-do orange.
+    Bold in the to-do colour.
     """
 
     CODE_KEYWORD = "k"
@@ -115,14 +116,15 @@ class MarkupStyle(StrEnum):
     Monospaced in the colour of built-in and function names.
     """
 
-    def apply(self, *, run: TextRun) -> TextRun:
+    def apply(self, *, run: TextRun, theme: DeckTheme) -> TextRun:
         """
         :param run: The run as the surrounding text styles it.
+        :param theme: The theme of the deck the run is drawn in.
         :return: The run in this style.
         """
         match self:
             case MarkupStyle.ALERT:
-                return replace(run, color=Color.ALERT)
+                return replace(run, color=theme.alert)
             case MarkupStyle.BOLD:
                 return replace(run, bold=True)
             case MarkupStyle.ITALIC:
@@ -130,32 +132,34 @@ class MarkupStyle(StrEnum):
             case MarkupStyle.MONOSPACE:
                 return replace(run, typeface=Typeface.MONOSPACE)
             case MarkupStyle.STRUCTURE:
-                return replace(run, color=Color.BLUE, bold=True)
+                return replace(run, color=theme.accent, bold=True)
             case MarkupStyle.SYMBOL:
                 return replace(run, typeface=Typeface.SYMBOL)
             case MarkupStyle.TODO:
-                return replace(run, color=Color.TODO, bold=True)
+                return replace(run, color=theme.todo, bold=True)
             case MarkupStyle.CODE_KEYWORD:
                 return replace(
-                    run, color=Color.CODE_KEYWORD, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.keyword, typeface=Typeface.MONOSPACE
                 )
             case MarkupStyle.CODE_STRING:
                 return replace(
-                    run, color=Color.CODE_STRING, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.string, typeface=Typeface.MONOSPACE
                 )
             case MarkupStyle.CODE_COMMENT:
                 return replace(
                     run,
-                    color=Color.CODE_COMMENT,
+                    color=theme.syntax.comment,
                     italic=True,
                     typeface=Typeface.MONOSPACE,
                 )
             case MarkupStyle.CODE_NUMBER:
                 return replace(
-                    run, color=Color.CODE_NUMBER, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.number, typeface=Typeface.MONOSPACE
                 )
             case MarkupStyle.CODE_NAME:
-                return replace(run, color=Color.CODE_NAME, typeface=Typeface.MONOSPACE)
+                return replace(
+                    run, color=theme.syntax.call, typeface=Typeface.MONOSPACE
+                )
 
 
 # %% parsing
@@ -172,9 +176,9 @@ class Markup:
     The markup.
     """
 
-    color: str = Color.BLACK
+    color: Color = field(default_factory=lambda: PredefinedDeckTheme.UNI_BREMEN.text)
     """
-    The colour of the text outside colouring spans, as hexadecimal RGB.
+    The colour of the text outside colouring spans.
     """
 
     bold: bool = False
@@ -190,8 +194,10 @@ class Markup:
         """
         return re.compile(rf"\{{([{''.join(MarkupStyle)}]):((?:\}}\}}|[^}}])*)\}}")
 
-    def runs(self) -> list[TextRun]:
+    def runs(self, *, theme: DeckTheme) -> list[TextRun]:
         """
+        :param theme: The theme of the deck the text is drawn in, which colours its
+            spans.
         :return: The text split into runs, in order.
         """
         surrounding_style = TextRun(text="", color=self.color, bold=self.bold)
@@ -202,7 +208,8 @@ class Markup:
                 plain_text = self.text[position : span.start()]
                 runs.append(replace(surrounding_style, text=plain_text))
             styled = replace(surrounding_style, text=span.group(2).replace("}}", "}"))
-            runs.append(MarkupStyle(span.group(1)).apply(run=styled))
+            style = MarkupStyle(span.group(1))
+            runs.append(style.apply(run=styled, theme=theme))
             position = span.end()
         if position < len(self.text):
             runs.append(replace(surrounding_style, text=self.text[position:]))

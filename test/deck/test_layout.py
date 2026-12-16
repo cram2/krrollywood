@@ -11,7 +11,15 @@ from krrollywood.deck.components import CodeBlock, Matrix, TodoNote
 from krrollywood.deck.elements import Box, Picture, Table
 from krrollywood.deck.exceptions import UnsizedPicture
 from krrollywood.deck.geometry import Length, Position, Rectangle
-from krrollywood.deck.style import Alignment, BulletLevel, Color, Rotation, Typeface
+from krrollywood.deck.style import (
+    Alignment,
+    BulletLevel,
+    PredefinedDeckTheme,
+    Rotation,
+    Typeface,
+)
+
+THEME = PredefinedDeckTheme.UNI_BREMEN
 
 # %% geometry
 
@@ -130,7 +138,7 @@ def test_code_block_keeps_indentation_and_widens_the_gap_at_blank_lines():
         area=Rectangle(left=0, top=0, width=5, height=2),
         source_code="def f():\n\n    return 1\n",
     )
-    first, second = code.code_paragraphs()
+    first, second = code.code_paragraphs(theme=THEME)
     character_width = (
         CodeBlock.character_width_in_ems * code.font_size / Length.points_per_inch
     )
@@ -147,7 +155,7 @@ def test_code_block_skips_blank_lines_before_the_code():
         area=Rectangle(left=0, top=0, width=5, height=2),
         source_code="    \n    def f():\n        return 1\n",
     )
-    first, second = code.code_paragraphs()
+    first, second = code.code_paragraphs(theme=THEME)
     assert second.indent > first.indent
 
 
@@ -167,7 +175,10 @@ def test_matrix_brackets_enclose_all_entries():
     matrix = Matrix(
         position=Position(x=1, y=2), entries=[["1", "2"], ["3", "4"], ["5", "6"]]
     )
-    left_stroke, right_stroke = matrix.parts()[0], matrix.parts()[3]
+    left_stroke, right_stroke = (
+        matrix.parts(theme=THEME)[0],
+        matrix.parts(theme=THEME)[3],
+    )
     assert (left_stroke.start.y, left_stroke.end.y) == (2, 2 + 3 * matrix.row_height)
     assert right_stroke.start.x - left_stroke.start.x == pytest.approx(
         2 * matrix.column_width + 2 * matrix.bracket_gap
@@ -182,12 +193,12 @@ def test_code_block_highlights_keywords_numbers_and_comments():
         area=Rectangle(left=0, top=0, width=5, height=2),
         source_code="import torch  # load\nx = 2.0\n",
     )
-    first, second = code.code_paragraphs()
-    keyword, _, comment = first.markup.runs()
-    number = second.markup.runs()[-1]
-    assert (keyword.text, keyword.color) == ("import", Color.CODE_KEYWORD)
-    assert (comment.color, comment.italic) == (Color.CODE_COMMENT, True)
-    assert (number.text, number.color) == ("2.0", Color.CODE_NUMBER)
+    first, second = code.code_paragraphs(theme=THEME)
+    keyword, _, comment = first.markup.runs(theme=THEME)
+    number = second.markup.runs(theme=THEME)[-1]
+    assert (keyword.text, keyword.color) == ("import", THEME.syntax.keyword)
+    assert (comment.color, comment.italic) == (THEME.syntax.comment, True)
+    assert (number.text, number.color) == ("2.0", THEME.syntax.number)
 
 
 def test_code_block_keeps_closing_braces_monospaced():
@@ -198,7 +209,7 @@ def test_code_block_keeps_closing_braces_monospaced():
         area=Rectangle(left=0, top=0, width=5, height=2),
         source_code='x = {"a": 1}\n',
     )
-    (line,) = code.code_paragraphs()
-    runs = line.markup.runs()
+    (line,) = code.code_paragraphs(theme=THEME)
+    runs = line.markup.runs(theme=THEME)
     assert "".join(run.text for run in runs) == 'x = {"a": 1}'
     assert all(run.typeface == Typeface.MONOSPACE for run in runs)

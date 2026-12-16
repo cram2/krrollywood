@@ -30,7 +30,7 @@ from krrollywood.exceptions import BeatMiscount
 from krrollywood.frame import Resolution
 from krrollywood.narration import NarratedLine
 from krrollywood.manim_paintings import NumberedCard, ManimNumberedCards, ManimTitleCard
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 
 from ..voices import EvenlyPacedTextToSpeech
 
@@ -55,7 +55,7 @@ def theme() -> VideoTheme:
     """
     The dark theme.
     """
-    return VideoTheme.dark()
+    return PredefinedVideoTheme.DARK
 
 
 # %% positions and colours as Manim takes them
@@ -184,7 +184,7 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> AnimatedScene:
             painting=ManimTitleCard(
                 heading="A rendered title", standfirst="drawn by a test"
             ),
-            theme=VideoTheme.dark(),
+            theme=PredefinedVideoTheme.DARK,
             cache=SceneCache(
                 name="test_title_card", root=tmp_path_factory.mktemp("animation")
             ),

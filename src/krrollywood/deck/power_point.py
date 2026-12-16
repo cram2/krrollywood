@@ -21,7 +21,7 @@ from typing_extensions import TYPE_CHECKING
 from krrood.patterns.classproperty import classproperty
 
 from krrollywood.deck.renderer import Renderer
-from krrollywood.deck.style import Alignment, Color, Typeface, VerticalAnchor
+from krrollywood.deck.style import Alignment, Typeface, VerticalAnchor
 
 if TYPE_CHECKING:
     from pptx.presentation import Presentation as PresentationDocument
@@ -94,6 +94,13 @@ class PowerPointRenderer(Renderer):
         return 6
 
     @classproperty
+    def template_page_color(cls) -> str:
+        """
+        The page colour of python-pptx's default template, as hexadecimal RGB.
+        """
+        return "FFFFFF"
+
+    @classproperty
     def video_media_type(cls) -> str:
         """
         The media type of the embedded videos.
@@ -115,6 +122,11 @@ class PowerPointRenderer(Renderer):
     def start_slide(self, *, slide: Slide) -> None:
         layout = self.presentation.slide_layouts[PowerPointRenderer.blank_layout_index]
         self.current_slide = self.presentation.slides.add_slide(layout)
+        page_color = self.deck.theme.page.to_hexadecimal(prefix="")
+        if page_color != PowerPointRenderer.template_page_color:
+            background = self.current_slide.background.fill
+            background.solid()
+            background.fore_color.rgb = RGBColor.from_string(page_color)
 
     def finish_slide(self, *, slide: Slide) -> None:
         notes = slide.speaker_notes()
@@ -166,7 +178,7 @@ class PowerPointRenderer(Renderer):
         target.line_spacing = Pt(font_size * paragraph.line_spacing)
         target.space_after = Pt(paragraph.space_after)
         self.write_bullet(target=target, paragraph=paragraph, font_size=font_size)
-        for run in paragraph.markup.runs():
+        for run in paragraph.markup.runs(theme=self.deck.theme):
             self.write_run(
                 target=target, run=run, font_size=font_size, underline=underline
             )
@@ -187,7 +199,10 @@ class PowerPointRenderer(Renderer):
         properties.set("marL", str(Emu(Inches(offsets.text))))
         properties.set("indent", str(-Emu(Inches(offsets.text - offsets.bullet))))
         color = etree.SubElement(properties, qn("a:buClr"))
-        etree.SubElement(color, qn("a:srgbClr")).set("val", paragraph.level.color)
+        etree.SubElement(color, qn("a:srgbClr")).set(
+            "val",
+            paragraph.level.color(theme=self.deck.theme).to_hexadecimal(prefix=""),
+        )
         relative_size = str(int(paragraph.level.relative_size * 100000))
         etree.SubElement(properties, qn("a:buSzPct")).set("val", relative_size)
         typeface = Typeface.SANS_SERIF.power_point
@@ -214,7 +229,7 @@ class PowerPointRenderer(Renderer):
         font.name = run.typeface.power_point
         font.bold = run.bold
         font.italic = run.italic
-        font.color.rgb = RGBColor.from_string(run.color)
+        font.color.rgb = RGBColor.from_string(run.color.to_hexadecimal(prefix=""))
         if underline:
             font.underline = True
 
@@ -291,11 +306,15 @@ class PowerPointRenderer(Renderer):
         shape.shadow.inherit = False
         if box.fill:
             shape.fill.solid()
-            shape.fill.fore_color.rgb = RGBColor.from_string(box.fill)
+            shape.fill.fore_color.rgb = RGBColor.from_string(
+                box.fill.to_hexadecimal(prefix="")
+            )
         else:
             shape.fill.background()
         if box.outline:
-            shape.line.color.rgb = RGBColor.from_string(box.outline)
+            shape.line.color.rgb = RGBColor.from_string(
+                box.outline.to_hexadecimal(prefix="")
+            )
             shape.line.width = Pt(box.outline_width)
         else:
             shape.line.fill.background()
@@ -306,7 +325,7 @@ class PowerPointRenderer(Renderer):
             target = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
             target.alignment = self.horizontal_alignment(alignment=paragraph.alignment)
             target.line_spacing = Pt(box.font_size * paragraph.line_spacing)
-            for run in paragraph.markup.runs():
+            for run in paragraph.markup.runs(theme=self.deck.theme):
                 self.write_run(target=target, run=run, font_size=box.font_size)
 
     def draw_arrow(self, *, arrow: Arrow) -> None:
@@ -317,7 +336,9 @@ class PowerPointRenderer(Renderer):
             Inches(arrow.end.x),
             Inches(arrow.end.y),
         )
-        connector.line.color.rgb = RGBColor.from_string(arrow.color)
+        connector.line.color.rgb = RGBColor.from_string(
+            arrow.color.to_hexadecimal(prefix="")
+        )
         connector.line.width = Pt(arrow.line_width)
         if arrow.dashed:
             connector.line.dash_style = MSO_LINE_DASH_STYLE.SQUARE_DOT
@@ -366,7 +387,7 @@ class PowerPointRenderer(Renderer):
         paragraph = table.cell_paragraph(row_index=row_index, column_index=column_index)
         target = cell.text_frame.paragraphs[0]
         target.alignment = self.horizontal_alignment(alignment=paragraph.alignment)
-        for run in paragraph.markup.runs():
+        for run in paragraph.markup.runs(theme=self.deck.theme):
             self.write_run(target=target, run=run, font_size=table.font_size)
         self.write_cell_border(cell=cell, border=CellBorder.LEFT, width=0)
         self.write_cell_border(cell=cell, border=CellBorder.RIGHT, width=0)
@@ -388,7 +409,8 @@ class PowerPointRenderer(Renderer):
         self, *, cell: _Cell, border: CellBorder, width: float
     ) -> None:
         """
-        Draw *border* of *cell* in black at *width* points, or remove it for a width of 0.
+        Draw *border* of *cell* in the text colour at *width* points, or remove it for a
+        width of 0.
         """
         properties = cell._tc.get_or_add_tcPr()
         for old in properties.findall(qn(border)):
@@ -400,4 +422,6 @@ class PowerPointRenderer(Renderer):
             return
         line.set("w", str(int(Pt(width))))
         fill = etree.SubElement(line, qn("a:solidFill"))
-        etree.SubElement(fill, qn("a:srgbClr")).set("val", Color.BLACK)
+        etree.SubElement(fill, qn("a:srgbClr")).set(
+            "val", self.deck.theme.text.to_hexadecimal(prefix="")
+        )

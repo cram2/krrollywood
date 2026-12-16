@@ -27,14 +27,14 @@ from krrollywood.pyramid_slides import PyramidSlideLook
 from krrollywood.pyramid_storyboard import PyramidNarrative
 from krrollywood.slides import TabularDataRow, TabularDataSlide
 from krrollywood.speech import KokoroTextToSpeech, TextToSpeech
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 
 AUDIENCE = "The kitchen staff, who decide whether the robot serves guests."
 """
 Who the video is for: what they know already and what they are to decide.
 """
 
-THEME = VideoTheme.neutral()
+THEME = PredefinedVideoTheme.NEUTRAL
 """
 The colours and fonts every scene is drawn in.
 """

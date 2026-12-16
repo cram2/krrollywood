@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from krrood_image.color import Color
+
 from krrollywood.deck.assets import Asset
 from krrollywood.deck.components import Caption, CodeBlock, DiagramNode, Label
 from krrollywood.deck.deck import Deck
@@ -26,7 +28,7 @@ from krrollywood.deck.slides import (
     TableOfContentsSlide,
     TitleSlide,
 )
-from krrollywood.deck.style import BulletLevel, Color
+from krrollywood.deck.style import BulletLevel, PredefinedDeckTheme
 
 # %% example deck
 
@@ -35,6 +37,7 @@ def example_deck() -> Deck:
     """
     :return: A deck with a slide for each kind of slide and element.
     """
+    theme = PredefinedDeckTheme.UNI_BREMEN
     contents = [
         TableOfContentsEntry(text="What This Is About", section="Introduction"),
         TableOfContentsEntry(
@@ -95,28 +98,28 @@ def example_deck() -> Deck:
                 DiagramNode(
                     area=Rectangle(left=1.0, top=2.5, width=2.4, height=0.8),
                     text="Perception",
-                    fill=Color.PALE_BLUE,
+                    fill=Color.from_hexadecimal(hexadecimal_color="#DCE7F3"),
                 ),
                 DiagramNode(
                     area=Rectangle(left=5.0, top=2.5, width=2.4, height=0.8),
                     text="Reasoning",
-                    fill=Color.PALE_YELLOW,
+                    fill=Color.from_hexadecimal(hexadecimal_color="#FFF4CC"),
                     bold=True,
                 ),
                 DiagramNode(
                     area=Rectangle(left=9.0, top=2.5, width=2.4, height=0.8),
                     text="Action",
-                    fill=Color.PALE_GREEN,
+                    fill=Color.from_hexadecimal(hexadecimal_color="#DDF0D8"),
                 ),
                 Arrow(
                     start=Position(x=3.4, y=2.9),
                     end=Position(x=5.0, y=2.9),
-                    color=Color.DARK_GRAY,
+                    color=theme.diagram_line,
                 ),
                 Arrow(
                     start=Position(x=7.4, y=2.9),
                     end=Position(x=9.0, y=2.9),
-                    color=Color.DARK_GRAY,
+                    color=theme.diagram_line,
                     dashed=True,
                 ),
                 Label(
@@ -130,10 +133,10 @@ def example_deck() -> Deck:
                 Box(
                     area=Rectangle(left=1.0, top=5.0, width=10.4, height=0.7),
                     text="a filled rounded box",
-                    fill=Color.BLUE,
+                    fill=theme.accent,
                     outline=None,
                     rounded=True,
-                    text_color=Color.WHITE,
+                    text_color=theme.page,
                 ),
                 Caption(
                     area=Rectangle(left=1.0, top=5.8, width=10.4, height=0.3),
@@ -175,6 +178,7 @@ def example_deck() -> Deck:
         author="Your Name",
         slides=slides,
         sections=["Introduction", "Methods", "Summary"],
+        theme=theme,
     )
 
 

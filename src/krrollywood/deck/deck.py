@@ -11,7 +11,7 @@ from krrollywood.deck.assets import Asset
 from krrollywood.deck.elements import Arrow, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
 from krrollywood.deck.slides import Slide
-from krrollywood.deck.style import Color, VerticalAnchor
+from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme, VerticalAnchor
 
 # %% page decoration
 
@@ -87,16 +87,20 @@ class PageDecoration:
         page_number: int,
         sections: list[str],
         page_size: Size,
+        theme: DeckTheme,
     ) -> list[Element]:
         """
         :param slide: The slide being decorated.
         :param page_number: The number of the slide in the deck, starting at 1.
         :param sections: The sections of the footer navigation.
         :param page_size: The size of the page.
+        :param theme: The theme of the deck.
         :return: The title, the footer rule, page number, navigation and logo.
         """
-        title = Paragraph(text=slide.title, space_after=0, color=Color.BLUE)
-        page_number_paragraph = Paragraph(text=f"{{s:{page_number}}}", space_after=0)
+        title = Paragraph(text=slide.title, space_after=0, color=theme.accent)
+        page_number_paragraph = Paragraph(
+            text=f"{{s:{page_number}}}", space_after=0, color=theme.text
+        )
         return [
             TextFrame(
                 area=self.title_area,
@@ -107,7 +111,7 @@ class PageDecoration:
             Arrow(
                 start=Position(x=0, y=self.footer_rule_top),
                 end=Position(x=page_size.width, y=self.footer_rule_top),
-                color=Color.BLUE,
+                color=theme.accent,
                 line_width=self.footer_rule_width,
                 has_head=False,
             ),
@@ -116,15 +120,18 @@ class PageDecoration:
                 paragraphs=[page_number_paragraph],
                 font_size=self.footer_font_size,
             ),
-            *self.navigation(sections=sections, active_section=slide.section),
+            *self.navigation(
+                sections=sections, active_section=slide.section, theme=theme
+            ),
             Picture(path=self.logo, position=self.logo_position, width=self.logo_width),
         ]
 
     def navigation(
-        self, *, sections: list[str], active_section: str | None
+        self, *, sections: list[str], active_section: str | None, theme: DeckTheme
     ) -> list[TextFrame]:
         """
-        :return: The section names side by side, the active one in the structure blue.
+        :return: The section names side by side, the active one in the accent colour
+            of *theme*, the others in its muted colour.
         """
         area = self.first_section_area
         return [
@@ -139,7 +146,9 @@ class PageDecoration:
                     Paragraph(
                         text=section,
                         space_after=0,
-                        color=Color.BLUE if section == active_section else Color.GRAY,
+                        color=theme.accent
+                        if section == active_section
+                        else theme.muted,
                     )
                 ],
                 font_size=self.footer_font_size,
@@ -187,13 +196,18 @@ class Deck:
     The title bar and footer of the slides that have them.
     """
 
+    theme: DeckTheme = PredefinedDeckTheme.UNI_BREMEN
+    """
+    The colours the slides are drawn in.
+    """
+
     def page_elements(self, *, slide: Slide, page_number: int) -> list[Element]:
         """
         :param slide: A slide of this deck.
         :param page_number: The number of *slide* in the deck, starting at 1.
         :return: Everything drawn on the page of *slide*, in drawing order.
         """
-        content = slide.elements(page_size=self.page_size)
+        content = slide.elements(page_size=self.page_size, theme=self.theme)
         if not slide.has_page_decoration:
             return content
         decoration = self.decoration.elements(
@@ -201,5 +215,6 @@ class Deck:
             page_number=page_number,
             sections=self.sections,
             page_size=self.page_size,
+            theme=self.theme,
         )
         return [*decoration, *content]

@@ -14,7 +14,7 @@ from krrollywood.deck.assets import Asset
 from krrollywood.deck.components import TakeAway, TodoNote
 from krrollywood.deck.elements import Box, Element, Paragraph, Picture, TextFrame
 from krrollywood.deck.geometry import Position, Rectangle, Size
-from krrollywood.deck.style import Alignment, Color, VerticalAnchor
+from krrollywood.deck.style import Alignment, DeckTheme, VerticalAnchor
 
 # %% slide interface
 
@@ -54,20 +54,23 @@ class Slide(ABC):
         return True
 
     @abstractmethod
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         """
         :param page_size: The size of the page the slide is drawn on.
+        :param theme: The theme of the deck the slide is drawn in.
         :return: The elements of the slide besides the title bar, footer and to-do note.
         """
 
-    def elements(self, *, page_size: Size) -> list[Element]:
+    def elements(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         """
         :param page_size: The size of the page the slide is drawn on.
+        :param theme: The theme of the deck the slide is drawn in.
         :return: The content followed by the to-do note, if there is one.
         """
+        content = self.content(page_size=page_size, theme=theme)
         if not self.todo:
-            return self.content(page_size=page_size)
-        return [*self.content(page_size=page_size), TodoNote(text=self.todo)]
+            return content
+        return [*content, TodoNote(text=self.todo)]
 
     def speaker_notes(self) -> str:
         """
@@ -91,7 +94,7 @@ class ContentSlide(Slide):
     The elements, in drawing order.
     """
 
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         return self.items
 
 
@@ -137,7 +140,7 @@ class TitleSlideLayout:
 
     band_height: float = 1.15
     """
-    The height of the light blue band holding the logos, in inch.
+    The height of the band holding the logos, in inch.
     """
 
     university_logo_position: Position = Position(x=4.03, y=0.27)
@@ -177,12 +180,12 @@ class TitleSlideLayout:
 
     title_bar_top: float = 2.3
     """
-    The top of the blue bar holding the title, in inch.
+    The top of the bar in the accent colour holding the title, in inch.
     """
 
     title_bar_height: float = 0.82
     """
-    The height of the blue bar holding the title, in inch.
+    The height of the bar in the accent colour holding the title, in inch.
     """
 
     title_font_size: float = 26
@@ -259,8 +262,9 @@ class TitleSlide(Slide):
         """
         return False
 
-    def people_paragraphs(self) -> list[Paragraph]:
+    def people_paragraphs(self, *, theme: DeckTheme) -> list[Paragraph]:
         """
+        :param theme: The theme of the deck the slide is drawn in.
         :return: The names and roles of the people, then the place and the date.
         """
         paragraphs = []
@@ -268,6 +272,7 @@ class TitleSlide(Slide):
             space_below_person = 22 if index == len(self.people) - 1 else 14
             paragraphs.append(
                 self.centered_paragraph(
+                    theme=theme,
                     text=person.name,
                     space_after=4 if person.role else space_below_person,
                     font_size=self.layout.name_font_size,
@@ -277,6 +282,7 @@ class TitleSlide(Slide):
             if person.role:
                 paragraphs.append(
                     self.centered_paragraph(
+                        theme=theme,
                         text=person.role,
                         space_after=space_below_person,
                         font_size=self.layout.role_font_size,
@@ -284,34 +290,48 @@ class TitleSlide(Slide):
                 )
         paragraphs.append(
             self.centered_paragraph(
-                text=self.place, space_after=6, font_size=self.layout.name_font_size
+                theme=theme,
+                text=self.place,
+                space_after=6,
+                font_size=self.layout.name_font_size,
             )
         )
         paragraphs.append(
             self.centered_paragraph(
-                text=self.date, space_after=0, font_size=self.layout.name_font_size
+                theme=theme,
+                text=self.date,
+                space_after=0,
+                font_size=self.layout.name_font_size,
             )
         )
         return paragraphs
 
     def centered_paragraph(
-        self, *, text: str, space_after: float, font_size: float, bold: bool = False
+        self,
+        *,
+        theme: DeckTheme,
+        text: str,
+        space_after: float,
+        font_size: float,
+        bold: bool = False,
     ) -> Paragraph:
         """
-        :return: A centred paragraph in the structure blue, all bold if *bold*.
+        :return: A centred paragraph in the accent colour of *theme*, all bold if
+            *bold*.
         """
         return Paragraph(
             text=text,
             space_after=space_after,
-            color=Color.BLUE,
+            color=theme.accent,
             bold=bold,
             font_size=font_size,
             alignment=Alignment.CENTER,
         )
 
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         layout = self.layout
         course = self.centered_paragraph(
+            theme=theme,
             text=self.course,
             space_after=0,
             font_size=layout.course_font_size,
@@ -322,7 +342,7 @@ class TitleSlide(Slide):
                 area=Rectangle(
                     left=0, top=0, width=page_size.width, height=layout.band_height
                 ),
-                fill=Color.LIGHT_BLUE,
+                fill=theme.band,
                 outline=None,
             ),
             Picture(
@@ -354,15 +374,15 @@ class TitleSlide(Slide):
                     height=layout.title_bar_height,
                 ),
                 text=self.title,
-                fill=Color.BLUE,
+                fill=theme.accent,
                 outline=None,
                 rounded=True,
                 font_size=layout.title_font_size,
-                text_color=Color.WHITE,
+                text_color=theme.page,
             ),
             TextFrame(
                 area=layout.people_area,
-                paragraphs=self.people_paragraphs(),
+                paragraphs=self.people_paragraphs(theme=theme),
                 font_size=layout.name_font_size,
             ),
         ]
@@ -463,12 +483,19 @@ class TableOfContentsSlide(Slide):
         if self.section is None:
             self.section = self.highlighted_section or self.entries[0].section
 
-    def entry_paragraphs(self, *, entry: TableOfContentsEntry) -> list[Paragraph]:
+    def entry_paragraphs(
+        self,
+        *,
+        entry: TableOfContentsEntry,
+        theme: DeckTheme,
+    ) -> list[Paragraph]:
         """
+        :param entry: An entry of the table of contents.
+        :param theme: The theme of the deck the slide is drawn in.
         :return: The paragraph of *entry* followed by those of its subentries.
         """
         is_highlighted = self.highlighted_section in (None, entry.section)
-        color = Color.BLUE if is_highlighted else Color.FADED_BLUE
+        color = theme.accent if is_highlighted else theme.faded_accent
         heading = Paragraph(
             text=entry.text,
             space_after=self.space_between_subentries
@@ -490,11 +517,11 @@ class TableOfContentsSlide(Slide):
         ]
         return [heading, *subentries]
 
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         paragraphs = [
             paragraph
             for entry in self.entries
-            for paragraph in self.entry_paragraphs(entry=entry)
+            for paragraph in self.entry_paragraphs(entry=entry, theme=theme)
         ]
         return [
             TextFrame(area=self.area, paragraphs=paragraphs, font_size=self.font_size)
@@ -530,11 +557,11 @@ class SectionDividerSlide(Slide):
     The font size of the heading, in points.
     """
 
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         heading = Paragraph(
             text=self.heading,
             space_after=0,
-            color=Color.SLATE,
+            color=theme.divider_heading,
             bold=True,
             alignment=Alignment.CENTER,
         )
@@ -588,7 +615,7 @@ class BulletSlide(Slide):
     The font size of the paragraphs, in points.
     """
 
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         elements = [
             TextFrame(
                 area=self.text_area,
@@ -689,7 +716,7 @@ class ComparisonSlide(Slide):
             ),
         ]
 
-    def content(self, *, page_size: Size) -> list[Element]:
+    def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
         return [
             *self.column_elements(
                 column=self.left,

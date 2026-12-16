@@ -1,142 +1,114 @@
 """
-The colours, typefaces, bullets and alignments of the Uni Bremen lecture look.
+The themes, typefaces, bullets and alignments of a lecture deck.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from enum import Enum, IntEnum, StrEnum
 
 from krrood.patterns.classproperty import classproperty
+from krrood_image.color import Color
+from typing_extensions import Self
 
 from krrollywood.deck.geometry import Length
+from krrollywood.theme import SyntaxColors, Theme
 
 # %% colours
 
 
-class Color(StrEnum):
+@dataclass(frozen=True, kw_only=True)
+class DeckTheme(Theme):
     """
-    The palette, as hexadecimal RGB values without a leading ``#``.
-    """
-
-    BLACK = "000000"
-    """
-    Body text, outlines and table rules.
+    The colours a deck's slides are drawn in: those every theme has, so a deck can
+    match a video, and those only a deck draws.
     """
 
-    WHITE = "FFFFFF"
-    """
-    The page background and the default fill of boxes.
-    """
-
-    BLUE = "144F78"
-    """
-    The structure colour: titles, level-one bullets, the title bar and the footer rule.
-    """
-
-    LIGHT_BLUE = "ABDBF4"
+    band: Color
     """
     The logo band of the title slide.
     """
 
-    FADED_BLUE = "B4C6D6"
+    faded_accent: Color
     """
     The entries of the inactive sections in a table of contents.
     """
 
-    ALERT = "8C021F"
-    """
-    Alerted text.
-    """
-
-    TODO = "C2410C"
-    """
-    The text and outline of a to-do note.
-    """
-
-    TODO_FILL = "FFF1B8"
-    """
-    The fill of a to-do note.
-    """
-
-    GRAY = "6B6B6B"
-    """
-    The inactive sections in the footer navigation.
-    """
-
-    DARK_GRAY = "555555"
-    """
-    Diagram arrows and captions.
-    """
-
-    LABEL_GRAY = "444444"
-    """
-    Diagram labels.
-    """
-
-    SLATE = "44546A"
+    divider_heading: Color
     """
     The heading of a section divider slide.
     """
 
-    CODE_BACKGROUND = "F3F3F3"
+    todo: Color
     """
-    The fill of a code block.
-    """
-
-    CODE_BORDER = "C8C8C8"
-    """
-    The outline of a code block.
+    The text and outline of a to-do note.
     """
 
-    CODE_KEYWORD = "0033B3"
+    diagram_line: Color
     """
-    Keywords and keyword constants in code.
-    """
-
-    CODE_STRING = "067D17"
-    """
-    String literals in code.
+    Diagram arrows and captions.
     """
 
-    CODE_COMMENT = "8C8C8C"
+    diagram_label: Color
     """
-    Comments in code.
-    """
-
-    CODE_NUMBER = "1750EB"
-    """
-    Number literals in code.
+    Diagram labels.
     """
 
-    CODE_NAME = "00627A"
+
+class PredefinedDeckTheme(DeckTheme, Enum):
     """
-    Built-in and function names in code.
+    The themes a deck can take without choosing its own colours; each member is the
+    theme itself.
     """
 
-    PALE_GREEN = "DDF0D8"
-    """
-    A fill for boxes and diagram nodes.
-    """
+    def __new__(cls, theme: DeckTheme) -> Self:
+        """
+        Create a member that is its own value, as an enum of frozen dataclasses needs.
+        """
+        member = object.__new__(cls)
+        object.__setattr__(member, "_value_", member)
+        return member
 
-    PALE_PINK = "F6DCE0"
-    """
-    A fill for boxes and diagram nodes.
-    """
+    def __init__(self, theme: DeckTheme) -> None:
+        """
+        :param theme: The theme the member is, whose fields it takes.
+        """
+        DeckTheme.__init__(
+            self,
+            **{
+                attribute.name: getattr(theme, attribute.name)
+                for attribute in fields(DeckTheme)
+            },
+        )
 
-    PALE_BLUE = "DCE7F3"
+    UNI_BREMEN = DeckTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+        text=Color.from_hexadecimal(hexadecimal_color="#000000"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#6B6B6B"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#C8C8C8"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#F3F3F3"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#FFF1B8"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#144F78"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#8C021F"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#00627A"),
+            string=Color.from_hexadecimal(hexadecimal_color="#067D17"),
+            number=Color.from_hexadecimal(hexadecimal_color="#1750EB"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#0033B3"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#8C8C8C"),
+        ),
+        band=Color.from_hexadecimal(hexadecimal_color="#ABDBF4"),
+        faded_accent=Color.from_hexadecimal(hexadecimal_color="#B4C6D6"),
+        divider_heading=Color.from_hexadecimal(hexadecimal_color="#44546A"),
+        todo=Color.from_hexadecimal(hexadecimal_color="#C2410C"),
+        diagram_line=Color.from_hexadecimal(hexadecimal_color="#555555"),
+        diagram_label=Color.from_hexadecimal(hexadecimal_color="#444444"),
+    )
     """
-    A fill for boxes and diagram nodes.
-    """
-
-    PALE_YELLOW = "FFF4CC"
-    """
-    A fill for boxes and diagram nodes.
-    """
-
-    PALE_PURPLE = "EADCF0"
-    """
-    A fill for boxes and diagram nodes.
+    The look of the University of Bremen's lecture decks, in the colours of the video
+    theme :attr:`~krrollywood.theme.PredefinedVideoTheme.UNI_BREMEN`, so a video can
+    match a lecture.
     """
 
 
@@ -278,11 +250,6 @@ class BulletStyle:
     The bullet character.
     """
 
-    color: Color
-    """
-    The colour of the bullet character.
-    """
-
     relative_size: float
     """
     The size of the bullet character as a fraction of the font size of the text.
@@ -294,17 +261,17 @@ class BulletLevel(BulletStyle, Enum):
     The nesting levels of bulleted paragraphs.
     """
 
-    FIRST = 0, "▶", Color.BLUE, 0.6
+    FIRST = 0, "▶", 0.6
     """
-    The outermost level, with a blue triangle.
+    The outermost level, with a triangle in the accent colour.
     """
 
-    SECOND = 1, "–", Color.BLACK, 1.0
+    SECOND = 1, "–", 1.0
     """
     The second level, with an en dash.
     """
 
-    THIRD = 2, "•", Color.BLACK, 1.0
+    THIRD = 2, "•", 1.0
     """
     The third level, with a round bullet.
     """
@@ -315,6 +282,16 @@ class BulletLevel(BulletStyle, Enum):
         How far each level is indented further than the one above it, in font sizes.
         """
         return 1.25
+
+    def color(self, *, theme: DeckTheme) -> Color:
+        """
+        :param theme: The theme of the deck the bullet is drawn in.
+        :return: The colour of the bullet character: the accent at the outermost
+            level, the text colour below it.
+        """
+        if self is BulletLevel.FIRST:
+            return theme.accent
+        return theme.text
 
     def offsets(self, *, font_size: float) -> BulletOffsets:
         """

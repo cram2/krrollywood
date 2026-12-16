@@ -59,7 +59,7 @@ from typing_extensions import Callable, Sequence
 from krrollywood.animation import AnimationRenderer, AnimationStep, BeatSchedule
 from krrollywood.cache import SceneCache
 from krrollywood.frame import Resolution
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 
 # %% a theme as Manim takes it
 
@@ -174,7 +174,7 @@ class ThemedManimDrawingBuilder(ManimDrawingBuilder, ABC):
     A piece drawn in the colours and fonts of a video's theme.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours and fonts it is drawn in.
     """
@@ -1480,7 +1480,7 @@ class ManimRenderer(AnimationRenderer):
     What the scene draws.
     """
 
-    theme: VideoTheme = field(default_factory=VideoTheme.neutral)
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
     """
     The colours and fonts it draws in.
     """

@@ -34,7 +34,7 @@ from krrollywood.pyramid_slides import (
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
 from krrollywood.slides import SingleFrameSlide
 from krrollywood.speech import SoundLevel
-from krrollywood.theme import VideoTheme
+from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.timeline import TimelineStyle
 
 from .voices import EvenlyPacedTextToSpeech
@@ -247,7 +247,7 @@ def test_a_slide_writes_above_the_subtitles_and_leaves_their_band_clear() -> Non
     A slide with a point long enough to break writes on the stage, and nothing in the
     band the subtitles are drawn in.
     """
-    theme = VideoTheme.neutral()
+    theme = PredefinedVideoTheme.NEUTRAL
     slide = PyramidPointSlide(
         label="Why?",
         point="A point long enough that it has to break over more than one line of the "
@@ -268,7 +268,7 @@ def test_a_slide_of_many_long_rows_makes_its_letters_smaller_to_stay_clear() -> 
     Rows too many and too long for the room above the subtitles are set smaller, so
     the band stays clear.
     """
-    theme = VideoTheme.neutral()
+    theme = PredefinedVideoTheme.NEUTRAL
     row = PyramidSlideRow(
         label="A long source, Table 4 of the report on the kitchen trials",
         text="An idea long enough that it breaks over two lines of the slide, or "
