@@ -9,7 +9,14 @@ from __future__ import annotations
 from krrood_image.coordinates import ImagePoint
 
 from krrood_image.image import ColorImage
-from krrollywood.code import CodeLine, CodeTypesetting, LineSpan, SourceCode, Token
+from krrollywood.code import (
+    CodeLine,
+    CodePiece,
+    CodeTypesetting,
+    LineSpan,
+    SourceCode,
+    Token,
+)
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace
 from krrollywood.theme import PredefinedVideoTheme
@@ -186,3 +193,13 @@ def test_code_is_coloured_in_the_colours_of_its_theme() -> None:
         tuple(Token.CLASS.color(theme=neutral.theme).to_red_green_blue_bytes())
         not in inks
     )
+
+
+def test_a_comment_on_the_last_line_is_a_comment_in_a_language_that_ends_it_with_a_line_break() -> (
+    None
+):
+    """
+    C ends a comment at a line break, which the last line of code has none of.
+    """
+    (line,) = SourceCode.in_language(text="int x; // note", language="c").lines
+    assert line[-1] == CodePiece(text="// note", token=Token.COMMENT)

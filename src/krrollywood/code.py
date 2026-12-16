@@ -193,12 +193,12 @@ class SourceCode:
     @property
     def lines(self) -> list[list[CodePiece]]:
         """
-        Every line of the code, in order, cut into pieces each with the kind it is
-        coloured by; neighbouring pieces of one kind are one piece, and no piece holds
-        a line break. A piece's kind is decided with the whole code in view, so a
-        string across lines stays a string.
+        Every line of the code cut into pieces of the kind each is coloured by, joined
+        where neighbours share a kind. The whole code is lexed at once, so a string
+        across lines stays a string, and with a closing line break, which C needs to
+        end a comment on the last line.
         """
-        lexed = list(self.lexer.get_tokens(self.text))
+        lexed = list(self.lexer.get_tokens(self.text + "\n"))
         following = ""
         kinds: list[Token] = []
         for kind, text in reversed(lexed):
@@ -219,6 +219,7 @@ class SourceCode:
                     pieces[-1] = CodePiece(text=pieces[-1].text + part, token=token)
                 else:
                     pieces.append(CodePiece(text=part, token=token))
+        lines.pop()
         return lines
 
 
