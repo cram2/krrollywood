@@ -10,7 +10,7 @@ from enum import Enum, auto
 from pathlib import Path
 
 import matplotlib
-from krrood.patterns.classproperty import classproperty
+from krrood.patterns.path_enumeration import PathEnumeration
 from PIL import ImageFont
 from typing_extensions import Self
 
@@ -200,6 +200,29 @@ class PredefinedFontFamily(FontFamily, Enum):
 # %% finding the files
 
 
+class FontDirectory(PathEnumeration):
+    """
+    The directories font files are looked for in by default, in order: the fonts
+    matplotlib ships, which every machine has, and then the directories Debian and
+    Ubuntu install the Liberation and DejaVu fonts in.
+    """
+
+    MATPLOTLIB = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+    """
+    The DejaVu fonts matplotlib ships.
+    """
+
+    LIBERATION = Path("/usr/share/fonts/truetype/liberation")
+    """
+    Where ``fonts-liberation`` installs Liberation Sans and Mono.
+    """
+
+    DEJAVU = Path("/usr/share/fonts/truetype/dejavu")
+    """
+    Where ``fonts-dejavu-core`` installs DejaVu.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class FontFiles:
     """
@@ -207,34 +230,20 @@ class FontFiles:
     name, so the first that holds a file decides which file is used.
     """
 
-    directories: tuple[Path, ...] = field(
-        default_factory=lambda: FontFiles.default_directories
-    )
+    directories: tuple[Path, ...] = field(default_factory=lambda: tuple(FontDirectory))
     """
-    The directories searched, in order.
+    The directories searched, in order; by default those of :class:`FontDirectory`.
     """
-
-    @classproperty
-    def default_directories(cls) -> tuple[Path, ...]:
-        """
-        The fonts matplotlib ships, which every machine has, and then the directories
-        Debian and Ubuntu install the Liberation and DejaVu fonts in.
-        """
-        return (
-            Path(matplotlib.get_data_path()) / "fonts" / "ttf",
-            Path("/usr/share/fonts/truetype/liberation"),
-            Path("/usr/share/fonts/truetype/dejavu"),
-        )
 
     @classmethod
     def from_environment(cls) -> Self:
         """
         :return: The directories :attr:`EnvironmentVariable.FONT_DIRECTORIES` lists,
-            followed by the default ones.
+            followed by those of :class:`FontDirectory`.
         """
         return cls(
             directories=EnvironmentVariable.FONT_DIRECTORIES.directories()
-            + cls.default_directories
+            + tuple(FontDirectory)
         )
 
     def path(self, *, family: FontFamily, variant: FontVariant) -> Path:

@@ -15,6 +15,7 @@ from matplotlib import font_manager
 from krrollywood.environment import EnvironmentVariable
 from krrollywood.exceptions import MissingFontFile
 from krrollywood.lettering import (
+    FontDirectory,
     FontFace,
     FontFiles,
     FontRole,
@@ -82,6 +83,17 @@ def test_the_files_of_a_video_are_those_matplotlib_finds(
             fallback_to_default=False,
         )
         assert font_files.path(family=family, variant=face.variant) == Path(found)
+
+
+def test_matplotlib_s_fonts_are_searched_before_the_system_s(
+    font_files: FontFiles,
+) -> None:
+    """
+    Without the environment variable, the default directories are searched in their
+    enumeration's order, matplotlib's first.
+    """
+    assert font_files.directories == tuple(FontDirectory)
+    assert font_files.directories[0] == FontDirectory.MATPLOTLIB
 
 
 def test_the_named_directories_are_searched_first(

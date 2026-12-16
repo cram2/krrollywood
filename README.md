@@ -203,8 +203,8 @@ Mono, and symbols in DejaVu Sans; lecture decks take it by default.
 `lettering.FontFiles` finds the files by name, in the first directory that holds them:
 those the environment variable `KRROLLYWOOD_FONTS` lists
 (`environment.EnvironmentVariable.FONT_DIRECTORIES`, separated by `:` on Linux), then
-matplotlib's fonts, then `/usr/share/fonts/truetype/liberation` and
-`/usr/share/fonts/truetype/dejavu`. A missing file raises `exceptions.MissingFontFile`.
+the directories of `lettering.FontDirectory`: matplotlib's fonts, then
+`/usr/share/fonts/truetype/liberation` and `/usr/share/fonts/truetype/dejavu`. A missing file raises `exceptions.MissingFontFile`.
 Manim's animated scenes find fonts by family name instead, as installed.
 
 ## Keeping slow parts

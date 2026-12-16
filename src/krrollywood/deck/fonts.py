@@ -71,9 +71,6 @@ class PDFFonts:
         self.register_file(
             family=self.family(role=FontRole.SYMBOL), variant=FontVariant.REGULAR
         )
-        # reportlab maps every weight of a registered file's name to the file itself,
-        # so the families are mapped only once all files are registered: the symbol
-        # font may be the sans-serif family's regular file, whose name is the family's.
         for family in families:
             for variant in FontVariant:
                 name = family.font_name(variant=variant)
