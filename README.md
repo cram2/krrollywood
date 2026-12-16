@@ -320,6 +320,33 @@ VideoProduction(storyboard=storyboard).written_to(path=Path("pyramid.mp4"))
 `test/test_pyramid_storyboard.py` makes a video of a small pyramid this way, and
 `test/manim_drawing/test_pyramid_paintings.py` makes one in the animated look.
 
+### A pyramid as a lecture deck
+
+A pyramid can also be a lecture deck (the `deck` extra). `deck.pyramid.PyramidDeckLook`
+draws the same parts in the same order as a video's scenes, one slide each. What a
+video says over a part is that slide's speaker notes, one paragraph per line. Each slide
+is titled with the question its point answers, such as *Why?*. The introduction,
+evidence and the recap are titled with the wording's labels. The footer's sections are
+the introduction, the answer and the recap. An exhibit becomes a picture of the middle
+frame of its video, kept in the cache.
+
+```python
+from pathlib import Path
+
+from krrollywood.deck.pdf import PDFRenderer
+from krrollywood.deck.power_point import PowerPointRenderer
+from krrollywood.deck.pyramid import PyramidDeckLook
+
+deck = PyramidDeckLook().deck(pyramid=pyramid, title="Pouring", author="Your Name")
+PowerPointRenderer(deck=deck, path=Path("pyramid.pptx")).render()
+PDFRenderer(deck=deck, path=Path("pyramid.pdf")).render()
+```
+
+Pass `opening=[...]` to put slides such as a `TitleSlide` before the pyramid's.
+
+A video's look and a deck's look are both a `PyramidPresentation`, which walks the
+pyramid once for both. A new kind of output subclasses it and draws each part.
+
 ### A pyramid built by chatting with Claude
 
 The repository is also a Claude Code plugin marketplace. Its plugin, `krrollywood`, has
@@ -331,8 +358,9 @@ order:
 3. The governing thought, then the key line.
 4. Each grouping, down to its evidence.
 
-It checks the principle's rules as the pyramid grows. It asks which look the video takes,
-and then writes the one Python file that makes the video. Install it in the project where
+It checks the principle's rules as the pyramid grows. It asks whether you want a video, a
+lecture deck or both, and which look the video takes. Then it writes the one Python file
+that makes them. Install it in the project where
 your video lives:
 
 ```
@@ -342,8 +370,9 @@ your video lives:
 
 Then start it with `/krrollywood:pyramid-video`, or ask Claude to plan a video as a
 pyramid. The skill is in `claude-plugin/skills/pyramid-video`. Its `example_video.py`
-is the shape of the file it writes, and `test/test_claude_plugin.py` makes a video of
-it.
+is the shape of the file it writes for a video, and `test/test_claude_plugin.py` makes a
+video of it. Its `example_deck.py` is the shape of the file for a deck: a pyramid that
+explains the Minto pyramid itself. `test/deck/test_pyramid.py` renders that deck.
 
 Like krrood's other skills, the skill is code. `PyramidVideoSkill` in `agent_skills.py`
 subclasses krrood's `Skill`, and each step of the conversation is a `Section` of rules.
@@ -401,6 +430,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
+| `pyramid` | `PyramidDeckLook`, `PyramidPointSlide`, `PyramidExhibitSlide`: a Minto pyramid as a deck |
 | `style` | `DeckTheme`, `PredefinedDeckTheme`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |

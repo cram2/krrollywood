@@ -58,12 +58,19 @@ class SceneCache:
         directory.mkdir(parents=True, exist_ok=True)
         return directory
 
+    def picture_file(self, *, key: str) -> Path:
+        """
+        :param key: What a picture is kept as.
+        :return: The file it is kept in, whether or not it is there yet.
+        """
+        return self.directory / f"{key}.png"
+
     def picture(self, *, key: str) -> ColorImage | None:
         """
         :param key: What the picture was kept as.
         :return: The picture as red, green and blue, or None if none was kept.
         """
-        path = self.directory / f"{key}.png"
+        path = self.picture_file(key=key)
         if not path.is_file():
             return None
         return ColorImage(pixels=cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB))
@@ -74,7 +81,7 @@ class SceneCache:
         :param picture: The picture, as red, green and blue.
         """
         cv2.imwrite(
-            str(self.directory / f"{key}.png"),
+            str(self.picture_file(key=key)),
             cv2.cvtColor(picture.pixels, cv2.COLOR_RGB2BGR),
         )
 

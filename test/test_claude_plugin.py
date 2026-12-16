@@ -62,10 +62,11 @@ def test_the_marketplace_offers_the_plugin_in_the_repository() -> None:
 @pytest.fixture(scope="module")
 def skill() -> type[Skill]:
     """
-    The skill as ``agent_skills.py`` declares it. It names the animated look, so it
-    needs Manim.
+    The skill as ``agent_skills.py`` declares it. It names the animated look and the
+    deck look, so it needs Manim and the ``deck`` extra.
     """
     pytest.importorskip("manim")
+    pytest.importorskip("pptx")
     skills = RuleModule.import_from(
         directory=REPOSITORY, module_name=RepositoryInstructionsFile.PROJECT_SKILLS
     ).skills
