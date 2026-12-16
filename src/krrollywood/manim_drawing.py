@@ -44,6 +44,7 @@ from manim import (
     Mobject,
     Rectangle,
     RoundedRectangle,
+    SVGMobject,
     Scene,
     Square,
     Text,
@@ -53,11 +54,13 @@ from manim import (
     always_redraw,
     tempconfig,
 )
+from manim.constants import SCALE_FACTOR_PER_FONT_POINT
 from manim.typing import Point3D, Vector3D
 from typing_extensions import Callable, Sequence
 
 from krrollywood.animation import AnimationRenderer, AnimationStep, BeatSchedule
 from krrollywood.cache import SceneCache
+from krrollywood.formulas import FormulaTypesetter
 from krrollywood.frame import Resolution
 from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 
@@ -262,6 +265,44 @@ class ManimHeadline(ThemedManimDrawingBuilder):
         if drawn.width > width:
             drawn.scale_to_fit_width(width)
         return drawn
+
+
+@dataclass(kw_only=True)
+class ManimFormula(ThemedManimDrawingBuilder):
+    """
+    A formula typeset with LaTeX, drawn from its outlines at the size Manim's own
+    ``MathTex`` gives a formula of the same font size.
+    """
+
+    latex: str
+    """
+    The formula as LaTeX math, without dollar signs.
+    """
+
+    size: float = 28.0
+    """
+    The font size it is set at, as Manim measures font sizes.
+    """
+
+    color: Color | None = None
+    """
+    What it is written in; the theme's text colour where none is given.
+    """
+
+    typesetter: FormulaTypesetter = field(default_factory=FormulaTypesetter)
+    """
+    The typesetter that renders the formula, into the cache shared with decks and
+    video slides.
+    """
+
+    def built(self) -> SVGMobject:
+        typeset = self.typesetter.typeset(
+            latex=self.latex, color=self.color or self.theme.text
+        )
+        drawn = SVGMobject(str(typeset.vector_image), height=None)
+        return drawn.scale_to_fit_height(
+            typeset.natural_height * self.size * SCALE_FACTOR_PER_FONT_POINT
+        )
 
 
 @dataclass(kw_only=True)

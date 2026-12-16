@@ -82,6 +82,7 @@ Each section below is one step of the conversation, in order. `example_video.py`
   - A table: `krrollywood.slides.TabularDataSlide`
   - Footage: `krrollywood.encoding.VideoFile` of a recording, or a stretch of it with `krrollywood.footage.ViewOfTheRun` and `krrollywood.footage_playback.FootagePlayback`
   - A picture: `krrollywood.slides.SingleFrameSlide`
+  - A formula, typeset with LaTeX: `krrollywood.slides.FormulaSlide`
 - *The author's*: an exhibit shows that very fact
 - Footage keeps its own length: it lasts at least as long as its fact is said, or the production raises `NarrationOverrun`
 - *The author's*: every idea at the bottom that makes a claim the audience may doubt has evidence

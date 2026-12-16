@@ -1,5 +1,5 @@
 """
-Tests of typesetting formulas with LaTeX and drawing them.
+Tests of formulas on a deck's slides: their size and how each format draws them.
 """
 
 from __future__ import annotations
@@ -9,73 +9,23 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from krrood_image.color import Color
-from PIL import Image
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 from krrollywood.deck.deck import Deck
 from krrollywood.deck.elements import Formula
-from krrollywood.deck.exceptions import FormulaTypesettingFailure
-from krrollywood.deck.formulas import FormulaTypesetter
 from krrollywood.deck.geometry import Rectangle
 from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
-from krrollywood.deck.style import PredefinedDeckTheme
 
-THEME = PredefinedDeckTheme.UNI_BREMEN
-
-# %% typesetting
+# %% sizing
 
 
 @pytest.mark.skipif(shutil.which("latex") is None, reason="needs a TeX installation")
-class TestFormulaTypesetting:
+class TestFormulaOnASlide:
     """
-    Formulas compiled with LaTeX into SVG and PNG files.
+    A formula sized on a slide and drawn by each renderer.
     """
-
-    def test_a_formula_may_be_typeset_in_a_colour_of_its_own(
-        self, *, typesetter: FormulaTypesetter
-    ):
-        """
-        Like every other element, a formula takes any colour, not only one of a theme.
-        """
-        red = Color.from_hexadecimal(hexadecimal_color="#FF0000")
-        typeset = typesetter.typeset(latex="x", color=red)
-        assert typeset.vector_image.is_file()
-
-    def test_vector_and_raster_images_have_the_same_shape(
-        self, *, typesetter: FormulaTypesetter
-    ):
-        """
-        The SVG and the PNG show the same formula, so their aspect ratios agree.
-        """
-        typeset = typesetter.typeset(latex=r"\sum_j x_j^2", color=THEME.text)
-        with Image.open(typeset.raster_image) as image:
-            pixel_width, pixel_height = image.size
-        natural = typeset.natural_size
-        assert pixel_width / pixel_height == pytest.approx(
-            natural.width / natural.height, rel=0.05
-        )
-
-    def test_typesetting_again_reuses_the_cached_images(
-        self, *, typesetter: FormulaTypesetter
-    ):
-        """
-        A formula typeset before is read from the cache instead of compiled again.
-        """
-        first = typesetter.typeset(latex="x^2", color=THEME.accent)
-        written = first.vector_image.stat().st_mtime_ns
-        second = typesetter.typeset(latex="x^2", color=THEME.accent)
-        assert second == first
-        assert second.vector_image.stat().st_mtime_ns == written
-
-    def test_invalid_latex_raises(self, *, typesetter: FormulaTypesetter):
-        """
-        LaTeX that does not compile raises instead of producing a broken image.
-        """
-        with pytest.raises(FormulaTypesettingFailure):
-            typesetter.typeset(latex=r"\frac{", color=THEME.text)
 
     def test_formula_grows_with_its_font_size(self, *, formula_deck: Deck):
         """

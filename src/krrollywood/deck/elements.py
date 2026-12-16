@@ -15,9 +15,9 @@ from PIL import Image
 from typing_extensions import TYPE_CHECKING
 
 from krrollywood.deck.exceptions import UnsizedPicture
-from krrollywood.deck.formulas import FormulaTypesetter, TypesetFormula
-from krrollywood.deck.geometry import Position, Rectangle, Size
+from krrollywood.deck.geometry import Length, Position, Rectangle, Size
 from krrollywood.deck.markup import Markup
+from krrollywood.formulas import FormulaTypesetter, TypesetFormula
 from krrollywood.deck.style import (
     Alignment,
     BulletLevel,
@@ -307,13 +307,15 @@ class Formula(Element):
         """
         :return: The area the formula is drawn in.
         """
-        natural_size = self.typeset_formula.natural_size
+        typeset = self.typeset_formula
+        natural_width = typeset.natural_width / Length.points_per_inch
+        natural_height = typeset.natural_height / Length.points_per_inch
         scale = min(
-            self.font_size / TypesetFormula.natural_font_size,
-            self.area.width / natural_size.width,
-            self.area.height / natural_size.height,
+            typeset.scale_for(font_size=self.font_size),
+            self.area.width / natural_width,
+            self.area.height / natural_height,
         )
-        width, height = natural_size.width * scale, natural_size.height * scale
+        width, height = natural_width * scale, natural_height * scale
         match self.alignment:
             case Alignment.LEFT:
                 left = self.area.left

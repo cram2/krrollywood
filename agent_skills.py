@@ -34,7 +34,7 @@ from krrollywood.pyramid import (
 from krrollywood.pyramid_paintings import ManimPyramidLook
 from krrollywood.pyramid_slides import PyramidSlideLook
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
-from krrollywood.slides import SingleFrameSlide, TabularDataSlide
+from krrollywood.slides import FormulaSlide, SingleFrameSlide, TabularDataSlide
 from krrollywood.theme import PredefinedVideoTheme
 
 # %% pyramid video
@@ -308,6 +308,7 @@ class EvidenceRules(Section):
             f"stretch of it with {CodeReference(target=ViewOfTheRun).path} and "
             f"{CodeReference(target=FootagePlayback).path}",
             f"A picture: {CodeReference(target=SingleFrameSlide).path}",
+            f"A formula, typeset with LaTeX: {CodeReference(target=FormulaSlide).path}",
         ),
     )
 

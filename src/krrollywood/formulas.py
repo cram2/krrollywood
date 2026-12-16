@@ -1,6 +1,7 @@
 """
 Typesetting formulas with LaTeX, the way manim does: compile to DVI, convert to SVG for
-vector output and to PNG for formats that only take raster images.
+vector output and to PNG for formats that only take raster images. A deck's slides, a
+video's slides and its Manim scenes all typeset their formulas here, into one cache.
 """
 
 from __future__ import annotations
@@ -15,11 +16,30 @@ from enum import StrEnum
 from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from krrood.patterns.path_enumeration import PathEnumeration
 from krrood_image.color import Color
 
-from krrollywood.deck.assets import Asset
-from krrollywood.deck.exceptions import FormulaTypesettingFailure, MissingLatexTool
-from krrollywood.deck.geometry import Length, Size
+from krrollywood.cache import SceneCache
+from krrollywood.exceptions import FormulaTypesettingFailure, MissingLatexTool
+
+# %% files
+
+
+class FormulaAsset(PathEnumeration):
+    """
+    The files the typesetting ships with.
+    """
+
+    DIRECTORY = Path(__file__).parent / "assets"
+    """
+    The directory holding the other assets.
+    """
+
+    TEMPLATE = DIRECTORY / "formula_template.tex"
+    """
+    The LaTeX document formulas are typeset in.
+    """
+
 
 # %% tools
 
@@ -101,17 +121,31 @@ class TypesetFormula:
     The formula as PNG with a transparent background.
     """
 
-    natural_size: Size
+    natural_width: float
     """
-    The size of the formula at a 10 point font, in inch.
+    The width of the formula at a 10 point font, in points.
+    """
+
+    natural_height: float
+    """
+    The height of the formula at a 10 point font, in points.
     """
 
     @classproperty
     def natural_font_size(cls) -> float:
         """
-        The font size, in points, at which :attr:`natural_size` applies.
+        The font size, in points, at which :attr:`natural_width` and
+        :attr:`natural_height` apply.
         """
         return 10.0
+
+    def scale_for(self, *, font_size: float) -> float:
+        """
+        :param font_size: The font size the formula is to be set at, in any unit.
+        :return: What its natural size, in points, is multiplied by to set it at that
+            size, in the same unit.
+        """
+        return font_size / self.natural_font_size
 
 
 @dataclass(kw_only=True)
@@ -121,13 +155,14 @@ class FormulaTypesetter:
     """
 
     cache_directory: Path = field(
-        default_factory=lambda: Path.home() / ".cache" / "slide_style_kit" / "formulas"
+        default_factory=lambda: SceneCache.configured_root() / "formulas"
     )
     """
-    The directory the rendered formulas are kept in.
+    The directory the rendered formulas are kept in: ``formulas`` in the cache a
+    video's scenes are kept in.
     """
 
-    template: Path = field(default_factory=lambda: Path(Asset.FORMULA_TEMPLATE))
+    template: Path = field(default_factory=lambda: Path(FormulaAsset.TEMPLATE))
     """
     The LaTeX document a formula is set in, with :class:`TemplatePlaceholder` markers.
     """
@@ -151,16 +186,19 @@ class FormulaTypesetter:
         key = hashlib.sha256(
             f"{document}\n{self.raster_resolution}".encode()
         ).hexdigest()[:16]
-        vector_image = self.cache_directory / f"{key}.svg"
-        raster_image = self.cache_directory / f"{key}.png"
+        directory = self.cache_directory.absolute()
+        vector_image = directory / f"{key}.svg"
+        raster_image = directory / f"{key}.png"
         if not (vector_image.exists() and raster_image.exists()):
             self.compile(
                 document=document, vector_image=vector_image, raster_image=raster_image
             )
+        width, height = self.svg_size(path=vector_image)
         return TypesetFormula(
             vector_image=vector_image,
             raster_image=raster_image,
-            natural_size=self.svg_size(path=vector_image),
+            natural_width=width,
+            natural_height=height,
         )
 
     def compile(self, *, document: str, vector_image: Path, raster_image: Path) -> None:
@@ -200,14 +238,13 @@ class FormulaTypesetter:
                 directory=working_directory,
             )
 
-    def svg_size(self, *, path: Path) -> Size:
+    def svg_size(self, *, path: Path) -> tuple[float, float]:
         """
-        :return: The width and height an SVG written by dvisvgm declares, in inch.
+        :return: The width and height an SVG written by dvisvgm declares, in points.
         """
         root = ElementTree.parse(path).getroot()
         width, height = (
             float(root.attrib[dimension].removesuffix("pt"))
             for dimension in ("width", "height")
         )
-        points_per_inch = Length.points_per_inch
-        return Size(width=width / points_per_inch, height=height / points_per_inch)
+        return width, height
