@@ -15,6 +15,7 @@ from typing_extensions import TYPE_CHECKING
 from krrollywood.environment import EnvironmentVariable
 
 if TYPE_CHECKING:
+    from krrollywood.formulas import LatexTool
     from krrollywood.frame import Resolution
     from krrollywood.narration import NarratedLine
     from krrollywood.pyramid import PyramidIdea
@@ -310,4 +311,66 @@ class MissingFontFile(DataclassException):
         return (
             "Install the font, for Liberation with `apt install fonts-liberation`, or "
             f"name the directory that holds it in {EnvironmentVariable.FONT_DIRECTORIES}."
+        )
+
+
+# %% formulas
+
+
+@dataclass(kw_only=True)
+class MissingLatexTool(DataclassException):
+    """
+    Raised when a program needed to typeset formulas is not installed.
+    """
+
+    tool: LatexTool
+    """
+    The program that was looked for.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What went wrong.
+        """
+        return f"The program {self.tool} is not installed."
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to put it right.
+        """
+        return (
+            "Install a TeX distribution with dvisvgm and dvipng, such as `apt install "
+            "texlive texlive-latex-extra dvisvgm dvipng`."
+        )
+
+
+@dataclass(kw_only=True)
+class FormulaTypesettingFailure(DataclassException):
+    """
+    Raised when a program of the TeX installation fails on a formula.
+    """
+
+    tool: LatexTool
+    """
+    The program that failed.
+    """
+
+    log: str
+    """
+    The output of the program.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What went wrong.
+        """
+        errors = [line for line in self.log.splitlines() if line.startswith("!")]
+        return f"{self.tool} failed: {' '.join(errors) or self.log[-500:]}"
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to put it right.
+        """
+        return (
+            "Check the formula's LaTeX; it is set in math mode, without dollar signs."
         )

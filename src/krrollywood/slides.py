@@ -1,6 +1,6 @@
 """
-Slides, shown for as long as they are held: a single picture, a table of data, and a
-card of a heading and a line.
+Slides, shown for as long as they are held: a single picture, a table of data, a card
+of a heading and a line, and a formula.
 """
 
 from __future__ import annotations
@@ -9,9 +9,12 @@ from abc import ABC
 from dataclasses import dataclass, field
 from datetime import timedelta
 
+import numpy as np
 from krrood_image.coordinates import ImagePoint
-
 from krrood_image.image import ColorImage
+from PIL import Image
+
+from krrollywood.formulas import FormulaTypesetter
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace
 from krrollywood.theme import PredefinedVideoTheme, VideoTheme
@@ -239,3 +242,77 @@ class TextCard(HeldSlide):
             at=ImagePoint(x=centre, y=middle + self.line_gap / 2),
             anchor=Anchor.CENTRE_MIDDLE,
         )
+
+
+# %% a formula
+
+
+@dataclass(kw_only=True)
+class FormulaSlide(HeldSlide):
+    """
+    A formula typeset with LaTeX, in the theme's text colour, centred on the page with
+    nothing else on it.
+    """
+
+    latex: str
+    """
+    The formula as LaTeX math, without dollar signs.
+    """
+
+    size: int = TextSize.CLAIM
+    """
+    The font size the formula is set at, in pixels of the video's own size, as text is.
+    """
+
+    held_for: timedelta = field(default=timedelta(seconds=4), kw_only=True)
+    """
+    How long the formula is held.
+    """
+
+    resolution: Resolution = field(default_factory=Resolution.standard)
+    """
+    The size of the slide.
+    """
+
+    theme: VideoTheme = PredefinedVideoTheme.NEUTRAL
+    """
+    The colours it is drawn in.
+    """
+
+    margin: int = 64
+    """
+    Pixels the formula keeps from the left and right edges; a wider one is narrowed.
+    """
+
+    typesetter: FormulaTypesetter = field(default_factory=FormulaTypesetter)
+    """
+    The typesetter that renders the formula.
+    """
+
+    def frame_at(self, *, moment: timedelta) -> ColorImage:
+        """
+        :param moment: A moment of the slide, from its start.
+        :return: The formula, the same at every moment.
+        """
+        typeset = self.typesetter.typeset(latex=self.latex, color=self.theme.text)
+        scale = min(
+            typeset.scale_for(font_size=self.size),
+            (self.resolution.width - 2 * self.margin) / typeset.natural_width,
+            self.resolution.stage_height / typeset.natural_height,
+        )
+        width = max(round(typeset.natural_width * scale), 1)
+        height = max(round(typeset.natural_height * scale), 1)
+        with Image.open(typeset.raster_image) as image:
+            formula = np.asarray(
+                image.convert("RGBA").resize((width, height), Image.Resampling.LANCZOS),
+                dtype=np.float64,
+            )
+        frame = self.theme.blank_page(resolution=self.resolution).pixels.copy()
+        left = round((self.resolution.width - width) / 2)
+        top = round((self.resolution.stage_height - height) / 2)
+        covered = frame[top : top + height, left : left + width].astype(np.float64)
+        opacity = formula[..., 3:] / 255.0
+        frame[top : top + height, left : left + width] = np.round(
+            formula[..., :3] * opacity + covered * (1.0 - opacity)
+        ).astype(np.uint8)
+        return ColorImage(pixels=frame)

@@ -58,6 +58,7 @@ where = ["src"]
 include = ["krrollywood*"]
 
 [tool.setuptools.package-data]
+"krrollywood" = ["assets/*"]
 "krrollywood.deck" = ["assets/*"]
 
 [tool.setuptools.dynamic]

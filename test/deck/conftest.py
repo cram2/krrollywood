@@ -13,7 +13,7 @@ from krrood.patterns.path_enumeration import PathEnumeration
 from krrollywood.deck.deck import Deck
 from krrollywood.deck.elements import Formula, Video
 from krrollywood.deck.example import example_deck
-from krrollywood.deck.formulas import FormulaTypesetter
+from krrollywood.formulas import FormulaTypesetter
 from krrollywood.deck.geometry import Position, Rectangle
 from krrollywood.deck.slides import PlainSlide
 

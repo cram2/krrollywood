@@ -73,6 +73,8 @@ Videos that come with the package:
 - `slides.SingleFrameSlide`: one picture held.
 - `slides.TextCard`: a heading and a line. Use it as a title card or an end card.
 - `slides.TabularDataSlide`: a table of named rows and their values, such as results.
+- `slides.FormulaSlide`: a formula typeset with LaTeX, centred on the page; see
+  [Formulas](#formulas).
 - `footage_playback.FootagePlayback`: a stretch of a recording filling the frame, sped
   up with the speed shown on a badge, and optionally a second view of the same stretch
   in the corner.
@@ -159,9 +161,10 @@ VideoProduction(
 
 Manim is in its own extra, since it needs cairo and pango on the machine
 (`pip install krrollywood[animation]`, and `apt install libcairo2-dev libpango1.0-dev`
-on Debian or Ubuntu). Equations need LaTeX as well, so nothing the tests draw uses
-`MathTex`. Where Manim is not installed, the tests that draw with it are left out and
-the tests of the beats still run.
+on Debian or Ubuntu). A scene draws a formula with `manim_drawing.ManimFormula`, which
+typesets it as [Formulas](#formulas) says, rather than with Manim's own `MathTex`, and
+sets it at the height `MathTex` would. Where Manim is not installed, the tests that draw
+with it are left out and the tests of the beats still run.
 
 ## The look
 
@@ -206,6 +209,22 @@ those the environment variable `KRROLLYWOOD_FONTS` lists
 the directories of `lettering.FontDirectory`: matplotlib's fonts, then
 `/usr/share/fonts/truetype/liberation` and `/usr/share/fonts/truetype/dejavu`. A missing file raises `exceptions.MissingFontFile`.
 Manim's animated scenes find fonts by family name instead, as installed.
+
+## Formulas
+
+`formulas.FormulaTypesetter` typesets a formula, given as LaTeX math without dollar
+signs, the way Manim does it: `latex` compiles it to DVI, `dvisvgm` turns that into an
+SVG of outlines and `dvipng` into a PNG with a transparent background. Video slides
+(`slides.FormulaSlide`), Manim scenes (`manim_drawing.ManimFormula`) and lecture decks
+(`deck.elements.Formula`) all typeset theirs with it, in the theme's text colour unless
+given one. It needs a TeX installation
+(`apt install texlive texlive-latex-extra dvisvgm dvipng`); without one, typesetting
+raises `exceptions.MissingLatexTool`, and LaTeX that does not compile raises
+`exceptions.FormulaTypesettingFailure`. The tests that typeset are skipped where LaTeX
+is missing.
+
+Typeset formulas are kept in `formulas` under the cache of [Keeping slow
+parts](#keeping-slow-parts), keyed by a hash of their source, colour and resolution.
 
 ## Keeping slow parts
 
@@ -344,11 +363,8 @@ the DejaVu Sans matplotlib ships; the .pptx names Arial, Courier New and Cambria
 which they stand in for. These are the deck theme's `lettering.PredefinedTypeface.LIBERATION`;
 see [Fonts](#fonts) for where the files are found.
 
-Formulas (`Formula`) are typeset with LaTeX the way Manim does it: `latex` compiles
-them to DVI, `dvisvgm` turns that into the SVG the PDF draws as vectors, and `dvipng`
-into the PNG the .pptx shows. They need a TeX installation
-(`apt install texlive texlive-latex-extra dvisvgm dvipng`). Typeset formulas are kept in
-`~/.cache/slide_style_kit/formulas`, keyed by a hash of their source.
+Formulas (`Formula`) are typeset as [Formulas](#formulas) says: the PDF draws the SVG
+as vectors, and the .pptx shows the PNG.
 
 `python -m krrollywood.deck.example` writes `example.pptx` and `example.pdf` into the
 current directory. Copy `src/krrollywood/deck/example.py` to start a new deck:
@@ -382,7 +398,6 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | Module | Content |
 |---|---|
 | `elements` | `Paragraph`, `TextFrame`, `Picture`, `Video`, `Formula`, `Box`, `Arrow`, `Table` |
-| `formulas` | `FormulaTypesetter`: LaTeX to SVG and PNG, cached |
 | `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |

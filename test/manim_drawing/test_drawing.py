@@ -5,11 +5,13 @@ Manim colours, the drawing builders, and a small animated scene rendered at low 
 
 from __future__ import annotations
 
+import shutil
 from datetime import timedelta
+from pathlib import Path
 
 import numpy as np
 import pytest
-from manim import FadeIn
+from manim import FadeIn, MathTex
 
 from krrollywood.animation import AnimatedScene
 from krrollywood.cache import SceneCache
@@ -19,6 +21,7 @@ from krrollywood.manim_drawing import (
     ManimBoxNode,
     ManimChip,
     ManimCrossMark,
+    ManimFormula,
     ManimHeadline,
     ManimHorizontalBarChart,
     ManimRenderer,
@@ -27,6 +30,7 @@ from krrollywood.manim_drawing import (
     ManimTickMark,
 )
 from krrollywood.exceptions import BeatMiscount
+from krrollywood.formulas import FormulaTypesetter
 from krrollywood.frame import Resolution
 from krrollywood.narration import NarratedLine
 from krrollywood.manim_paintings import NumberedCard, ManimNumberedCards, ManimTitleCard
@@ -129,6 +133,63 @@ def test_a_step_carries_what_it_draws(theme: VideoTheme) -> None:
     shown = FadeIn(ManimHeadline(words="Step", theme=theme).built())
 
     assert ManimAnimationStep(drawn=(shown,)).drawn == (shown,)
+
+
+# %% formulas
+
+
+@pytest.mark.skipif(shutil.which("latex") is None, reason="needs a TeX installation")
+class TestManimFormula:
+    """
+    A formula typeset with LaTeX, drawn as a piece of a scene.
+    """
+
+    def formula(
+        self, *, theme: VideoTheme, tmp_path: Path, size: float = 28.0
+    ) -> ManimFormula:
+        """
+        :return: A sum of squares at *size*, typeset into a cache of the test's own.
+        """
+        return ManimFormula(
+            latex=r"\sum_j x_j^2",
+            size=size,
+            theme=theme,
+            typesetter=FormulaTypesetter(cache_directory=tmp_path / "formulas"),
+        )
+
+    def test_it_is_drawn_in_the_themes_text_colour(
+        self, *, theme: VideoTheme, tmp_path: Path
+    ):
+        """
+        Without a colour of its own, a formula takes the theme's text colour.
+        """
+        drawn = self.formula(theme=theme, tmp_path=tmp_path).built()
+
+        assert {
+            glyph.get_fill_color().to_hex().upper()
+            for glyph in drawn.family_members_with_points()
+        } == {theme.text.to_hexadecimal()}
+
+    def test_it_grows_with_its_size(self, *, theme: VideoTheme, tmp_path: Path):
+        """
+        Doubling the size doubles the height the formula takes.
+        """
+        small = self.formula(theme=theme, tmp_path=tmp_path, size=20).built()
+        large = self.formula(theme=theme, tmp_path=tmp_path, size=40).built()
+
+        assert large.height == pytest.approx(2 * small.height, rel=0.01)
+
+    def test_it_is_as_tall_as_manims_own_formula(
+        self, *, theme: VideoTheme, tmp_path: Path
+    ):
+        """
+        A formula is as tall as Manim's own ``MathTex`` of it at the same font size.
+        """
+        drawn = self.formula(theme=theme, tmp_path=tmp_path, size=36).built()
+
+        assert drawn.height == pytest.approx(
+            MathTex(r"\sum_j x_j^2", font_size=36).height, rel=0.02
+        )
 
 
 # %% charts draw once, so a caller grows the bars it shows
