@@ -295,14 +295,19 @@ class FormulaSlide(HeldSlide):
         :return: The formula, the same at every moment.
         """
         typeset = self.typesetter.typeset(latex=self.latex, color=self.theme.text)
-        scale = min(
-            typeset.scale_for(font_size=self.size),
-            (self.resolution.width - 2 * self.margin) / typeset.natural_width,
-            self.resolution.stage_height / typeset.natural_height,
-        )
-        width = max(round(typeset.natural_width * scale), 1)
-        height = max(round(typeset.natural_height * scale), 1)
         with Image.open(typeset.raster_image) as image:
+            # The PNG's own box, in points at the natural font size: dvipng crops it
+            # differently from the SVG's, so sizing it by the SVG's would distort it.
+            points_per_pixel = 72.0 / self.typesetter.raster_resolution
+            natural_width = image.width * points_per_pixel
+            natural_height = image.height * points_per_pixel
+            scale = min(
+                typeset.scale_for(font_size=self.size),
+                (self.resolution.width - 2 * self.margin) / natural_width,
+                self.resolution.stage_height / natural_height,
+            )
+            width = max(round(natural_width * scale), 1)
+            height = max(round(natural_height * scale), 1)
             formula = np.asarray(
                 image.convert("RGBA").resize((width, height), Image.Resampling.LANCZOS),
                 dtype=np.float64,

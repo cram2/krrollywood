@@ -187,6 +187,23 @@ class TestFormulaSlide:
             widths.append(columns[-1] - columns[0] + 1)
         assert widths[1] == pytest.approx(2 * widths[0], rel=0.05)
 
+    def test_it_keeps_the_shape_of_its_picture(self, *, typesetter: FormulaTypesetter):
+        """
+        The formula keeps the aspect ratio of the PNG it is drawn from, which LaTeX's
+        tools crop differently from its SVG.
+        """
+        slide = FormulaSlide(
+            latex="x", size=200, theme=THEME, resolution=SMALL, typesetter=typesetter
+        )
+        pixels = slide.frame_at(moment=timedelta()).pixels
+        page = np.array(tuple(THEME.page.to_red_green_blue_bytes()))
+        rows = np.flatnonzero(np.any(pixels != page, axis=2).any(axis=1))
+        columns = inked_columns(pixels, page=THEME.page)
+        with Image.open(typesetter.typeset(latex="x", color=THEME.text).raster_image) as image:
+            picture_ratio = image.width / image.height
+        drawn_ratio = (columns[-1] - columns[0] + 1) / (rows[-1] - rows[0] + 1)
+        assert drawn_ratio == pytest.approx(picture_ratio, rel=0.05)
+
     def test_a_formula_too_wide_for_the_frame_is_narrowed(
         self, *, typesetter: FormulaTypesetter
     ):
