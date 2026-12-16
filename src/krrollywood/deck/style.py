@@ -118,6 +118,66 @@ class PredefinedDeckTheme(DeckTheme, Enum):
     match a lecture, and in the fonts that stand in for Arial and Courier New.
     """
 
+    NEUTRAL = DeckTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+        text=Color.from_hexadecimal(hexadecimal_color="#1F2328"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#CFD4DC"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#F6F7F9"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#FFEE8C"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#C85A19"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#B42318"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#1D4ED8"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#6D28D9"),
+            string=Color.from_hexadecimal(hexadecimal_color="#15803D"),
+            number=Color.from_hexadecimal(hexadecimal_color="#B45309"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#BE123C"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
+        ),
+        band=Color.from_hexadecimal(hexadecimal_color="#F1D6C5"),
+        faded_accent=Color.from_hexadecimal(hexadecimal_color="#ECC5AF"),
+        divider_heading=Color.from_hexadecimal(hexadecimal_color="#374151"),
+        todo=Color.from_hexadecimal(hexadecimal_color="#7C3AED"),
+        diagram_line=Color.from_hexadecimal(hexadecimal_color="#4B5563"),
+        diagram_label=Color.from_hexadecimal(hexadecimal_color="#374151"),
+        typeface=PredefinedTypeface.LIBERATION,
+    )
+    """
+    Dark text on a white page, in greys, with an orange accent, in the colours of the
+    video theme :attr:`~krrollywood.theme.PredefinedVideoTheme.NEUTRAL`.
+    """
+
+    DARK = DeckTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#0D1117"),
+        text=Color.from_hexadecimal(hexadecimal_color="#E6EDF3"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#6E7681"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#161B22"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#4D3F12"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#F0883E"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#F85149"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#5B8DEF"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#BC8CFF"),
+            string=Color.from_hexadecimal(hexadecimal_color="#3FB97A"),
+            number=Color.from_hexadecimal(hexadecimal_color="#E3B341"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#FF7B72"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        ),
+        band=Color.from_hexadecimal(hexadecimal_color="#462F21"),
+        faded_accent=Color.from_hexadecimal(hexadecimal_color="#7E4C2A"),
+        divider_heading=Color.from_hexadecimal(hexadecimal_color="#C9D1D9"),
+        todo=Color.from_hexadecimal(hexadecimal_color="#D2A8FF"),
+        diagram_line=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        diagram_label=Color.from_hexadecimal(hexadecimal_color="#C9D1D9"),
+        typeface=PredefinedTypeface.LIBERATION,
+    )
+    """
+    Light text on a near-black page with an orange accent, in the colours of the video
+    theme :attr:`~krrollywood.theme.PredefinedVideoTheme.DARK`.
+    """
+
 
 # %% alignment
 

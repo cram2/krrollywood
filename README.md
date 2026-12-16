@@ -172,9 +172,10 @@ matplotlib ships it; see [Fonts](#fonts)). Slides
 take one as `theme=`. The colours are those of a `theme.Theme`, which a lecture deck's
 `DeckTheme` has too. `theme.PredefinedVideoTheme` lists ready themes: `NEUTRAL`, dark
 text on white, is the default; `DARK` is light text on a near-black page; `UNI_BREMEN`
-is the look of the [lecture decks](#lecture-decks), so a video can match a lecture. Each
-member is a `VideoTheme`, so pass it as it is: `theme=PredefinedVideoTheme.DARK`. Footage
-keeps white text and dark badges whatever the theme.
+is the look of the [lecture decks](#lecture-decks), in their Liberation fonts, so a
+video can match a lecture. Each member is a `VideoTheme`, so pass it as it is:
+`theme=PredefinedVideoTheme.DARK`. Footage keeps white text and dark badges whatever
+the theme.
 
 Burned-in subtitles are drawn in the band every scene keeps clear
 (`captions.BandCaption`, given the video's theme), or in white on a shaded box over
@@ -395,8 +396,9 @@ Inside any string, not nested: `{b:bold}` `{i:italic}` `{a:alert red}`
 `{s:structure blue bold}` `{m:monospace}` `{y:math symbol font}` `{t:todo marker}`.
 
 A deck draws in a `style.DeckTheme`, `Deck.theme`, by default
-`PredefinedDeckTheme.UNI_BREMEN`, which shares its colours with
-`PredefinedVideoTheme.UNI_BREMEN`. It has the colours of every `theme.Theme`, which
+`PredefinedDeckTheme.UNI_BREMEN`; `PredefinedDeckTheme.NEUTRAL` and `DARK` are ready
+too. Each shares its colours with the `PredefinedVideoTheme` of its name, and every one
+is set in Liberation, so the .pptx names Arial and Courier New. It has the colours of every `theme.Theme`, which
 a video's theme has too, and the few only a deck draws (the title slide's band, faded
 contents entries, the divider heading, to-do notes, diagram lines and labels). What the deck
 lays out itself (the title bar and footer, the title slide, the table of contents,

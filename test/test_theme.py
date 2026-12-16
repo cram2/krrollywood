@@ -8,7 +8,7 @@ from __future__ import annotations
 from krrood_image.coordinates import ImagePoint
 
 from krrollywood.frame import Resolution
-from krrollywood.lettering import FontFace
+from krrollywood.lettering import FontFace, PredefinedTypeface
 from krrollywood.theme import PredefinedVideoTheme
 
 FRAME_SIZE = Resolution(width=200, height=100)
@@ -61,10 +61,11 @@ def test_footage_colours_do_not_depend_on_the_theme() -> None:
 
 def test_the_uni_bremen_theme_is_the_lecture_look() -> None:
     """
-    The Uni Bremen theme writes black on white, with its structure blue as the accent
-    and its dark red for alerts.
+    The Uni Bremen theme writes black on white in Liberation, with its structure blue
+    as the accent and its dark red for alerts.
     """
     theme = PredefinedVideoTheme.UNI_BREMEN
+    assert theme.typeface is PredefinedTypeface.LIBERATION
     assert theme.page.to_hexadecimal() == "#FFFFFF"
     assert theme.text.to_hexadecimal() == "#000000"
     assert theme.accent.to_hexadecimal() == "#144F78"

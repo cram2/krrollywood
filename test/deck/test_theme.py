@@ -60,16 +60,25 @@ def test_the_uni_bremen_deck_theme_keeps_the_deck_colours(
     assert color.to_hexadecimal(prefix="") == hexadecimal
 
 
-def test_a_uni_bremen_video_matches_a_uni_bremen_deck():
+@pytest.mark.parametrize("name", ["NEUTRAL", "DARK", "UNI_BREMEN"])
+def test_a_video_matches_the_deck_of_its_theme(name: str):
     """
-    The Uni Bremen deck and video themes agree on every colour a theme has.
+    Each predefined deck theme agrees with the video theme of its name on every colour
+    a theme has.
     """
-    deck, video = (
-        PredefinedDeckTheme.UNI_BREMEN,
-        PredefinedVideoTheme.UNI_BREMEN,
-    )
+    deck, video = PredefinedDeckTheme[name], PredefinedVideoTheme[name]
     for color in fields(Theme):
         assert getattr(deck, color.name) == getattr(video, color.name)
+
+
+def test_every_deck_theme_names_fonts_power_point_has():
+    """
+    Decks are set in Liberation whatever their colours, so their PowerPoint files name
+    Arial and Courier New; a Uni Bremen video is set in the same fonts as its deck.
+    """
+    for theme in PredefinedDeckTheme:
+        assert theme.typeface is PredefinedTypeface.LIBERATION
+    assert PredefinedVideoTheme.UNI_BREMEN.typeface is PredefinedTypeface.LIBERATION
 
 
 def test_an_element_an_author_makes_is_drawn_in_the_uni_bremen_colours():
@@ -226,3 +235,27 @@ def test_bold_and_italic_text_of_a_dejavu_deck_take_their_own_files(
     PDFRenderer(deck=deck, path=tmp_path / "deck.pdf")
     assert tt2ps("DejaVuSans", 1, 0) == "DejaVuSans-Bold"
     assert tt2ps("DejaVuSans", 0, 1) == "DejaVuSans-Oblique"
+
+
+@pytest.mark.parametrize("theme", list(PredefinedDeckTheme))
+def test_every_predefined_theme_renders_a_deck(
+    theme: PredefinedDeckTheme, font_slide: BulletSlide, tmp_path: Path
+):
+    """
+    A deck renders to PowerPoint and PDF in each predefined theme, its title in the
+    theme's accent.
+    """
+    deck = Deck(title="", author="", slides=[font_slide], theme=theme)
+    fonts = power_point_fonts(deck=deck, path=tmp_path / "deck.pptx")
+    assert fonts["text "] == "Arial"
+    colours = {
+        run.text: str(run.font.color.rgb)
+        for shape in Presentation(tmp_path / "deck.pptx").slides[0].shapes
+        if shape.has_text_frame
+        for paragraph in shape.text_frame.paragraphs
+        for run in paragraph.runs
+    }
+    assert colours["Title"] == theme.accent.to_hexadecimal(prefix="")
+    renderer = PDFRenderer(deck=deck, path=tmp_path / "deck.pdf")
+    renderer.render()
+    assert renderer.path.stat().st_size > 0
