@@ -9,7 +9,7 @@ from __future__ import annotations
 from krrood_image.coordinates import ImagePoint
 
 from krrood_image.image import ColorImage
-from krrollywood.code import CodeLine, CodeTypesetting, LineSpan, Token
+from krrollywood.code import CodeLine, CodeTypesetting, LineSpan, SourceCode, Token
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace
 from krrollywood.theme import PredefinedVideoTheme
@@ -65,6 +65,46 @@ def test_a_formatted_string_is_coloured_as_a_string_around_its_names() -> None:
     assert kinds["name"] is Token.NAME
 
 
+def test_code_of_several_lines_is_lexed_once_so_a_string_across_lines_stays_a_string() -> (
+    None
+):
+    """
+    A docstring spanning lines is a string on each of its lines, and the pieces of each
+    line join back into it.
+    """
+    text = 'def f():\n    """Two\n    lines."""\n    return Tick(1)'
+    lines = SourceCode(text=text).lines
+    assert ["".join(piece.text for piece in line) for line in lines] == text.split(
+        "\n"
+    )
+    kinds = {piece.text.strip(): piece.token for line in lines for piece in line}
+    assert kinds["lines.\"\"\""] is Token.STRING
+    assert kinds["f"] is Token.CALL and kinds["Tick"] is Token.CLASS
+
+
+def test_code_in_another_language_is_cut_by_that_language() -> None:
+    """
+    Prolog's capitalised variables are names, not classes, and its atoms followed by a
+    parenthesis are calls.
+    """
+    (line,) = SourceCode.in_language(text="parent(X, bob).", language="prolog").lines
+    kinds = {piece.text: piece.token for piece in line}
+    assert kinds["X"] is Token.NAME
+    assert kinds["parent"] is Token.CALL
+
+
+def test_every_kind_of_piece_takes_its_colour_from_the_theme() -> None:
+    """
+    Names take the theme's text colour, punctuation its muted one, every other kind
+    its syntax colour.
+    """
+    theme = PredefinedVideoTheme.DARK
+    assert Token.NAME.color(theme=theme) == theme.text
+    assert Token.PUNCTUATION.color(theme=theme) == theme.muted
+    assert Token.CLASS.color(theme=theme) == theme.syntax.class_name
+    assert Token.COMMENT.color(theme=theme) == theme.syntax.comment
+
+
 def test_the_changed_spans_of_a_line_are_the_pieces_that_differ_from_the_earlier_line() -> (
     None
 ):
@@ -103,7 +143,7 @@ def test_coloured_code_is_as_wide_as_the_same_line_in_one_colour_and_carries_its
     )
     inks = ink_colors(code.written(frame=blank, line=line, at=ImagePoint(x=10, y=30)))
     for token in (Token.CLASS, Token.STRING, Token.CALL):
-        assert tuple(code.token_color(token=token).to_red_green_blue_bytes()) in inks
+        assert tuple(token.color(theme=code.theme).to_red_green_blue_bytes()) in inks
 
 
 def test_a_marked_stretch_of_code_is_filled_behind_in_the_marker_and_nothing_else_is() -> (
@@ -140,9 +180,9 @@ def test_code_is_coloured_in_the_colours_of_its_theme() -> None:
         at=ImagePoint(x=10, y=30),
     )
     inks = ink_colors(written)
-    assert tuple(dark.token_color(token=Token.CLASS).to_red_green_blue_bytes()) in inks
-    assert tuple(dark.token_color(token=Token.STRING).to_red_green_blue_bytes()) in inks
+    assert tuple(Token.CLASS.color(theme=dark.theme).to_red_green_blue_bytes()) in inks
+    assert tuple(Token.STRING.color(theme=dark.theme).to_red_green_blue_bytes()) in inks
     assert (
-        tuple(neutral.token_color(token=Token.CLASS).to_red_green_blue_bytes())
+        tuple(Token.CLASS.color(theme=neutral.theme).to_red_green_blue_bytes())
         not in inks
     )

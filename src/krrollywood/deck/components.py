@@ -11,9 +11,9 @@ from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
-from pygments.lexers import get_lexer_by_name, get_lexer_for_filename
-from pygments.token import Comment, Keyword, Name, Number, Operator, String, _TokenType
+from pygments.lexers import get_lexer_for_filename
 
+from krrollywood.code import CodePiece, SourceCode
 from krrollywood.deck.elements import (
     Arrow,
     Box,
@@ -130,23 +130,6 @@ class Caption(Label):
 # %% text blocks
 
 
-@dataclass(frozen=True, kw_only=True)
-class HighlightedPiece:
-    """
-    A stretch of one line of code that is highlighted in one style.
-    """
-
-    style: MarkupStyle
-    """
-    The markup style the stretch is shown in.
-    """
-
-    text: str
-    """
-    The characters of the stretch, without a line break.
-    """
-
-
 @dataclass(kw_only=True)
 class TakeAway(CompositeElement):
     """
@@ -242,52 +225,20 @@ class CodeBlock(CompositeElement):
             font_size=font_size,
         )
 
-    def token_style(self, *, token_type: _TokenType) -> MarkupStyle:
+    def highlighted_lines(self) -> list[list[CodePiece]]:
         """
-        :return: The markup style a token of *token_type* is highlighted with.
+        :return: Every line of the code as its pieces, in order, cut and coloured as
+            :class:`SourceCode` cuts code of the block's language.
         """
-        if token_type in Keyword or token_type in Operator.Word:
-            return MarkupStyle.CODE_KEYWORD
-        if token_type in String:
-            return MarkupStyle.CODE_STRING
-        if token_type in Comment:
-            return MarkupStyle.CODE_COMMENT
-        if token_type in Number:
-            return MarkupStyle.CODE_NUMBER
-        if token_type in Name.Builtin or token_type in Name.Function:
-            return MarkupStyle.CODE_NAME
-        return MarkupStyle.MONOSPACE
-
-    def highlighted_lines(self) -> list[list[HighlightedPiece]]:
-        """
-        :return: Every line of the code as its highlighted pieces, in order; adjacent
-            pieces of one line never share a style.
-        """
-        lexer = get_lexer_by_name(self.language)
-        lines: list[list[HighlightedPiece]] = [[]]
-        for token_type, token_text in lexer.get_tokens(self.source_code.strip("\n")):
-            style = self.token_style(token_type=token_type)
-            for index, text in enumerate(token_text.split("\n")):
-                if index > 0:
-                    lines.append([])
-                if not text:
-                    continue
-                preceding = (
-                    lines[-1].pop().text
-                    if lines[-1] and lines[-1][-1].style == style
-                    else ""
-                )
-                lines[-1].append(HighlightedPiece(style=style, text=preceding + text))
-        if not lines[-1]:
-            lines.pop()
-        return lines
+        return SourceCode.in_language(
+            text=self.source_code.strip("\n"), language=self.language
+        ).lines
 
     def code_paragraphs(self, *, theme: DeckTheme) -> list[Paragraph]:
         """
-        :param theme: The theme of the deck the code is drawn in, which colours the
-            code that no highlighting does.
-        :return: One highlighted monospaced paragraph per non-blank line, indented
-            like the line.
+        :param theme: The theme of the deck the code is drawn in.
+        :return: One monospaced paragraph per non-blank line, each piece in the span
+            of its kind of piece, indented like the line.
         """
         character_width_per_point = (
             CodeBlock.character_width_in_ems / Length.points_per_inch
@@ -314,7 +265,8 @@ class CodeBlock(CompositeElement):
                 leading = max(leading - len(piece.text), 0)
                 if kept:
                     escaped = kept.replace("}", "}}")
-                    spans.append(f"{{{piece.style.value}:{escaped}}}")
+                    style = MarkupStyle.from_token(token=piece.token)
+                    spans.append(f"{{{style.value}:{escaped}}}")
             paragraphs.append(
                 Paragraph(
                     text="".join(spans),

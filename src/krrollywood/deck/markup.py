@@ -14,6 +14,7 @@ from enum import StrEnum
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
 
+from krrollywood.code import Token
 from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme
 from krrollywood.lettering import FontRole
 
@@ -94,28 +95,68 @@ class MarkupStyle(StrEnum):
 
     CODE_KEYWORD = "k"
     """
-    Monospaced in the keyword colour.
+    Code: a word of the language.
     """
 
     CODE_STRING = "l"
     """
-    Monospaced in the string colour.
+    Code: a quoted string.
     """
 
     CODE_COMMENT = "c"
     """
-    Monospaced italics in the comment colour.
+    Code: a comment, also in italics.
     """
 
     CODE_NUMBER = "n"
     """
-    Monospaced in the number colour.
+    Code: a number.
     """
 
-    CODE_NAME = "f"
+    CODE_CALL = "f"
     """
-    Monospaced in the colour of built-in and function names.
+    Code: a name being called.
     """
+
+    CODE_CLASS = "o"
+    """
+    Code: a capitalised name, a class.
+    """
+
+    CODE_NAME = "v"
+    """
+    Code: any other name.
+    """
+
+    CODE_PUNCTUATION = "p"
+    """
+    Code: anything else, such as an operator or a parenthesis.
+    """
+
+    @property
+    def token(self) -> Token | None:
+        """
+        The kind of code piece this style sets, monospaced in the colour
+        :meth:`Token.color` gives it; ``None`` for a style that is not one of code.
+        """
+        return {
+            MarkupStyle.CODE_KEYWORD: Token.KEYWORD,
+            MarkupStyle.CODE_STRING: Token.STRING,
+            MarkupStyle.CODE_COMMENT: Token.COMMENT,
+            MarkupStyle.CODE_NUMBER: Token.NUMBER,
+            MarkupStyle.CODE_CALL: Token.CALL,
+            MarkupStyle.CODE_CLASS: Token.CLASS,
+            MarkupStyle.CODE_NAME: Token.NAME,
+            MarkupStyle.CODE_PUNCTUATION: Token.PUNCTUATION,
+        }.get(self)
+
+    @classmethod
+    def from_token(cls, *, token: Token) -> MarkupStyle:
+        """
+        :param token: A kind of code piece.
+        :return: The style a piece of that kind is set in.
+        """
+        return next(style for style in cls if style.token is token)
 
     def apply(self, *, run: TextRun, theme: DeckTheme) -> TextRun:
         """
@@ -123,6 +164,13 @@ class MarkupStyle(StrEnum):
         :param theme: The theme of the deck the run is drawn in.
         :return: The run in this style.
         """
+        if self.token is not None:
+            return replace(
+                run,
+                color=self.token.color(theme=theme),
+                italic=run.italic or self.token is Token.COMMENT,
+                font_role=FontRole.MONOSPACE,
+            )
         match self:
             case MarkupStyle.ALERT:
                 return replace(run, color=theme.alert)
@@ -138,29 +186,6 @@ class MarkupStyle(StrEnum):
                 return replace(run, font_role=FontRole.SYMBOL)
             case MarkupStyle.TODO:
                 return replace(run, color=theme.todo, bold=True)
-            case MarkupStyle.CODE_KEYWORD:
-                return replace(
-                    run, color=theme.syntax.keyword, font_role=FontRole.MONOSPACE
-                )
-            case MarkupStyle.CODE_STRING:
-                return replace(
-                    run, color=theme.syntax.string, font_role=FontRole.MONOSPACE
-                )
-            case MarkupStyle.CODE_COMMENT:
-                return replace(
-                    run,
-                    color=theme.syntax.comment,
-                    italic=True,
-                    font_role=FontRole.MONOSPACE,
-                )
-            case MarkupStyle.CODE_NUMBER:
-                return replace(
-                    run, color=theme.syntax.number, font_role=FontRole.MONOSPACE
-                )
-            case MarkupStyle.CODE_NAME:
-                return replace(
-                    run, color=theme.syntax.call, font_role=FontRole.MONOSPACE
-                )
 
 
 # %% parsing
