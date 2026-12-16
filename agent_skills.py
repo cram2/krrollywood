@@ -454,15 +454,17 @@ class VideoFileRules(Section):
     )
 
     HOW_TO_MAKE_IT = (
-        "Tell the author that `python <file>` makes the video, and needs the narrator "
-        "(`pip install krrollywood[narrator]` and the Kokoro model files, as "
+        "For a video, tell the author that `python <file>` makes it, and needs the "
+        "narrator (`pip install krrollywood[narrator]` and the Kokoro model files, as "
         "krrollywood's README says). Making a video takes minutes, so run it only when "
         "they ask"
     )
 
     HOW_TO_MAKE_THE_DECK = (
-        "A deck needs `pip install krrollywood[deck]` and is written in seconds: run "
-        "the file once it builds, and tell the author where the `.pptx` and `.pdf` are"
+        "A deck needs `pip install krrollywood[deck]` and is written in seconds: for a "
+        "deck alone, run the file once it builds, and tell the author where the "
+        "`.pptx` and `.pdf` are. A file that makes both also makes the video, so run "
+        "it only when they ask"
     )
 
 

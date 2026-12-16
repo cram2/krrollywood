@@ -127,5 +127,5 @@ Each section below is one step of the conversation, in order. `example_video.py`
 - For the animated look, `production` builds the look with the voice it gives the production, since each scene is paced by its own lines: `ManimPyramidLook(voice=voice, theme=THEME)`
 - Pass every argument by keyword, as krrollywood does. Nothing about this video goes into the krrollywood package: everything it needs is in this one file
 - Check the file builds its pyramid with `python -c "import runpy; runpy.run_path('<file>', run_name='check')['pyramid']()"`. This catches the package's rules, but not a statement said twice with other evidence
-- Tell the author that `python <file>` makes the video, and needs the narrator (`pip install krrollywood[narrator]` and the Kokoro model files, as krrollywood's README says). Making a video takes minutes, so run it only when they ask
-- A deck needs `pip install krrollywood[deck]` and is written in seconds: run the file once it builds, and tell the author where the `.pptx` and `.pdf` are
+- For a video, tell the author that `python <file>` makes it, and needs the narrator (`pip install krrollywood[narrator]` and the Kokoro model files, as krrollywood's README says). Making a video takes minutes, so run it only when they ask
+- A deck needs `pip install krrollywood[deck]` and is written in seconds: for a deck alone, run the file once it builds, and tell the author where the `.pptx` and `.pdf` are. A file that makes both also makes the video, so run it only when they ask

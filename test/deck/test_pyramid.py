@@ -23,7 +23,9 @@ from krrollywood.deck.pyramid import (
     PyramidExhibitSlide,
     PyramidPointSlide,
 )
+from krrollywood.deck.geometry import Size
 from krrollywood.deck.slides import Person, TitleSlide
+from krrollywood.deck.style import PredefinedDeckTheme
 from krrollywood.frame import Resolution
 from krrollywood.pyramid import (
     DeductiveGrouping,
@@ -36,7 +38,7 @@ from krrollywood.pyramid import (
     PyramidIntroduction,
     SummarisingIdea,
 )
-from krrollywood.pyramid_slides import PyramidSlideLook
+from krrollywood.pyramid_slides import PyramidSlideLook, PyramidSlideRow
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
 from krrollywood.slides import SingleFrameSlide
 
@@ -367,3 +369,49 @@ def test_the_example_deck_renders_to_power_point_and_pdf(
 
     assert len(Presentation(tmp_path / "example.pptx").slides) == len(made.slides)
     assert renderer.canvas.getPageNumber() - 1 == len(made.slides)
+
+
+# %% a crowded slide
+
+
+def crowded_slide() -> PyramidPointSlide:
+    """
+    :return: A two-line point over five ideas of two lines each, too tall for the
+        slide at the letters' own sizes.
+    """
+    idea = (
+        "An idea long enough that it breaks over two lines of the slide, since it "
+        "goes on and on about what it means for the audience and the author."
+    )
+    return PyramidPointSlide(
+        point="A point long enough that it breaks over two lines of the slide, since "
+        "it says a great deal about everything under it at once.",
+        rows=tuple(PyramidSlideRow(label=str(n), text=idea) for n in range(1, 6)),
+    )
+
+
+def test_a_crowded_slide_sets_its_letters_smaller_to_stay_in_its_area() -> None:
+    """
+    Five long ideas under a long point would run into the footer; the slide sets them
+    smaller, so they fit the area above it.
+    """
+    slide = crowded_slide()
+    theme = PredefinedDeckTheme.UNI_BREMEN
+    scale = slide.scale(theme=theme)
+
+    assert slide.height(scale=1.0, theme=theme) > slide.text_area.height
+    assert scale < 1.0
+    assert slide.height(scale=scale, theme=theme) <= slide.text_area.height
+    (frame,) = slide.content(page_size=Size(width=13.333, height=7.5), theme=theme)
+    assert frame.font_size == pytest.approx(slide.font_size * scale)
+
+
+def test_a_slide_that_fits_keeps_its_letters_at_their_own_sizes(deck: Deck) -> None:
+    """
+    The small pyramid's slides all fit at the letters' own sizes.
+    """
+    assert all(
+        slide.scale(theme=deck.theme) == 1.0
+        for slide in deck.slides
+        if isinstance(slide, PyramidPointSlide)
+    )

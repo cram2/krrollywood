@@ -10,14 +10,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from PIL import Image
+from typing_extensions import ClassVar
 
 from krrollywood.cache import SceneCache
 from krrollywood.deck.components import Caption
 from krrollywood.deck.deck import Deck
 from krrollywood.deck.elements import Element, Paragraph, Picture, TextFrame
-from krrollywood.deck.geometry import Position, Rectangle, Size
+from krrollywood.deck.geometry import Length, Position, Rectangle, Size
 from krrollywood.deck.slides import Slide
 from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme
+from krrollywood.lettering import FontFace, FontFiles
 from krrollywood.narration import NarratedLine
 from krrollywood.pyramid import (
     EvidencedIdea,
@@ -74,16 +76,69 @@ class PyramidPointSlide(Slide):
     How far a row's text is indented under its label, in inch.
     """
 
+    shrink_step: float = 0.9
+    """
+    The share the letters are made smaller by at each step, while the text is too
+    tall for its area.
+    """
+
+    smallest_scale: float = 0.6
+    """
+    The smallest share of their own sizes the letters are made; text still too tall at
+    that size runs past its area.
+    """
+
+    measuring_resolution: ClassVar[int] = 10
+    """
+    How many pixels to a point the text is measured at, so rounding the font's size to
+    whole pixels changes its widths little.
+    """
+
+    font_files: FontFiles = field(default_factory=FontFiles.from_environment)
+    """
+    Where the fonts the text is measured in are found.
+    """
+
     def content(self, *, page_size: Size, theme: DeckTheme) -> list[Element]:
+        scale = self.scale(theme=theme)
+        return [
+            TextFrame(
+                area=self.text_area,
+                paragraphs=self.paragraphs(scale=scale, theme=theme),
+                font_size=self.font_size * scale,
+            )
+        ]
+
+    def scale(self, *, theme: DeckTheme) -> float:
+        """
+        :param theme: The theme of the deck the slide is drawn in.
+        :return: The share of their own sizes the letters are set at: the largest, in
+            steps of :attr:`shrink_step`, at which the text fits its area, but no
+            smaller than :attr:`smallest_scale`.
+        """
+        scale = 1.0
+        while (
+            self.height(scale=scale, theme=theme) > self.text_area.height
+            and scale * self.shrink_step >= self.smallest_scale
+        ):
+            scale *= self.shrink_step
+        return scale
+
+    def paragraphs(self, *, scale: float, theme: DeckTheme) -> list[Paragraph]:
+        """
+        :param scale: The share of their own sizes the letters are set at.
+        :param theme: The theme of the deck the slide is drawn in.
+        :return: The point, then each row's label and text, at that scale.
+        """
         paragraphs = []
         if self.point is not None:
             paragraphs.append(
                 Paragraph(
                     text=self.point,
                     bold=True,
-                    font_size=self.point_font_size,
+                    font_size=self.point_font_size * scale,
                     color=theme.text,
-                    space_after=18,
+                    space_after=18 * scale,
                 )
             )
         for row in self.rows:
@@ -91,24 +146,65 @@ class PyramidPointSlide(Slide):
                 Paragraph(
                     text=row.label,
                     bold=True,
-                    font_size=self.label_font_size,
+                    font_size=self.label_font_size * scale,
                     color=theme.accent,
-                    space_after=2,
+                    space_after=2 * scale,
                 )
             )
             paragraphs.append(
                 Paragraph(
                     text=row.text,
                     indent=self.row_indent,
+                    font_size=self.font_size * scale,
                     color=theme.text,
-                    space_after=12,
+                    space_after=12 * scale,
                 )
             )
-        return [
-            TextFrame(
-                area=self.text_area, paragraphs=paragraphs, font_size=self.font_size
-            )
-        ]
+        return paragraphs
+
+    def height(self, *, scale: float, theme: DeckTheme) -> float:
+        """
+        :param scale: The share of their own sizes the letters are set at.
+        :param theme: The theme of the deck the slide is drawn in.
+        :return: About how tall the text is, in inch, broken into lines at the width of
+            its area as the renderers break it.
+        """
+        paragraphs = self.paragraphs(scale=scale, theme=theme)
+        points = sum(
+            self.line_count(paragraph=paragraph, theme=theme)
+            * paragraph.font_size
+            * paragraph.line_spacing
+            + paragraph.space_after
+            for paragraph in paragraphs
+        ) - (paragraphs[-1].space_after if paragraphs else 0)
+        return points / Length.points_per_inch
+
+    def line_count(self, *, paragraph: Paragraph, theme: DeckTheme) -> int:
+        """
+        :param paragraph: A paragraph of the slide, with its font size set.
+        :param theme: The theme of the deck the slide is drawn in.
+        :return: How many lines the paragraph breaks into, word by word, at the width of
+            the area less its indent.
+        """
+        face = FontFace.BOLD if paragraph.bold else FontFace.REGULAR
+        font = theme.typeface.image_font(
+            face=face,
+            size=round(paragraph.font_size * self.measuring_resolution),
+            files=self.font_files,
+        )
+        width = (
+            Length(inches=self.text_area.width - paragraph.indent).points
+            * self.measuring_resolution
+        )
+        text = "".join(run.text for run in paragraph.markup.runs(theme=theme))
+        lines, line = 1, ""
+        for word in text.split():
+            tried = f"{line} {word}" if line else word
+            if line and font.getlength(tried) > width:
+                lines, line = lines + 1, word
+            else:
+                line = tried
+        return lines
 
 
 @dataclass(kw_only=True)
