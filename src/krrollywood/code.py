@@ -1,5 +1,6 @@
 """
-Lines of Python written on a frame, coloured piece by piece as an editor would.
+Code cut into pieces coloured as an editor would, and lines of Python written on a
+frame in those colours; a deck's code blocks take their pieces and colours from here too.
 """
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ from difflib import SequenceMatcher
 from enum import StrEnum
 
 from pygments.lexer import Lexer
-from pygments.lexers import PythonLexer
+from pygments.lexers import PythonLexer, get_lexer_by_name
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
 from krrood_image.coordinates import ImagePoint
 from krrood_image.color import Color
@@ -19,7 +20,7 @@ from typing_extensions import TYPE_CHECKING, Sequence
 from krrood_image.coordinates import ImageBox
 from krrood_image.image import ColorImage
 from krrollywood.lettering import FontFace
-from krrollywood.theme import PredefinedVideoTheme, VideoTheme
+from krrollywood.theme import PredefinedVideoTheme, Theme, VideoTheme
 from krrollywood.typesetting import Anchor, Typesetting
 
 if TYPE_CHECKING:
@@ -78,7 +79,8 @@ class Token(StrEnum):
         :param text: The piece.
         :param following: The piece after it that is not a space, if any.
         :return: The kind of piece it is coloured by: a name is a class when it is
-            capitalised, a call when a parenthesis follows it.
+            capitalised, unless the language takes it for a variable, and a call when a
+            parenthesis follows it.
         """
         if kind in String:
             return cls.STRING
@@ -90,9 +92,33 @@ class Token(StrEnum):
             return cls.KEYWORD
         if kind not in Name:
             return cls.PUNCTUATION
-        if text[0].isupper():
+        if text[0].isupper() and kind not in Name.Variable:
             return cls.CLASS
         return cls.CALL if following.startswith("(") else cls.NAME
+
+    def color(self, *, theme: Theme) -> Color:
+        """
+        :param theme: The theme the code is drawn in.
+        :return: What pieces of this kind are written in: names in the theme's text
+            colour, punctuation in its muted one, every other kind in its syntax colour.
+        """
+        match self:
+            case Token.CALL:
+                return theme.syntax.call
+            case Token.CLASS:
+                return theme.syntax.class_name
+            case Token.STRING:
+                return theme.syntax.string
+            case Token.NUMBER:
+                return theme.syntax.number
+            case Token.KEYWORD:
+                return theme.syntax.keyword
+            case Token.COMMENT:
+                return theme.syntax.comment
+            case Token.NAME:
+                return theme.text
+            case Token.PUNCTUATION:
+                return theme.muted
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -129,6 +155,74 @@ class CodePiece:
     """
 
 
+def python_lexer() -> Lexer:
+    """
+    :return: A lexer of Python that keeps the code's line breaks as they are.
+    """
+    return PythonLexer(stripnl=False, ensurenl=False)
+
+
+@dataclass(frozen=True, kw_only=True)
+class SourceCode:
+    """
+    Code of one language, lexed as a whole and cut into lines of pieces.
+    """
+
+    text: str
+    """
+    The code, its lines separated by line breaks.
+    """
+
+    lexer: Lexer = field(default_factory=python_lexer, compare=False, repr=False)
+    """
+    What cuts the code into the pieces of its language.
+    """
+
+    @classmethod
+    def in_language(cls, *, text: str, language: str) -> SourceCode:
+        """
+        :param text: The code.
+        :param language: The Pygments name of its language, such as ``python``.
+        :return: The code, lexed as that language.
+        """
+        return cls(
+            text=text,
+            lexer=get_lexer_by_name(language, stripnl=False, ensurenl=False),
+        )
+
+    @property
+    def lines(self) -> list[list[CodePiece]]:
+        """
+        Every line of the code cut into pieces of the kind each is coloured by, joined
+        where neighbours share a kind. The whole code is lexed at once, so a string
+        across lines stays a string, and with a closing line break, which C needs to
+        end a comment on the last line.
+        """
+        lexed = list(self.lexer.get_tokens(self.text + "\n"))
+        following = ""
+        kinds: list[Token] = []
+        for kind, text in reversed(lexed):
+            kinds.append(
+                Token.from_lexed_piece(kind=kind, text=text, following=following)
+            )
+            if not text.isspace():
+                following = text
+        lines: list[list[CodePiece]] = [[]]
+        for (_, text), token in zip(lexed, reversed(kinds)):
+            for index, part in enumerate(text.split("\n")):
+                if index > 0:
+                    lines.append([])
+                if not part:
+                    continue
+                pieces = lines[-1]
+                if pieces and pieces[-1].token is token:
+                    pieces[-1] = CodePiece(text=pieces[-1].text + part, token=token)
+                else:
+                    pieces.append(CodePiece(text=part, token=token))
+        lines.pop()
+        return lines
+
+
 @dataclass(frozen=True, kw_only=True)
 class CodeLine:
     """
@@ -140,11 +234,7 @@ class CodeLine:
     The line.
     """
 
-    lexer: Lexer = field(
-        default_factory=lambda: PythonLexer(stripnl=False, ensurenl=False),
-        compare=False,
-        repr=False,
-    )
+    lexer: Lexer = field(default_factory=python_lexer, compare=False, repr=False)
     """
     What cuts the line into the pieces of the language.
     """
@@ -155,18 +245,7 @@ class CodeLine:
         The line cut into pieces, each with the kind it is coloured by; neighbouring
         pieces of one kind are one piece.
         """
-        lexed = list(self.lexer.get_tokens(self.text))
-        pieces: list[CodePiece] = []
-        for index, (kind, text) in enumerate(lexed):
-            following = next(
-                (later for _, later in lexed[index + 1 :] if not later.isspace()), ""
-            )
-            token = Token.from_lexed_piece(kind=kind, text=text, following=following)
-            if pieces and pieces[-1].token is token:
-                pieces[-1] = CodePiece(text=pieces[-1].text + text, token=token)
-            else:
-                pieces.append(CodePiece(text=text, token=token))
-        return pieces
+        return SourceCode(text=self.text, lexer=self.lexer).lines[0]
 
     def changed_spans(self, *, earlier: CodeLine) -> list[LineSpan]:
         """
@@ -213,22 +292,6 @@ class CodeTypesetting:
         """
         return self.theme.typesetting(size=self.size, face=FontFace.MONO)
 
-    def token_color(self, *, token: Token) -> Color:
-        """
-        :param token: A kind of piece.
-        :return: What pieces of that kind are written in.
-        """
-        return {
-            Token.CALL: self.theme.syntax.call,
-            Token.CLASS: self.theme.syntax.class_name,
-            Token.STRING: self.theme.syntax.string,
-            Token.NUMBER: self.theme.syntax.number,
-            Token.KEYWORD: self.theme.syntax.keyword,
-            Token.COMMENT: self.theme.syntax.comment,
-            Token.NAME: self.theme.text,
-            Token.PUNCTUATION: self.theme.muted,
-        }[token]
-
     def written(
         self,
         *,
@@ -262,7 +325,7 @@ class CodeTypesetting:
                 coloured = Typesetting(
                     size=self.size,
                     face=FontFace.MONO,
-                    color=self.token_color(token=piece.token),
+                    color=piece.token.color(theme=self.theme),
                     typeface=self.theme.typeface,
                 )
                 frame = coloured.written(

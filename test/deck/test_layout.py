@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from krrollywood.code import SourceCode
 from krrollywood.deck.assets import Asset
 from krrollywood.deck.components import CodeBlock, Matrix, TodoNote
 from krrollywood.deck.elements import Box, Picture, Table
@@ -191,14 +192,38 @@ def test_code_block_highlights_keywords_numbers_and_comments():
     """
     code = CodeBlock(
         area=Rectangle(left=0, top=0, width=5, height=2),
-        source_code="import torch  # load\nx = 2.0\n",
+        source_code="import torch  # load\nx = Net(2.0)\n",
     )
     first, second = code.code_paragraphs(theme=THEME)
-    keyword, _, comment = first.markup.runs(theme=THEME)
-    number = second.markup.runs(theme=THEME)[-1]
+    keyword, _, name, _, comment = first.markup.runs(theme=THEME)
+    colours = {run.text: run.color for run in second.markup.runs(theme=THEME)}
     assert (keyword.text, keyword.color) == ("import", THEME.syntax.keyword)
+    assert (name.text, name.color) == ("torch", THEME.text)
     assert (comment.color, comment.italic) == (THEME.syntax.comment, True)
-    assert (number.text, number.color) == ("2.0", THEME.syntax.number)
+    assert colours["2.0"] == THEME.syntax.number
+    assert colours["Net"] == THEME.syntax.class_name
+    assert colours[" = "] == colours["("] == THEME.muted
+
+
+def test_code_block_colours_its_pieces_as_a_video_colours_them():
+    """
+    A deck's code and a video's code are cut into the same pieces and coloured alike.
+    """
+    source = 'def f(self):\n    return all(Tick(n) for n in "ab")'
+    code = CodeBlock(area=Rectangle(left=0, top=0, width=5, height=2), source_code=source)
+    runs = [
+        run
+        for paragraph in code.code_paragraphs(theme=THEME)
+        for run in paragraph.markup.runs(theme=THEME)
+    ]
+    expected = [
+        (piece.text, piece.token.color(theme=THEME))
+        for line in SourceCode(text=source).lines
+        for piece in line
+    ]
+    assert [(run.text, run.color) for run in runs if run.text.strip()] == [
+        (text, color) for text, color in expected if text.strip()
+    ]
 
 
 def test_code_block_keeps_closing_braces_monospaced():

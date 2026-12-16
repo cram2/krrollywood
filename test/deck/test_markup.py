@@ -4,7 +4,8 @@ Tests of parsing the inline markup into styled runs.
 
 from __future__ import annotations
 
-from krrollywood.deck.markup import Markup, TextRun
+from krrollywood.code import Token
+from krrollywood.deck.markup import Markup, MarkupStyle, TextRun
 from krrollywood.deck.style import PredefinedDeckTheme
 from krrollywood.lettering import FontRole
 
@@ -74,3 +75,16 @@ def test_doubled_closing_brace_is_a_literal_brace_inside_a_span():
         TextRun(text="x}", color=THEME.text, font_role=FontRole.MONOSPACE),
         TextRun(text="!", color=THEME.text),
     ]
+
+
+def test_every_kind_of_code_piece_has_a_span_in_its_colour():
+    """
+    Each kind of code piece has a span setting it monospaced in the colour a video
+    gives it; only comments are also italic.
+    """
+    for token in Token:
+        style = MarkupStyle.from_token(token=token)
+        (run,) = Markup(text=f"{{{style.value}:x}}").runs(theme=THEME)
+        assert run.color == token.color(theme=THEME)
+        assert run.font_role == FontRole.MONOSPACE
+        assert run.italic == (token is Token.COMMENT)
