@@ -11,6 +11,9 @@ from krrood.development_tools.agents.rule import CodeReference, Section
 from krrood.development_tools.agents.skill import AgentTool, Skill
 from krrood.patterns.classproperty import classproperty
 
+from krrollywood.deck.pyramid import PyramidDeckLook
+from krrollywood.deck.slides import TitleSlide
+from krrollywood.deck.style import PredefinedDeckTheme
 from krrollywood.encoding import VideoFile
 from krrollywood.exceptions import (
     IdeaInTwoPlaces,
@@ -352,11 +355,25 @@ class WholePyramidRules(Section):
 
 class LookRules(Section):
     """
-    How the video looks, which is the author's choice.
+    What is made and how it looks, which is the author's choice.
     """
 
+    VIDEO_OR_DECK = (
+        "Ask whether the author wants a narrated video, a lecture deck (.pptx and "
+        ".pdf), or both",
+        (
+            f"A deck is drawn by {CodeReference(target=PyramidDeckLook).path}: the same "
+            "parts in the same order as the video's scenes, one slide each, with what "
+            "the video says over them as speaker notes. It needs the `deck` extra",
+            f"A deck's theme is one of {CodeReference(target=PredefinedDeckTheme).path}: "
+            "`UNI_BREMEN`, `NEUTRAL` or `DARK`",
+            f"Ask what the deck's {CodeReference(target=TitleSlide).path} says: course, "
+            "title, people, place and date",
+        ),
+    )
+
     NEVER_PICK_IT = (
-        "Ask which look the video takes, and never pick one for the author",
+        "For a video, ask which look it takes, and never pick one for the author",
         (
             f"Still slides: {CodeReference(target=PyramidSlideLook).path}, a point over "
             "labelled rows. It needs nothing beyond krrollywood",
@@ -385,7 +402,7 @@ class LookRules(Section):
 
 class VideoFileRules(Section):
     """
-    The one Python file that makes the video.
+    The one Python file that makes the video, the deck, or both.
     """
 
     WHERE = "Ask where the file goes, and its name"
@@ -403,6 +420,19 @@ class VideoFileRules(Section):
             "`production(*, voice)`, which builds the look, then "
             f"`{PyramidNarrative.__name__}(pyramid=..., look=...).storyboard()`, then the {CodeReference(target=VideoProduction).path}",
             '`if __name__ == "__main__":`, which writes the video next to the file',
+        ),
+    )
+
+    DECK_SHAPE = (
+        "For a deck, write it in the shape of `example_deck.py`, next to this file",
+        (
+            "In place of `production`, `deck()`, which builds the title slide, then "
+            f"`{PyramidDeckLook.__name__}(theme=THEME).deck(pyramid=..., title=..., "
+            "author=..., opening=[title slide])`",
+            '`if __name__ == "__main__":`, which writes the `.pptx` and the `.pdf` '
+            "next to the file",
+            "For both, write one file with `production(*, voice)` and `deck()`, and a "
+            "main block that makes both",
         ),
     )
 
@@ -430,6 +460,11 @@ class VideoFileRules(Section):
         "they ask"
     )
 
+    HOW_TO_MAKE_THE_DECK = (
+        "A deck needs `pip install krrollywood[deck]` and is written in seconds: run "
+        "the file once it builds, and tell the author where the `.pptx` and `.pdf` are"
+    )
+
 
 class PyramidVideoSkill(Skill):
     """
@@ -444,11 +479,12 @@ class PyramidVideoSkill(Skill):
     @classproperty
     def description(cls) -> str:
         return (
-            "Build a narrated video's message as a Minto pyramid by chatting with its "
-            "author, check the principle's rules as it grows, then write the one Python "
-            "file that makes the video with krrollywood. Use when someone wants to "
-            "plan, outline or make an explainer, results or decision video with "
-            "krrollywood, or to structure a message by the Pyramid Principle."
+            "Build a narrated video's or a lecture deck's message as a Minto pyramid by "
+            "chatting with its author, check the principle's rules as it grows, then "
+            "write the one Python file that makes the video or the deck (.pptx and "
+            ".pdf) with krrollywood. Use when someone wants to plan, outline or make an "
+            "explainer, results or decision video or deck with krrollywood, or to "
+            "structure a message by the Pyramid Principle."
         )
 
     @classproperty
@@ -458,12 +494,14 @@ class PyramidVideoSkill(Skill):
     @classproperty
     def introduction(cls) -> str:
         return (
-            "You build the video's message with its author, one level at a time, then "
-            "write one Python file that turns it into a video with krrollywood. The "
+            "You build the message with its author, one level at a time, then write one "
+            "Python file that turns it into a video, a lecture deck, or both, with "
+            "krrollywood. The "
             "author decides what is said and how it looks; you ask, propose wording, "
             "and hold the message to the rules below.\n\n"
             "Each section below is one step of the conversation, in order. "
-            "`example_video.py`, next to this file, is the shape of the file you write."
+            "`example_video.py`, next to this file, is the shape of the file you write "
+            "for a video, and `example_deck.py` for a deck."
         )
 
     @classproperty
