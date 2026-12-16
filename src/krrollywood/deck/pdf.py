@@ -24,15 +24,15 @@ from typing_extensions import TYPE_CHECKING
 from krrood.patterns.classproperty import classproperty
 
 from krrollywood.deck.elements import TextFrame
-from krrollywood.deck.fonts import FontFiles, FontVariant
+from krrollywood.deck.fonts import PDFFonts
 from krrollywood.deck.geometry import Length
 from krrollywood.deck.renderer import Renderer
 from krrollywood.deck.style import (
     Alignment,
     Rotation,
-    Typeface,
     VerticalAnchor,
 )
+from krrollywood.lettering import FontFiles, FontRole
 
 if TYPE_CHECKING:
     from krrollywood.deck.elements import (
@@ -167,7 +167,14 @@ class PDFRenderer(Renderer):
         """
         Register the font files, so the paragraphs drawn later can name the fonts.
         """
-        self.font_files.register()
+        self.fonts.register()
+
+    @cached_property
+    def fonts(self) -> PDFFonts:
+        """
+        The fonts of the deck's theme, as the PDF embeds them.
+        """
+        return PDFFonts(typeface=self.deck.theme.typeface, files=self.font_files)
 
     @classproperty
     def unlimited_height(cls) -> float:
@@ -228,14 +235,15 @@ class PDFRenderer(Renderer):
         text = ""
         for run in markup.runs(theme=self.deck.theme):
             styled = escape(run.text)
-            match run.typeface:
-                case Typeface.MONOSPACE:
+            match run.font_role:
+                case FontRole.MONOSPACE:
                     # reportlab collapses runs of spaces; code keeps them.
                     styled = re.sub(r" (?= )", "&nbsp;", styled)
-                    face = FontVariant.REGULAR.font_name(typeface=Typeface.MONOSPACE)
+                    face = self.fonts.font_name(role=FontRole.MONOSPACE)
                     styled = f'<font face="{face}">{styled}</font>'
-                case Typeface.SYMBOL:
-                    styled = f'<font face="{Typeface.SYMBOL.pdf}">{styled}</font>'
+                case FontRole.SYMBOL:
+                    face = self.fonts.font_name(role=FontRole.SYMBOL)
+                    styled = f'<font face="{face}">{styled}</font>'
             if run.bold:
                 styled = f"<b>{styled}</b>"
             if run.italic:
@@ -275,7 +283,7 @@ class PDFRenderer(Renderer):
         size = paragraph.font_size or font_size
         style = ParagraphStyle(
             "paragraph",
-            fontName=FontVariant.REGULAR.font_name(typeface=Typeface.SANS_SERIF),
+            fontName=self.fonts.font_name(role=FontRole.SANS_SERIF),
             fontSize=size,
             leading=size * paragraph.line_spacing,
             alignment=self.reportlab_alignment(alignment=paragraph.alignment),
@@ -287,7 +295,7 @@ class PDFRenderer(Renderer):
             offsets = paragraph.level.offsets(font_size=size)
             style.leftIndent = Length(inches=offsets.text).points
             style.bulletIndent = Length(inches=offsets.bullet).points
-            style.bulletFontName = Typeface.SYMBOL.pdf
+            style.bulletFontName = self.fonts.font_name(role=FontRole.SYMBOL)
             style.bulletFontSize = size * paragraph.level.relative_size
             style.bulletColor = HexColor(
                 paragraph.level.color(theme=self.deck.theme).to_hexadecimal()

@@ -13,11 +13,11 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 from krrollywood.deck.deck import Deck
-from krrollywood.deck.exceptions import MissingFontFile
-from krrollywood.deck.fonts import FontFiles
 from krrollywood.deck.markup import Markup
 from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
+from krrollywood.exceptions import MissingFontFile
+from krrollywood.lettering import FontFiles
 
 # %% PowerPoint
 
@@ -111,7 +111,7 @@ def test_a_missing_font_file_is_reported(deck: Deck, tmp_path: Path):
     """
     A font directory without the font files fails before anything is drawn.
     """
-    fonts = FontFiles(liberation_directory=tmp_path)
+    fonts = FontFiles(directories=(tmp_path,))
     with pytest.raises(MissingFontFile):
         PDFRenderer(deck=deck, path=tmp_path / "deck.pdf", font_files=fonts)
 

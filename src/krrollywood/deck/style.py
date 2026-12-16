@@ -1,5 +1,5 @@
 """
-The themes, typefaces, bullets and alignments of a lecture deck.
+The themes, bullets and alignments of a lecture deck.
 """
 
 from __future__ import annotations
@@ -12,16 +12,17 @@ from krrood_image.color import Color
 from typing_extensions import Self
 
 from krrollywood.deck.geometry import Length
+from krrollywood.lettering import PredefinedTypeface, Typeface
 from krrollywood.theme import SyntaxColors, Theme
 
-# %% colours
+# %% themes
 
 
 @dataclass(frozen=True, kw_only=True)
 class DeckTheme(Theme):
     """
-    The colours a deck's slides are drawn in: those every theme has, so a deck can
-    match a video, and those only a deck draws.
+    The colours and fonts a deck's slides are drawn in: the colours every theme has, so
+    a deck can match a video, those only a deck draws, and the fonts of its text.
     """
 
     band: Color
@@ -54,11 +55,16 @@ class DeckTheme(Theme):
     Diagram labels.
     """
 
+    typeface: Typeface = PredefinedTypeface.LIBERATION
+    """
+    The fonts the deck's text is set in.
+    """
+
 
 class PredefinedDeckTheme(DeckTheme, Enum):
     """
-    The themes a deck can take without choosing its own colours; each member is the
-    theme itself.
+    The themes a deck can take without choosing its own colours and fonts; each member
+    is the theme itself.
     """
 
     def __new__(cls, theme: DeckTheme) -> Self:
@@ -104,52 +110,12 @@ class PredefinedDeckTheme(DeckTheme, Enum):
         todo=Color.from_hexadecimal(hexadecimal_color="#C2410C"),
         diagram_line=Color.from_hexadecimal(hexadecimal_color="#555555"),
         diagram_label=Color.from_hexadecimal(hexadecimal_color="#444444"),
+        typeface=PredefinedTypeface.LIBERATION,
     )
     """
     The look of the University of Bremen's lecture decks, in the colours of the video
     theme :attr:`~krrollywood.theme.PredefinedVideoTheme.UNI_BREMEN`, so a video can
-    match a lecture.
-    """
-
-
-# %% typefaces
-
-
-@dataclass(frozen=True)
-class FontNames:
-    """
-    The names one typeface has in each output format.
-    """
-
-    power_point: str
-    """
-    The font a PowerPoint file names.
-    """
-
-    pdf: str
-    """
-    The font family a PDF embeds, metric compatible with :attr:`power_point`.
-    """
-
-
-class Typeface(FontNames, Enum):
-    """
-    The typefaces text is set in.
-    """
-
-    SANS_SERIF = "Arial", "LiberationSans"
-    """
-    Body text.
-    """
-
-    MONOSPACE = "Courier New", "LiberationMono"
-    """
-    Code.
-    """
-
-    SYMBOL = "Cambria Math", "DejaVuSans"
-    """
-    Mathematical symbols and arrows that the sans-serif face lacks.
+    match a lecture, and in the fonts that stand in for Arial and Courier New.
     """
 
 

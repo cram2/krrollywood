@@ -5,7 +5,8 @@ Tests of parsing the inline markup into styled runs.
 from __future__ import annotations
 
 from krrollywood.deck.markup import Markup, TextRun
-from krrollywood.deck.style import PredefinedDeckTheme, Typeface
+from krrollywood.deck.style import PredefinedDeckTheme
+from krrollywood.lettering import FontRole
 
 THEME = PredefinedDeckTheme.UNI_BREMEN
 
@@ -29,7 +30,7 @@ def test_spans_split_the_text_into_styled_runs(theme=THEME):
         TextRun(text="a ", color=THEME.text),
         TextRun(text="bold", color=THEME.text, bold=True),
         TextRun(text=" and ", color=THEME.text),
-        TextRun(text="code", color=THEME.text, typeface=Typeface.MONOSPACE),
+        TextRun(text="code", color=THEME.text, font_role=FontRole.MONOSPACE),
         TextRun(text="!", color=THEME.text),
     ]
 
@@ -70,6 +71,6 @@ def test_doubled_closing_brace_is_a_literal_brace_inside_a_span():
     """
     markup = Markup(text="{m:x}}}!")
     assert markup.runs(theme=THEME) == [
-        TextRun(text="x}", color=THEME.text, typeface=Typeface.MONOSPACE),
+        TextRun(text="x}", color=THEME.text, font_role=FontRole.MONOSPACE),
         TextRun(text="!", color=THEME.text),
     ]

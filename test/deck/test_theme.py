@@ -4,7 +4,7 @@ Tests of the themes a deck draws in, and the colours of the elements an author m
 
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import fields, replace
 from operator import attrgetter
 from pathlib import Path
 
@@ -14,9 +14,11 @@ from pptx import Presentation
 
 from krrollywood.deck.deck import Deck
 from krrollywood.deck.elements import Paragraph
+from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
 from krrollywood.deck.slides import BulletSlide
 from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme
+from krrollywood.lettering import PredefinedTypeface
 from krrollywood.theme import PredefinedVideoTheme, Theme
 
 # %% the Uni Bremen look
@@ -146,3 +148,66 @@ def test_power_point_paints_each_slide_in_the_page_colour(
     background = dark_power_point.slides[0].background.fill
     page = dark_theme.page.to_hexadecimal(prefix="")
     assert str(background.fore_color.rgb) == page
+
+
+# %% fonts
+
+
+def power_point_fonts(*, deck: Deck, path: Path) -> dict[str, str]:
+    """
+    :param deck: A deck.
+    :param path: Where its PowerPoint file is written.
+    :return: The font each run of its first slide names, by the run's text.
+    """
+    PowerPointRenderer(deck=deck, path=path).render()
+    return {
+        run.text: run.font.name
+        for shape in Presentation(path).slides[0].shapes
+        if shape.has_text_frame
+        for paragraph in shape.text_frame.paragraphs
+        for run in paragraph.runs
+    }
+
+
+@pytest.fixture
+def font_slide() -> BulletSlide:
+    """
+    A slide with running text, code and a symbol.
+    """
+    return BulletSlide(
+        title="Title",
+        paragraphs=[Paragraph(text="text {m:code} {y:→}")],
+    )
+
+
+def test_a_uni_bremen_deck_names_the_fonts_its_files_stand_in_for(
+    font_slide: BulletSlide, tmp_path: Path
+):
+    """
+    The PowerPoint file names Arial, Courier New and Cambria Math, which the PDF's
+    Liberation and DejaVu files stand in for.
+    """
+    deck = Deck(title="", author="", slides=[font_slide])
+    fonts = power_point_fonts(deck=deck, path=tmp_path / "deck.pptx")
+    assert fonts["text "] == "Arial"
+    assert fonts["code"] == "Courier New"
+    assert fonts["→"] == "Cambria Math"
+
+
+def test_a_deck_is_set_in_the_typeface_of_its_theme(
+    dark_theme: DeckTheme, font_slide: BulletSlide, tmp_path: Path
+):
+    """
+    A deck whose theme takes the DejaVu typeface names DejaVu in its PowerPoint file
+    and embeds DejaVu, and no Liberation, in its PDF.
+    """
+    theme = replace(dark_theme, typeface=PredefinedTypeface.DEJAVU)
+    deck = Deck(title="", author="", slides=[font_slide], theme=theme)
+    fonts = power_point_fonts(deck=deck, path=tmp_path / "deck.pptx")
+    assert fonts["text "] == "DejaVu Sans"
+    assert fonts["code"] == "DejaVu Sans Mono"
+    renderer = PDFRenderer(deck=deck, path=tmp_path / "deck.pdf")
+    renderer.render()
+    embedded = renderer.path.read_bytes()
+    assert b"DejaVuSansMono" in embedded
+    assert b"Liberation" not in embedded

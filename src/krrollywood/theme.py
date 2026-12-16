@@ -4,7 +4,7 @@ The colours a video and a lecture deck are drawn in, and the fonts of a video.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, fields
 from enum import Enum
 
 from krrood_image.color import Color
@@ -12,7 +12,7 @@ from krrood_image.image import ColorImage
 from typing_extensions import Self
 
 from krrollywood.frame import Resolution
-from krrollywood.lettering import FontFace, Typeface
+from krrollywood.lettering import FontFace, PredefinedTypeface, Typeface
 from krrollywood.typesetting import Typesetting
 
 
@@ -116,7 +116,7 @@ class VideoTheme(Theme):
     piece.
     """
 
-    typeface: Typeface = field(default_factory=Typeface)
+    typeface: Typeface = PredefinedTypeface.DEJAVU
     """
     The fonts text is set in.
     """

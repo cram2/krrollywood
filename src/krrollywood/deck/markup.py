@@ -14,7 +14,8 @@ from enum import StrEnum
 from krrood.patterns.classproperty import classproperty
 from krrood_image.color import Color
 
-from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme, Typeface
+from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme
+from krrollywood.lettering import FontRole
 
 # %% styled text
 
@@ -45,9 +46,9 @@ class TextRun:
     Whether the run is set in italics.
     """
 
-    typeface: Typeface = Typeface.SANS_SERIF
+    font_role: FontRole = FontRole.SANS_SERIF
     """
-    The typeface the run is set in.
+    Which of the deck typeface's fonts the run is set in.
     """
 
 
@@ -83,7 +84,7 @@ class MarkupStyle(StrEnum):
 
     SYMBOL = "y"
     """
-    The symbol typeface, for glyphs the sans-serif face lacks.
+    The symbol font, for glyphs the sans-serif font lacks.
     """
 
     TODO = "t"
@@ -130,35 +131,35 @@ class MarkupStyle(StrEnum):
             case MarkupStyle.ITALIC:
                 return replace(run, italic=True)
             case MarkupStyle.MONOSPACE:
-                return replace(run, typeface=Typeface.MONOSPACE)
+                return replace(run, font_role=FontRole.MONOSPACE)
             case MarkupStyle.STRUCTURE:
                 return replace(run, color=theme.accent, bold=True)
             case MarkupStyle.SYMBOL:
-                return replace(run, typeface=Typeface.SYMBOL)
+                return replace(run, font_role=FontRole.SYMBOL)
             case MarkupStyle.TODO:
                 return replace(run, color=theme.todo, bold=True)
             case MarkupStyle.CODE_KEYWORD:
                 return replace(
-                    run, color=theme.syntax.keyword, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.keyword, font_role=FontRole.MONOSPACE
                 )
             case MarkupStyle.CODE_STRING:
                 return replace(
-                    run, color=theme.syntax.string, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.string, font_role=FontRole.MONOSPACE
                 )
             case MarkupStyle.CODE_COMMENT:
                 return replace(
                     run,
                     color=theme.syntax.comment,
                     italic=True,
-                    typeface=Typeface.MONOSPACE,
+                    font_role=FontRole.MONOSPACE,
                 )
             case MarkupStyle.CODE_NUMBER:
                 return replace(
-                    run, color=theme.syntax.number, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.number, font_role=FontRole.MONOSPACE
                 )
             case MarkupStyle.CODE_NAME:
                 return replace(
-                    run, color=theme.syntax.call, typeface=Typeface.MONOSPACE
+                    run, color=theme.syntax.call, font_role=FontRole.MONOSPACE
                 )
 
 

@@ -167,7 +167,8 @@ the tests of the beats still run.
 
 A `theme.VideoTheme` holds the colours and fonts the slides and captions are drawn
 in: the page, text, muted, hairline, panel, marker, accent and alert colours, how code is
-coloured, and a `lettering.Typeface` (DejaVu by default, since matplotlib ships it). Slides
+coloured, and a `lettering.Typeface` (`PredefinedTypeface.DEJAVU` by default, since
+matplotlib ships it; see [Fonts](#fonts)). Slides
 take one as `theme=`. The colours are those of a `theme.Theme`, which a lecture deck's
 `DeckTheme` has too. `theme.PredefinedVideoTheme` lists ready themes: `NEUTRAL`, dark
 text on white, is the default; `DARK` is light text on a near-black page; `UNI_BREMEN`
@@ -189,11 +190,27 @@ drawn over the whole video rather than one scene is a `timeline.Overlay`, passed
 bar along the top that fills in the accent colour as the video plays, across every
 scene.
 
+## Fonts
+
+Videos and decks set text in a `lettering.Typeface`: a `Font` for each `FontRole`, the
+sans-serif text, code (`MONOSPACE`) and symbols. A font is a `FontFamily`, whose files
+draw it in pictures and PDFs, and the `installed_name` a .pptx names for it.
+`PredefinedTypeface.DEJAVU` sets everything in DejaVu, which matplotlib ships; videos
+take it by default. `PredefinedTypeface.LIBERATION` sets text in Liberation Sans and
+Mono, and symbols in DejaVu Sans; lecture decks take it by default.
+
+`lettering.FontFiles` finds the files by name, in the first directory that holds them:
+those the environment variable `KRROLLYWOOD_FONTS` lists
+(`environment.EnvironmentVariable.FONT_DIRECTORIES`, separated by `:` on Linux), then
+matplotlib's fonts, then `/usr/share/fonts/truetype/liberation` and
+`/usr/share/fonts/truetype/dejavu`. A missing file raises `exceptions.MissingFontFile`.
+Manim's animated scenes find fonts by family name instead, as installed.
+
 ## Keeping slow parts
 
 Slow parts of a scene, such as decoded recordings or rendered pictures, can be stored
 with `cache.SceneCache`. It keeps them in the directory the environment variable
-`KRROLLYWOOD_CACHE` names (`cache.EnvironmentVariable.CACHE_ROOT`), or in
+`KRROLLYWOOD_CACHE` names (`environment.EnvironmentVariable.CACHE_ROOT`), or in
 `~/.cache/krrollywood` by default, so a second render does not recompute them.
 
 ## The narrator
@@ -321,11 +338,10 @@ regenerated.
 **.pptx** and **.pdf** in the Uni Bremen beamer look (16:9). Install it with the `deck`
 extra (`pip install krrollywood[deck]`).
 
-The PDF is written in Liberation Sans and Mono and DejaVu Sans
-(`apt install fonts-liberation fonts-dejavu-core`). For other locations, set
-`SLIDEKIT_LIBERATION_DIR` (the folder with `LiberationSans-Regular.ttf` and the others)
-and `SLIDEKIT_DEJAVU` (the path of `DejaVuSans.ttf`). The .pptx names Arial, Courier New
-and Cambria Math.
+The PDF is written in Liberation Sans and Mono (`apt install fonts-liberation`) and in
+the DejaVu Sans matplotlib ships; the .pptx names Arial, Courier New and Cambria Math,
+which they stand in for. These are the deck theme's `lettering.PredefinedTypeface.LIBERATION`;
+see [Fonts](#fonts) for where the files are found.
 
 Formulas (`Formula`) are typeset with LaTeX the way Manim does it: `latex` compiles
 them to DVI, `dvisvgm` turns that into the SVG the PDF draws as vectors, and `dvipng`
@@ -369,7 +385,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `components` | `DiagramNode`, `Label`, `Caption`, `TakeAway`, `CodeBlock`, `Matrix`, `TodoNote` |
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
-| `style` | `DeckTheme`, `PredefinedDeckTheme`, `Typeface`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
+| `style` | `DeckTheme`, `PredefinedDeckTheme`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |
 | `power_point`, `pdf` | the renderers |
@@ -388,7 +404,8 @@ section dividers, take-aways, code blocks, to-do notes and markup spans) is colo
 that theme. Colours are `krrood_image.color.Color` values. An element you make yourself,
 such as a `Paragraph` or a `Box`, has no deck yet, so it defaults to the Uni Bremen
 colours: in another theme, give it the theme's, as in
-`Paragraph(text=..., color=theme.text)`.
+`Paragraph(text=..., color=theme.text)`. A deck theme's `typeface` gives its fonts, by
+default Liberation.
 
 - A page is 13.333 × 7.5 in; every coordinate is in inches from the top left.
 - The title bar is at the top and the footer (page number, section navigation, logo)
