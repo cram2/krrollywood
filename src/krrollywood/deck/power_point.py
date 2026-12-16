@@ -21,7 +21,7 @@ from typing_extensions import TYPE_CHECKING
 from krrood.patterns.classproperty import classproperty
 
 from krrollywood.deck.renderer import Renderer
-from krrollywood.deck.style import Alignment, Typeface, VerticalAnchor
+from krrollywood.deck.style import Alignment, VerticalAnchor
 
 if TYPE_CHECKING:
     from pptx.presentation import Presentation as PresentationDocument
@@ -205,7 +205,7 @@ class PowerPointRenderer(Renderer):
         )
         relative_size = str(int(paragraph.level.relative_size * 100000))
         etree.SubElement(properties, qn("a:buSzPct")).set("val", relative_size)
-        typeface = Typeface.SANS_SERIF.power_point
+        typeface = self.deck.theme.typeface.sans_serif.installed_name
         etree.SubElement(properties, qn("a:buFont")).set("typeface", typeface)
         etree.SubElement(properties, qn("a:buChar")).set(
             "char", paragraph.level.character
@@ -226,7 +226,7 @@ class PowerPointRenderer(Renderer):
         written.text = run.text
         font = written.font
         font.size = Pt(font_size)
-        font.name = run.typeface.power_point
+        font.name = self.deck.theme.typeface.font(role=run.font_role).installed_name
         font.bold = run.bold
         font.italic = run.italic
         font.color.rgb = RGBColor.from_string(run.color.to_hexadecimal(prefix=""))

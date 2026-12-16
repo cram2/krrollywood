@@ -1,5 +1,5 @@
 """
-The themes, typefaces, bullets and alignments of a lecture deck.
+The themes, bullets and alignments of a lecture deck.
 """
 
 from __future__ import annotations
@@ -12,16 +12,17 @@ from krrood_image.color import Color
 from typing_extensions import Self
 
 from krrollywood.deck.geometry import Length
+from krrollywood.lettering import PredefinedTypeface, Typeface
 from krrollywood.theme import SyntaxColors, Theme
 
-# %% colours
+# %% themes
 
 
 @dataclass(frozen=True, kw_only=True)
 class DeckTheme(Theme):
     """
-    The colours a deck's slides are drawn in: those every theme has, so a deck can
-    match a video, and those only a deck draws.
+    The colours and fonts a deck's slides are drawn in: the colours every theme has, so
+    a deck can match a video, those only a deck draws, and the fonts of its text.
     """
 
     band: Color
@@ -54,11 +55,16 @@ class DeckTheme(Theme):
     Diagram labels.
     """
 
+    typeface: Typeface = PredefinedTypeface.LIBERATION
+    """
+    The fonts the deck's text is set in.
+    """
+
 
 class PredefinedDeckTheme(DeckTheme, Enum):
     """
-    The themes a deck can take without choosing its own colours; each member is the
-    theme itself.
+    The themes a deck can take without choosing its own colours and fonts; each member
+    is the theme itself.
     """
 
     def __new__(cls, theme: DeckTheme) -> Self:
@@ -104,52 +110,72 @@ class PredefinedDeckTheme(DeckTheme, Enum):
         todo=Color.from_hexadecimal(hexadecimal_color="#C2410C"),
         diagram_line=Color.from_hexadecimal(hexadecimal_color="#555555"),
         diagram_label=Color.from_hexadecimal(hexadecimal_color="#444444"),
+        typeface=PredefinedTypeface.LIBERATION,
     )
     """
     The look of the University of Bremen's lecture decks, in the colours of the video
     theme :attr:`~krrollywood.theme.PredefinedVideoTheme.UNI_BREMEN`, so a video can
-    match a lecture.
+    match a lecture, and in the fonts that stand in for Arial and Courier New.
     """
 
-
-# %% typefaces
-
-
-@dataclass(frozen=True)
-class FontNames:
+    NEUTRAL = DeckTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
+        text=Color.from_hexadecimal(hexadecimal_color="#1F2328"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#CFD4DC"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#F6F7F9"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#FFEE8C"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#C85A19"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#B42318"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#1D4ED8"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#6D28D9"),
+            string=Color.from_hexadecimal(hexadecimal_color="#15803D"),
+            number=Color.from_hexadecimal(hexadecimal_color="#B45309"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#BE123C"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#6B7280"),
+        ),
+        band=Color.from_hexadecimal(hexadecimal_color="#F1D6C5"),
+        faded_accent=Color.from_hexadecimal(hexadecimal_color="#ECC5AF"),
+        divider_heading=Color.from_hexadecimal(hexadecimal_color="#374151"),
+        todo=Color.from_hexadecimal(hexadecimal_color="#7C3AED"),
+        diagram_line=Color.from_hexadecimal(hexadecimal_color="#4B5563"),
+        diagram_label=Color.from_hexadecimal(hexadecimal_color="#374151"),
+        typeface=PredefinedTypeface.LIBERATION,
+    )
     """
-    The names one typeface has in each output format.
-    """
-
-    power_point: str
-    """
-    The font a PowerPoint file names.
-    """
-
-    pdf: str
-    """
-    The font family a PDF embeds, metric compatible with :attr:`power_point`.
-    """
-
-
-class Typeface(FontNames, Enum):
-    """
-    The typefaces text is set in.
-    """
-
-    SANS_SERIF = "Arial", "LiberationSans"
-    """
-    Body text.
-    """
-
-    MONOSPACE = "Courier New", "LiberationMono"
-    """
-    Code.
+    Dark text on a white page, in greys, with an orange accent, in the colours of the
+    video theme :attr:`~krrollywood.theme.PredefinedVideoTheme.NEUTRAL`.
     """
 
-    SYMBOL = "Cambria Math", "DejaVuSans"
+    DARK = DeckTheme(
+        page=Color.from_hexadecimal(hexadecimal_color="#0D1117"),
+        text=Color.from_hexadecimal(hexadecimal_color="#E6EDF3"),
+        muted=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        hairline=Color.from_hexadecimal(hexadecimal_color="#6E7681"),
+        panel=Color.from_hexadecimal(hexadecimal_color="#161B22"),
+        marker=Color.from_hexadecimal(hexadecimal_color="#4D3F12"),
+        accent=Color.from_hexadecimal(hexadecimal_color="#F0883E"),
+        alert=Color.from_hexadecimal(hexadecimal_color="#F85149"),
+        syntax=SyntaxColors(
+            call=Color.from_hexadecimal(hexadecimal_color="#5B8DEF"),
+            class_name=Color.from_hexadecimal(hexadecimal_color="#BC8CFF"),
+            string=Color.from_hexadecimal(hexadecimal_color="#3FB97A"),
+            number=Color.from_hexadecimal(hexadecimal_color="#E3B341"),
+            keyword=Color.from_hexadecimal(hexadecimal_color="#FF7B72"),
+            comment=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        ),
+        band=Color.from_hexadecimal(hexadecimal_color="#462F21"),
+        faded_accent=Color.from_hexadecimal(hexadecimal_color="#7E4C2A"),
+        divider_heading=Color.from_hexadecimal(hexadecimal_color="#C9D1D9"),
+        todo=Color.from_hexadecimal(hexadecimal_color="#D2A8FF"),
+        diagram_line=Color.from_hexadecimal(hexadecimal_color="#8B949E"),
+        diagram_label=Color.from_hexadecimal(hexadecimal_color="#C9D1D9"),
+        typeface=PredefinedTypeface.LIBERATION,
+    )
     """
-    Mathematical symbols and arrows that the sans-serif face lacks.
+    Light text on a near-black page with an orange accent, in the colours of the video
+    theme :attr:`~krrollywood.theme.PredefinedVideoTheme.DARK`.
     """
 
 

@@ -182,17 +182,17 @@ class ThemedManimDrawingBuilder(ManimDrawingBuilder, ABC):
     @property
     def text_font(self) -> str:
         """
-        The family running text is set in, as Manim takes it: a plain string, which a
-        font name of the theme is not.
+        The family running text is set in, named as it is installed, which is how Manim
+        finds fonts.
         """
-        return str(self.theme.typeface.regular)
+        return self.theme.typeface.sans_serif.family.family_name
 
     @property
     def code_font(self) -> str:
         """
-        The family code is set in, as Manim takes it.
+        The family code is set in, named as Manim finds it.
         """
-        return str(self.theme.typeface.mono)
+        return self.theme.typeface.monospace.family.family_name
 
 
 @dataclass(kw_only=True)

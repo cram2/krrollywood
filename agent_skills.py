@@ -367,7 +367,8 @@ class LookRules(Section):
 
     THEME = (
         f"Ask for the theme, one of {CodeReference(target=PredefinedVideoTheme).path}: "
-        "`NEUTRAL`, dark on white, `DARK`, or `UNI_BREMEN`, to match a lecture deck"
+        "`NEUTRAL`, dark on white, `DARK`, or `UNI_BREMEN`, to match a lecture deck "
+        "(set in Liberation, so its animated scenes need `fonts-liberation`)"
     )
 
     SUBTITLES = (

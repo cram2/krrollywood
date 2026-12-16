@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from krrollywood.cache import EnvironmentVariable, SceneCache
+from krrollywood.cache import SceneCache
+from krrollywood.environment import EnvironmentVariable
 from krrollywood.frame import Resolution
 
 # %% where the cache lies

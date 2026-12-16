@@ -12,6 +12,8 @@ from pathlib import Path
 from krrood.exceptions import DataclassException
 from typing_extensions import TYPE_CHECKING
 
+from krrollywood.environment import EnvironmentVariable
+
 if TYPE_CHECKING:
     from krrollywood.frame import Resolution
     from krrollywood.narration import NarratedLine
@@ -276,3 +278,36 @@ class IdeaInTwoPlaces(DataclassException):
         :return: How to put it right.
         """
         return "Keep the idea where it supports its point best and remove the other."
+
+
+@dataclass(kw_only=True)
+class MissingFontFile(DataclassException):
+    """
+    Raised when no directory searched for font files holds the file a text is set in.
+    """
+
+    file_name: str
+    """
+    The font file that was looked for.
+    """
+
+    directories: tuple[Path, ...]
+    """
+    The directories it was looked for in.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What went wrong.
+        """
+        searched = ", ".join(str(directory) for directory in self.directories)
+        return f"No font file {self.file_name} in {searched}."
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to put it right.
+        """
+        return (
+            "Install the font, for Liberation with `apt install fonts-liberation`, or "
+            f"name the directory that holds it in {EnvironmentVariable.FONT_DIRECTORIES}."
+        )

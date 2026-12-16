@@ -16,8 +16,8 @@ from krrollywood.deck.style import (
     BulletLevel,
     PredefinedDeckTheme,
     Rotation,
-    Typeface,
 )
+from krrollywood.lettering import FontRole
 
 THEME = PredefinedDeckTheme.UNI_BREMEN
 
@@ -212,4 +212,4 @@ def test_code_block_keeps_closing_braces_monospaced():
     (line,) = code.code_paragraphs(theme=THEME)
     runs = line.markup.runs(theme=THEME)
     assert "".join(run.text for run in runs) == 'x = {"a": 1}'
-    assert all(run.typeface == Typeface.MONOSPACE for run in runs)
+    assert all(run.font_role == FontRole.MONOSPACE for run in runs)

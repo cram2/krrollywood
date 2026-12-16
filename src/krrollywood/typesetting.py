@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 from krrood_image.coordinates import ImagePoint
 from krrood_image.color import Color
@@ -15,7 +15,7 @@ from krrood_image.color import Color
 
 from krrood_image.color import NamedColor
 from krrood_image.image import ColorImage
-from krrollywood.lettering import FontFace, Typeface
+from krrollywood.lettering import FontFace, FontFiles, PredefinedTypeface, Typeface
 
 
 class TextSize(IntEnum):
@@ -118,10 +118,24 @@ class Typesetting:
     What they are written in.
     """
 
-    typeface: Typeface = field(default_factory=Typeface)
+    typeface: Typeface = PredefinedTypeface.DEJAVU
     """
     The fonts the faces are set in.
     """
+
+    font_files: FontFiles = field(default_factory=FontFiles.from_environment)
+    """
+    Where the files of the fonts are found.
+    """
+
+    @property
+    def font(self) -> ImageFont.FreeTypeFont:
+        """
+        The face at the size the letters are written in.
+        """
+        return self.typeface.image_font(
+            face=self.face, size=self.size, files=self.font_files
+        )
 
     @property
     def row_spacing(self) -> float:
@@ -147,7 +161,7 @@ class Typesetting:
         """
         picture = Image.fromarray(frame.pixels)
         drawing = ImageDraw.Draw(picture)
-        font = self.typeface.font(face=self.face, size=self.size)
+        font = self.font
         position = (float(at.x), float(at.y))
         anchor_value = anchor.value
         if "\n" in text:
@@ -179,7 +193,7 @@ class Typesetting:
         :param text: One line.
         :return: How many pixels wide it is set.
         """
-        return self.typeface.font(face=self.face, size=self.size).getlength(text)
+        return self.font.getlength(text)
 
     def wrapped(self, *, text: str, width: float) -> str:
         """

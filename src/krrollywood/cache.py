@@ -8,26 +8,13 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from enum import StrEnum
 from pathlib import Path
 
 import cv2
 from typing_extensions import Any
 from krrood_image.image import ColorImage
 
-
-# %% where the cache lies
-
-
-class EnvironmentVariable(StrEnum):
-    """
-    The environment variables the package reads.
-    """
-
-    CACHE_ROOT = "KRROLLYWOOD_CACHE"
-    """
-    Where the video keeps what it computed.
-    """
+from krrollywood.environment import EnvironmentVariable
 
 
 # %% one scene's directory of the cache
