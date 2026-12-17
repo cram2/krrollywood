@@ -66,10 +66,11 @@ include = ["krrollywood*"]
 version = { attr = "krrollywood._version.__version__" }
 
 [tool.uv.sources]
-# Not yet released: taken from the monorepo commit whose krrood_image krrollywood is
-# written against.
-krrood_image = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e0e98e011f286f2c46e564c9abc005c9dd938b4c", subdirectory = "domain_models/krrood_image" }
-krrood_spatial_math = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e0e98e011f286f2c46e564c9abc005c9dd938b4c", subdirectory = "domain_models/krrood_spatial_math" }
+# Not yet released: taken from the monorepo commit whose krrood_image and krrood-core
+# (DataclassInstanceEnum) krrollywood is written against.
+krrood-core = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e6347ee99b572df4419bdf70e24aebf2b7deb28d", subdirectory = "krrood/krrood-core" }
+krrood_image = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e6347ee99b572df4419bdf70e24aebf2b7deb28d", subdirectory = "domain_models/krrood_image" }
+krrood_spatial_math = { git = "https://github.com/cram2/cognitive_robot_abstract_machine", rev = "e6347ee99b572df4419bdf70e24aebf2b7deb28d", subdirectory = "domain_models/krrood_spatial_math" }
 
 [tool.krrood.check]
 # The deck library's example code is shown verbatim on a slide.

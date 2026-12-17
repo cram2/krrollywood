@@ -4,12 +4,12 @@ The themes, bullets and alignments of a lecture deck.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 
 from krrood.patterns.classproperty import classproperty
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from krrood_image.color import Color
-from typing_extensions import Self
 
 from krrollywood.deck.geometry import Length
 from krrollywood.lettering import PredefinedTypeface, Typeface
@@ -61,31 +61,11 @@ class DeckTheme(Theme):
     """
 
 
-class PredefinedDeckTheme(DeckTheme, Enum):
+class PredefinedDeckTheme(DeckTheme, DataclassInstanceEnum):
     """
     The themes a deck can take without choosing its own colours and fonts; each member
     is the theme itself.
     """
-
-    def __new__(cls, theme: DeckTheme) -> Self:
-        """
-        Create a member that is its own value, as an enum of frozen dataclasses needs.
-        """
-        member = object.__new__(cls)
-        object.__setattr__(member, "_value_", member)
-        return member
-
-    def __init__(self, theme: DeckTheme) -> None:
-        """
-        :param theme: The theme the member is, whose fields it takes.
-        """
-        DeckTheme.__init__(
-            self,
-            **{
-                attribute.name: getattr(theme, attribute.name)
-                for attribute in fields(DeckTheme)
-            },
-        )
 
     UNI_BREMEN = DeckTheme(
         page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),

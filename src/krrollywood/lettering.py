@@ -5,11 +5,12 @@ files on every machine that has them, whichever medium sets the text.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from enum import Enum, auto
 from pathlib import Path
 
 import matplotlib
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from krrood.patterns.path_enumeration import PathEnumeration
 from PIL import ImageFont
 from typing_extensions import Self
@@ -387,31 +388,11 @@ class Typeface:
         return ImageFont.truetype(files.path(family=family, variant=face.variant), size)
 
 
-class PredefinedTypeface(Typeface, Enum):
+class PredefinedTypeface(Typeface, DataclassInstanceEnum):
     """
     The typefaces a video or a deck can take without choosing its own fonts; each
     member is the typeface itself.
     """
-
-    def __new__(cls, typeface: Typeface) -> Self:
-        """
-        Create a member that is its own value, as an enum of frozen dataclasses needs.
-        """
-        member = object.__new__(cls)
-        object.__setattr__(member, "_value_", member)
-        return member
-
-    def __init__(self, typeface: Typeface) -> None:
-        """
-        :param typeface: The typeface the member is, whose fields it takes.
-        """
-        Typeface.__init__(
-            self,
-            **{
-                attribute.name: getattr(typeface, attribute.name)
-                for attribute in fields(Typeface)
-            },
-        )
 
     DEJAVU = Typeface(
         sans_serif=Font(
