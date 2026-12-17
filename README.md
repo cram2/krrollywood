@@ -431,7 +431,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
 | `pyramid` | `PyramidDeckLook`, `PyramidPointSlide`, `PyramidExhibitSlide`: a Minto pyramid as a deck |
-| `narrated` | `NarratedDeck`, `DeckPage`, `PlayingVideo`: a deck as a narrated video |
+| `narrated` | `NarratedDeck`, `DeckPage`, `PlayingVideo`, `MovieReading`: a deck as a narrated video |
 | `style` | `DeckTheme`, `PredefinedDeckTheme`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |

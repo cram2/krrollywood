@@ -49,11 +49,11 @@ class PlayingVideo:
     """
 
     @cached_property
-    def _reading(self) -> _MovieReading:
+    def _reading(self) -> MovieReading:
         """
         The movie opened once, read frame after frame as the slide plays.
         """
-        return _MovieReading(movie=self.movie)
+        return MovieReading(movie=self.movie)
 
     def drawn_on(self, *, frame: np.ndarray, moment: timedelta) -> None:
         """
@@ -79,7 +79,7 @@ class PlayingVideo:
 
 
 @dataclass(kw_only=True)
-class _MovieReading:
+class MovieReading:
     """
     A movie kept open while it plays, so a frame costs a decode rather than an open
     and a seek.
