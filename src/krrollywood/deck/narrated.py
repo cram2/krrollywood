@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import re
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
+from functools import cached_property
 from pathlib import Path
 
 import cv2
@@ -47,20 +48,102 @@ class PlayingVideo:
     Where on the frame it plays, in pixels: its poster's place.
     """
 
+    @cached_property
+    def _reading(self) -> _MovieReading:
+        """
+        The movie opened once, read frame after frame as the slide plays.
+        """
+        return _MovieReading(movie=self.movie)
+
     def drawn_on(self, *, frame: np.ndarray, moment: timedelta) -> None:
         """
-        :param frame: The pixels of a frame, drawn into.
+        :param frame: The pixels of a frame, drawn into; the part of the movie outside
+            it is left out.
         :param moment: A moment of the slide, from its start; past the movie's end, its
             last frame.
         """
-        picture = self.movie.frame_at(moment=moment).pixels
-        frame[self.area.top : self.area.bottom, self.area.left : self.area.right] = (
-            cv2.resize(
-                picture,
-                (self.area.right - self.area.left, self.area.bottom - self.area.top),
-                interpolation=cv2.INTER_AREA,
-            )
+        picture = cv2.resize(
+            self._reading.frame_at(moment=moment),
+            (self.area.right - self.area.left, self.area.bottom - self.area.top),
+            interpolation=cv2.INTER_AREA,
         )
+        top, left = max(self.area.top, 0), max(self.area.left, 0)
+        bottom = min(self.area.bottom, frame.shape[0])
+        right = min(self.area.right, frame.shape[1])
+        if top >= bottom or left >= right:
+            return
+        frame[top:bottom, left:right] = picture[
+            top - self.area.top : bottom - self.area.top,
+            left - self.area.left : right - self.area.left,
+        ]
+
+
+@dataclass(kw_only=True)
+class _MovieReading:
+    """
+    A movie kept open while it plays, so a frame costs a decode rather than an open
+    and a seek.
+    """
+
+    movie: VideoFile
+    """
+    The movie read.
+    """
+
+    capture: cv2.VideoCapture | None = None
+    """
+    The movie opened, once the first frame is read.
+    """
+
+    frames_per_second: float = 0.0
+    """
+    How many frames one second of the movie holds.
+    """
+
+    last_index: int = 0
+    """
+    The index of the last frame of the movie.
+    """
+
+    next_index: int = -1
+    """
+    The index of the frame the capture reads next; -1 before it is opened.
+    """
+
+    last_frame: np.ndarray | None = None
+    """
+    The frame read last, as red, green and blue.
+    """
+
+    last_frame_index: int = -1
+    """
+    The index of :attr:`last_frame`.
+    """
+
+    def frame_at(self, *, moment: timedelta) -> np.ndarray:
+        """
+        :param moment: A moment from the movie's start; past its end, its last frame.
+        :return: The frame there, as red, green and blue.
+        """
+        if self.capture is None:
+            self.capture = cv2.VideoCapture(str(self.movie.path))
+            self.frames_per_second = float(self.capture.get(cv2.CAP_PROP_FPS))
+            self.last_index = int(self.capture.get(cv2.CAP_PROP_FRAME_COUNT)) - 1
+            self.next_index = 0
+        index = min(
+            round(moment.total_seconds() * self.frames_per_second), self.last_index
+        )
+        if index == self.last_frame_index and self.last_frame is not None:
+            return self.last_frame
+        if index != self.next_index:
+            self.capture.set(cv2.CAP_PROP_POS_FRAMES, index)
+        read, frame = self.capture.read()
+        if not read:
+            return self.movie.frame_at(moment=moment).pixels
+        self.next_index = index + 1
+        self.last_frame_index = index
+        self.last_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        return self.last_frame
 
 
 @dataclass(kw_only=True)
@@ -196,14 +279,19 @@ class NarratedDeck:
 
     def pictures(self) -> list[ColorImage]:
         """
-        :return: Every page as the PDF draws it, on a frame of the deck's page colour.
+        :return: Every page as the PDF draws it, without its to-do note, on a frame of
+            the deck's page colour.
         """
         area = self.page_area
         size = (area.right - area.left, area.bottom - area.top)
         pictures = []
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "deck.pdf"
-            PDFRenderer(deck=self.deck, path=path).render()
+            shown = replace(
+                self.deck,
+                slides=[replace(slide, todo="") for slide in self.deck.slides],
+            )
+            PDFRenderer(deck=shown, path=path).render()
             document = pypdfium2.PdfDocument(path)
             try:
                 for page in document:

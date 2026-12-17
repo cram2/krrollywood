@@ -163,3 +163,19 @@ def test_the_storyboard_pauses_as_the_deck_is_narrated() -> None:
 
     assert narrated.storyboard().pause == timedelta(seconds=0.8)
 
+
+
+def test_the_to_do_note_is_not_shown() -> None:
+    """
+    What is still to be done on a slide is drawn on its page in the deck, but not shown
+    in the video.
+    """
+    plain = NarratedDeck(deck=Deck(title="t", author="test", slides=[PlainSlide()]))
+    with_todo = NarratedDeck(
+        deck=Deck(title="t", author="test", slides=[PlainSlide(todo="Add a table.")])
+    )
+
+    (shown,) = with_todo.pictures()
+    (expected,) = plain.pictures()
+
+    assert np.array_equal(shown.pixels, expected.pixels)
