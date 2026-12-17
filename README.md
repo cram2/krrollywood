@@ -431,6 +431,7 @@ PDFRenderer(deck=deck, path=Path("deck.pdf")).render()
 | `slides` | `TitleSlide`, `TableOfContentsSlide`, `SectionDividerSlide`, `BulletSlide`, `ComparisonSlide`, `ContentSlide`, `PlainSlide` |
 | `deck` | `Deck` and `PageDecoration` (title bar, footer navigation, logo) |
 | `pyramid` | `PyramidDeckLook`, `PyramidPointSlide`, `PyramidExhibitSlide`: a Minto pyramid as a deck |
+| `narrated` | `NarratedDeck`, `DeckPage`, `PlayingVideo`: a deck as a narrated video |
 | `style` | `DeckTheme`, `PredefinedDeckTheme`, `BulletLevel`, `Alignment`, `VerticalAnchor`, `Rotation` |
 | `markup` | the inline markup below |
 | `geometry` | `Position`, `Size`, `Rectangle`, `Length` |
@@ -461,6 +462,32 @@ default Liberation.
 - Bullets: `BulletLevel.FIRST` a ▶ in the accent colour, `SECOND` –, `THIRD` •.
 - `TitleSlide` and `PlainSlide` have no title bar and no footer.
 - A slide's `todo` shows as a sticky note on it and leads its speaker notes.
+
+### A deck as a narrated video
+
+`deck.narrated.NarratedDeck` turns a deck into a narrated video, without describing it a
+second time. Each slide becomes a held scene that shows its page as the PDF draws it,
+rasterised with pypdfium2. The page is fitted above the subtitle band, on the deck
+theme's page colour.
+
+- Each paragraph of a slide's `notes` is one line said over the page. The `todo` is
+  left out.
+- A slide without notes is held in silence for `least_held_for`.
+- A `Video` on a slide plays its movie where its poster is. The slide is held at least
+  until the movie ends.
+
+A deck made by a `PyramidDeckLook` says the same lines over the same parts as the
+pyramid's own video.
+
+```python
+from pathlib import Path
+
+from krrollywood.deck.narrated import NarratedDeck
+from krrollywood.production import VideoProduction
+
+storyboard = NarratedDeck(deck=deck).storyboard()
+VideoProduction(storyboard=storyboard).written_to(path=Path("lecture.mp4"))
+```
 
 ## Size
 

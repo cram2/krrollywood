@@ -41,6 +41,7 @@ animation = [
 deck = [
     # krrollywood.deck renders lecture decks with these
     "lxml",
+    "pypdfium2",  # rasterises a deck's PDF pages into a narrated video's frames
     "python-pptx",
     "reportlab",
     "svglib",
