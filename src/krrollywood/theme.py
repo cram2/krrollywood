@@ -4,12 +4,11 @@ The colours a video and a lecture deck are drawn in, and the fonts of a video.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
-from enum import Enum
+from dataclasses import dataclass
 
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from krrood_image.color import Color
 from krrood_image.image import ColorImage
-from typing_extensions import Self
 
 from krrollywood.frame import Resolution
 from krrollywood.lettering import FontFace, PredefinedTypeface, Typeface
@@ -156,31 +155,11 @@ class VideoTheme(Theme):
         )
 
 
-class PredefinedVideoTheme(VideoTheme, Enum):
+class PredefinedVideoTheme(VideoTheme, DataclassInstanceEnum):
     """
     The themes a video can take without choosing its own colours; each member is the
     theme itself.
     """
-
-    def __new__(cls, theme: VideoTheme) -> Self:
-        """
-        Create a member that is its own value, as an enum of frozen dataclasses needs.
-        """
-        member = object.__new__(cls)
-        object.__setattr__(member, "_value_", member)
-        return member
-
-    def __init__(self, theme: VideoTheme) -> None:
-        """
-        :param theme: The theme the member is, whose fields it takes.
-        """
-        VideoTheme.__init__(
-            self,
-            **{
-                attribute.name: getattr(theme, attribute.name)
-                for attribute in fields(VideoTheme)
-            },
-        )
 
     NEUTRAL = VideoTheme(
         page=Color.from_hexadecimal(hexadecimal_color="#FFFFFF"),
