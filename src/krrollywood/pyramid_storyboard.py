@@ -11,6 +11,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import timedelta
 
+from typing_extensions import TYPE_CHECKING
+
 from krrollywood.narration import NarratedLine, NarratedScene, Storyboard
 from krrollywood.pyramid import (
     DeductiveGrouping,
@@ -21,9 +23,13 @@ from krrollywood.pyramid import (
     PyramidExhibit,
     PyramidIdea,
     PyramidIntroduction,
+    PyramidStone,
     SummarisingIdea,
 )
 from krrollywood.video import Video
+
+if TYPE_CHECKING:
+    from krrollywood.pyramid_map import PyramidMap
 
 # %% the words a look writes of its own
 
@@ -104,9 +110,36 @@ class PyramidWording:
 
 
 @dataclass(frozen=True, kw_only=True)
+class PyramidFocus:
+    """
+    Where in the pyramid a part stands: what it is about and every stone it says,
+    each the very object of the pyramid it stands for.
+    """
+
+    subject: PyramidStone | None = None
+    """
+    What the part is about: the point of a grouping, an idea with its evidence or an
+    exhibit; none for the introduction, which comes before the pyramid.
+    """
+
+    said: tuple[PyramidStone, ...] = ()
+    """
+    Every stone the part says, its subject among them.
+    """
+
+    def says(self, *, stone: PyramidStone) -> bool:
+        """
+        :param stone: A stone of the pyramid.
+        :return: Whether the part says that very stone, not one equal to it.
+        """
+        return any(said is stone for said in self.said)
+
+
+@dataclass(frozen=True, kw_only=True)
 class PresentedPart[Part]:
     """
-    One part of a pyramid as a presentation draws it, with the lines said over it.
+    One part of a pyramid as a presentation draws it, with the lines said over it and
+    where in the pyramid it stands.
     """
 
     drawn: Part
@@ -117,6 +150,11 @@ class PresentedPart[Part]:
     lines: tuple[NarratedLine, ...]
     """
     What is said over it, in turn.
+    """
+
+    focus: PyramidFocus
+    """
+    Where in the pyramid it stands.
     """
 
 
@@ -205,6 +243,7 @@ class PyramidPresentation[Part](ABC):
             PresentedPart(
                 drawn=self.introduction(introduction=introduction, lines=opening),
                 lines=opening,
+                focus=PyramidFocus(),
             ),
             self._grouping_part(idea=pyramid.governing_thought),
         ]
@@ -215,7 +254,14 @@ class PyramidPresentation[Part](ABC):
             for idea in (*pyramid.key_line.ideas, pyramid.governing_thought)
         )
         parts.append(
-            PresentedPart(drawn=self.recap(pyramid=pyramid, lines=closing), lines=closing)
+            PresentedPart(
+                drawn=self.recap(pyramid=pyramid, lines=closing),
+                lines=closing,
+                focus=PyramidFocus(
+                    subject=pyramid.governing_thought,
+                    said=(pyramid.governing_thought, *pyramid.key_line.ideas),
+                ),
+            )
         )
         return parts
 
@@ -242,7 +288,11 @@ class PyramidPresentation[Part](ABC):
         lines = tuple(
             NarratedLine(written=each.statement) for each in (idea, *idea.support.ideas)
         )
-        return PresentedPart(drawn=self.grouping(idea=idea, lines=lines), lines=lines)
+        return PresentedPart(
+            drawn=self.grouping(idea=idea, lines=lines),
+            lines=lines,
+            focus=PyramidFocus(subject=idea, said=(idea, *idea.support.ideas)),
+        )
 
     def _evidence_parts(self, *, idea: EvidencedIdea) -> list[PresentedPart[Part]]:
         """
@@ -262,6 +312,7 @@ class PyramidPresentation[Part](ABC):
             PresentedPart(
                 drawn=self.evidenced_idea(idea=idea, facts=facts, lines=lines),
                 lines=lines,
+                focus=PyramidFocus(subject=idea, said=(idea, *facts)),
             )
         ]
         for evidence in idea.evidence:
@@ -269,7 +320,9 @@ class PyramidPresentation[Part](ABC):
                 said = (NarratedLine(written=evidence.fact),)
                 parts.append(
                     PresentedPart(
-                        drawn=self.exhibit(exhibit=evidence, lines=said), lines=said
+                        drawn=self.exhibit(exhibit=evidence, lines=said),
+                        lines=said,
+                        focus=PyramidFocus(subject=evidence, said=(evidence,)),
                     )
                 )
         return parts
@@ -289,6 +342,13 @@ class PyramidLook(PyramidPresentation[Video], ABC):
     """
     How long it is between two lines of one scene: the storyboard's pause, which an
     animated scene paces its beats by.
+    """
+
+    pyramid_map: PyramidMap | None = None
+    """
+    The map of the pyramid drawn in a corner of every scene, exhibits included, to show
+    where in the argument the video stands; none for no map. The look's own scenes
+    keep clear of it; an author's exhibit should leave its corner free.
     """
 
     def exhibit(
@@ -331,7 +391,12 @@ class PyramidNarrative:
         :return: The introduction; the governing thought with its key line; every idea
             under it in reading order; and the recap.
         """
+        parts = self.look.parts(pyramid=self.pyramid)
+        if self.look.pyramid_map is None:
+            drawn = [part.drawn for part in parts]
+        else:
+            drawn = self.look.pyramid_map.scenes_over(pyramid=self.pyramid, parts=parts)
         return [
-            NarratedScene(role_taker=part.drawn, lines=part.lines)
-            for part in self.look.parts(pyramid=self.pyramid)
+            NarratedScene(role_taker=scene, lines=part.lines)
+            for scene, part in zip(drawn, parts)
         ]

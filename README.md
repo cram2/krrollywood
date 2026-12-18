@@ -303,6 +303,18 @@ The look is the author's choice, a `PyramidLook`:
   before the next scene dissolves in. That must be at least the storyboard's `lead` and
   the timeline's `dissolve` together.
 
+Either look can show where in the argument the video stands: give it a
+`pyramid_map.PyramidMap` as `pyramid_map=`, in the look's theme
+(`PyramidSlideLook(theme=THEME, pyramid_map=PyramidMap(theme=THEME))`). Every scene
+then has a small map of the whole pyramid in its top right corner. Each idea is a dot
+and each piece of evidence a square, joined to what it stands under. What the scene
+says is lit in the accent colour, and the point or exhibit it is about is ringed.
+What earlier scenes told is filled, and what is still ahead is hollow. Each part
+knows where it stands as a `pyramid_storyboard.PyramidFocus`. The look's own scenes
+keep clear of the map. It is drawn over the author's exhibits too, so an exhibit
+should leave that corner free. A slide stays a slide under the map, so the
+storyboard still holds it as long as its lines need.
+
 The look's `pause` is the storyboard's. The labels a look writes (Situation, So, In
 short, ...) are a `PyramidWording`, which a video in another language replaces.
 

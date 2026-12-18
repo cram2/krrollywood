@@ -158,6 +158,12 @@ class PyramidPointSlide(HeldSlide):
     tall for the room above the subtitles.
     """
 
+    clear_above: float = 0.0
+    """
+    How far down from the top of the slide nothing is written, in pixels, such as to
+    keep a pyramid's map clear; the margin is kept clear in any case.
+    """
+
     smallest_scale: float = 0.6
     """
     The smallest share of their own sizes the letters are made; a column still too tall
@@ -170,17 +176,15 @@ class PyramidPointSlide(HeldSlide):
         :return: The slide, the same at every moment, its letters made smaller where
             the column would otherwise run into the subtitles.
         """
-        room = self.resolution.stage_height - 2 * self.resolution.margin
+        highest = max(float(self.resolution.margin), self.clear_above)
+        room = self.resolution.stage_height - self.resolution.margin - highest
         scale = 1.0
         layout = self.layout(scale=scale)
         while layout.height > room and scale * self.shrink_step >= self.smallest_scale:
             scale *= self.shrink_step
             layout = self.layout(scale=scale)
         left = (self.resolution.width - self.column_width) / 2
-        top = max(
-            float(self.resolution.margin),
-            (self.resolution.stage_height - layout.height) / 2,
-        )
+        top = max(highest, (self.resolution.stage_height - layout.height) / 2)
         frame = self.theme.blank_page(resolution=self.resolution)
         for setting, text in layout.blocks:
             frame = setting.written(
@@ -376,7 +380,8 @@ class PyramidSlideLook(PyramidLook):
         :param rows: The rows, from the top down.
         :param point: The point over them, if any.
         :param label: What is written small over the point, if anything.
-        :return: The slide, in this look's size and theme.
+        :return: The slide, in this look's size and theme, clear of the pyramid's
+            map where it has one.
         """
         return PyramidPointSlide(
             rows=rows,
@@ -384,4 +389,7 @@ class PyramidSlideLook(PyramidLook):
             label=label,
             resolution=self.resolution,
             theme=self.theme,
+            clear_above=(
+                0.0 if self.pyramid_map is None else self.pyramid_map.clear_below
+            ),
         )
