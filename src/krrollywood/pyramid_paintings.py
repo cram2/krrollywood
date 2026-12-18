@@ -9,7 +9,17 @@ import textwrap
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-from manim import DOWN, LEFT, RIGHT, UP, FadeIn, Mobject, ReplacementTransform, VGroup
+from manim import (
+    DOWN,
+    LEFT,
+    RIGHT,
+    UP,
+    FadeIn,
+    Mobject,
+    ReplacementTransform,
+    VGroup,
+    config,
+)
 
 from krrollywood.animation import AnimatedScene
 from krrollywood.cache import SceneCache
@@ -99,6 +109,39 @@ class ManimPyramidCards(ManimScenePainting):
     the room above the subtitles.
     """
 
+    highest: float | None = None
+    """
+    How far above the frame's centre they may reach at most, in Manim's units, such as
+    to keep a pyramid's map clear; none for as high as :attr:`tallest` lets them. They
+    are then centred in the room left between there and the bottom of
+    :attr:`tallest`.
+    """
+
+    @property
+    def lowest(self) -> float:
+        """
+        How far above the frame's centre the point and the cards reach down to at
+        most, in Manim's units: the bottom of the room above the subtitles.
+        """
+        return self.middle - self.tallest / 2
+
+    @property
+    def room(self) -> float:
+        """
+        How tall the point and the cards may be together, in Manim's units.
+        """
+        if self.highest is None:
+            return self.tallest
+        return min(self.tallest, self.highest - self.lowest)
+
+    @property
+    def centre(self) -> float:
+        """
+        How far above the frame's centre the point and the cards are centred, in
+        Manim's units.
+        """
+        return self.lowest + self.room / 2
+
     def beats(
         self, *, painter: ManimScenePainter, theme: VideoTheme
     ) -> list[tuple[ManimAnimationStep, ...]]:
@@ -125,11 +168,7 @@ class ManimPyramidCards(ManimScenePainting):
         if cards:
             shown.add(cards)
         shown.arrange(DOWN, buff=0.55)
-        if shown.width > self.widest:
-            shown.scale_to_fit_width(self.widest)
-        if shown.height > self.tallest:
-            shown.scale_to_fit_height(self.tallest)
-        shown.move_to(UP * self.middle)
+        self.fitted(shown=shown)
         beats: list[tuple[ManimAnimationStep, ...]] = []
         if point is not None:
             beats.append(
@@ -151,11 +190,25 @@ class ManimPyramidCards(ManimScenePainting):
                 size=40.0,
                 weight=ManimLetterWeight.BOLD,
                 theme=theme,
-            ).move_to(UP * self.middle)
+            )
+            self.fitted(shown=closing)
             beats.append(
                 (ManimAnimationStep(drawn=(ReplacementTransform(shown, closing),)),)
             )
         return beats
+
+    def fitted(self, *, shown: Mobject) -> None:
+        """
+        Make what is shown smaller where it is wider than :attr:`widest` or taller than
+        the :attr:`room`, and centre it in the room.
+
+        :param shown: What is shown.
+        """
+        if shown.width > self.widest:
+            shown.scale_to_fit_width(self.widest)
+        if shown.height > self.room:
+            shown.scale_to_fit_height(self.room)
+        shown.move_to(UP * self.centre)
 
     def built_cards(self, *, theme: VideoTheme) -> VGroup:
         """
@@ -262,11 +315,26 @@ class ManimPyramidLook(PyramidLook):
     next scene's first begins.
     """
 
+    @property
+    def highest(self) -> float | None:
+        """
+        How far above the frame's centre a scene's point and cards may reach, in
+        Manim's units: below the pyramid's map where the look has one, else as high
+        as they fit.
+        """
+        if self.pyramid_map is None:
+            return None
+        units_per_pixel = config.frame_height / self.resolution.height
+        return (self.resolution.height / 2 - self.pyramid_map.clear_below) * (
+            units_per_pixel
+        )
+
     def introduction(
         self, *, introduction: PyramidIntroduction, lines: tuple[NarratedLine, ...]
     ) -> AnimatedScene:
         return self.scene(
             painting=ManimPyramidCards(
+                highest=self.highest,
                 heading=None,
                 cards=(
                     CardText(
@@ -289,6 +357,7 @@ class ManimPyramidLook(PyramidLook):
     ) -> AnimatedScene:
         return self.scene(
             painting=ManimPyramidCards(
+                highest=self.highest,
                 heading=idea.support.question,
                 point=idea.statement,
                 cards=tuple(
@@ -311,6 +380,7 @@ class ManimPyramidLook(PyramidLook):
     ) -> AnimatedScene:
         return self.scene(
             painting=ManimPyramidCards(
+                highest=self.highest,
                 heading=self.wording.evidence,
                 point=idea.statement,
                 cards=tuple(
@@ -329,6 +399,7 @@ class ManimPyramidLook(PyramidLook):
     ) -> AnimatedScene:
         return self.scene(
             painting=ManimPyramidCards(
+                highest=self.highest,
                 heading=self.wording.recap,
                 cards=tuple(
                     CardText(heading=label, body=(idea.statement,))

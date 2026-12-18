@@ -34,6 +34,7 @@ from krrollywood.pyramid import (
     PyramidIntroduction,
     SummarisingIdea,
 )
+from krrollywood.pyramid_map import PyramidMap
 from krrollywood.pyramid_paintings import ManimPyramidLook
 from krrollywood.pyramid_slides import PyramidSlideLook
 from krrollywood.pyramid_storyboard import PyramidNarrative, PyramidWording
@@ -387,6 +388,17 @@ class LookRules(Section):
         f"Ask for the theme, one of {CodeReference(target=PredefinedVideoTheme).path}: "
         "`NEUTRAL`, dark on white, `DARK`, or `UNI_BREMEN`, to match a lecture deck "
         "(set in Liberation, so its animated scenes need `fonts-liberation`)"
+    )
+
+    PYRAMID_MAP = (
+        "Ask whether every scene shows a map of the pyramid in its top right corner, "
+        "lighting where in the argument the video stands",
+        (
+            f"Pass a {CodeReference(target=PyramidMap).path} in the theme's colours to "
+            "the look as `pyramid_map=`. The look's own scenes keep clear of it",
+            "It is drawn over the author's exhibits too: tell the author to leave their "
+            "top right corner free",
+        ),
     )
 
     SUBTITLES = (

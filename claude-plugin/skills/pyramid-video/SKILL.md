@@ -107,6 +107,9 @@ Each section below is one step of the conversation, in order. `example_video.py`
   - Still slides: `krrollywood.pyramid_slides.PyramidSlideLook`, a point over labelled rows. It needs nothing beyond krrollywood
   - Animated scenes: `krrollywood.pyramid_paintings.ManimPyramidLook`, revealing a card with each line. It needs the `animation` extra, and cairo and pango on the machine
 - Ask for the theme, one of `krrollywood.theme.PredefinedVideoTheme`: `NEUTRAL`, dark on white, `DARK`, or `UNI_BREMEN`, to match a lecture deck (set in Liberation, so its animated scenes need `fonts-liberation`)
+- Ask whether every scene shows a map of the pyramid in its top right corner, lighting where in the argument the video stands
+  - Pass a `krrollywood.pyramid_map.PyramidMap` in the theme's colours to the look as `pyramid_map=`. The look's own scenes keep clear of it
+  - It is drawn over the author's exhibits too: tell the author to leave their top right corner free
 - Ask whether subtitles are burned in, the default, or a track the viewer can switch off (`Subtitling.SOFT`)
 - Labels in another language than English are a `krrollywood.pyramid_storyboard.PyramidWording`
 
