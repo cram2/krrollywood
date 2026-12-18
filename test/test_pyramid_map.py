@@ -97,6 +97,22 @@ def test_a_focus_says_only_the_very_stone_it_holds() -> None:
     assert not focus.says(stone=EvidencedIdea(statement="It pours."))
 
 
+def test_every_stone_names_the_stones_right_under_it() -> None:
+    """
+    A point stands on its group's ideas, an idea at the bottom on its evidence, and
+    evidence on nothing.
+    """
+    pyramid = small_pyramid()
+    reason = pyramid.key_line.ideas[0]
+    assert isinstance(reason, SummarisingIdea)
+    premise = reason.support.ideas[0]
+    assert isinstance(premise, EvidencedIdea)
+
+    assert pyramid.governing_thought.supporting_stones == pyramid.key_line.ideas
+    assert premise.supporting_stones == premise.evidence
+    assert premise.evidence[0].supporting_stones == ()
+
+
 # %% the layout
 
 

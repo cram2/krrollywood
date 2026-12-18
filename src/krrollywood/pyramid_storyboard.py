@@ -23,6 +23,7 @@ from krrollywood.pyramid import (
     PyramidExhibit,
     PyramidIdea,
     PyramidIntroduction,
+    PyramidStone,
     SummarisingIdea,
 )
 from krrollywood.video import Video
@@ -106,12 +107,6 @@ class PyramidWording:
 
 
 # %% what draws the parts
-
-
-type PyramidStone = PyramidIdea | PyramidEvidence
-"""
-One stone of the pyramid's structure: an idea, or a piece of evidence under one.
-"""
 
 
 @dataclass(frozen=True, kw_only=True)

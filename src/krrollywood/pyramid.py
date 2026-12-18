@@ -17,8 +17,21 @@ from krrollywood.video import Video
 # %% ideas
 
 
+class PyramidStone(ABC):
+    """
+    One stone of the pyramid's structure: an idea, or a piece of evidence under one.
+    """
+
+    @property
+    @abstractmethod
+    def supporting_stones(self) -> tuple[PyramidStone, ...]:
+        """
+        The stones right under it, which bear it out.
+        """
+
+
 @dataclass(frozen=True, kw_only=True)
-class PyramidEvidence:
+class PyramidEvidence(PyramidStone):
     """
     Something a scene can show to bear out an idea at the bottom of the pyramid. Kinds a
     scene shows differently, such as a table or a figure, are subclasses.
@@ -34,6 +47,13 @@ class PyramidEvidence:
     Where it comes from, such as an experiment or a paper; ``None`` when it is not
     given.
     """
+
+    @property
+    def supporting_stones(self) -> tuple[PyramidStone, ...]:
+        """
+        None: evidence is the bottom of the pyramid.
+        """
+        return ()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -51,7 +71,7 @@ class PyramidExhibit(PyramidEvidence):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PyramidIdea(ABC):
+class PyramidIdea(PyramidStone, ABC):
     """
     One statement of the pyramid.
     """
@@ -81,6 +101,13 @@ class EvidencedIdea(PyramidIdea):
     """
 
     @property
+    def supporting_stones(self) -> tuple[PyramidStone, ...]:
+        """
+        Its evidence.
+        """
+        return self.evidence
+
+    @property
     def reading_order(self) -> tuple[PyramidIdea, ...]:
         """
         The idea alone.
@@ -98,6 +125,13 @@ class SummarisingIdea(PyramidIdea):
     """
     The ideas it sums up, which answer the question it raises.
     """
+
+    @property
+    def supporting_stones(self) -> tuple[PyramidStone, ...]:
+        """
+        The ideas of its group.
+        """
+        return self.support.ideas
 
     @property
     def reading_order(self) -> tuple[PyramidIdea, ...]:

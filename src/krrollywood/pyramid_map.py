@@ -23,13 +23,8 @@ from krrood_image.image import ColorImage
 
 
 from krrollywood.frame import Resolution
-from krrollywood.pyramid import (
-    EvidencedIdea,
-    MintoPyramid,
-    PyramidEvidence,
-    SummarisingIdea,
-)
-from krrollywood.pyramid_storyboard import PresentedPart, PyramidFocus, PyramidStone
+from krrollywood.pyramid import MintoPyramid, PyramidEvidence, PyramidStone
+from krrollywood.pyramid_storyboard import PresentedPart, PyramidFocus
 from krrollywood.slides import HeldSlide
 from krrollywood.theme import PredefinedVideoTheme, VideoTheme
 from krrollywood.video import Video
@@ -132,7 +127,7 @@ class PyramidMapLayout:
         :param first_slot: The first slot not taken by the stones left of it.
         :return: The stone, then every stone under it, placed from that slot on.
         """
-        below = cls.supporting(stone=stone)
+        below = stone.supporting_stones
         if not below:
             return (
                 PyramidMapStone(
@@ -145,7 +140,7 @@ class PyramidMapLayout:
             branch = cls.stones_from(
                 stone=each, level=level + 1, above=stone, first_slot=slot
             )
-            slot += sum(1 for one in branch if not cls.supporting(stone=one.stone))
+            slot += sum(1 for one in branch if not one.stone.supporting_stones)
             placed.extend(branch)
         tops = [one.across for one in placed if one.above is stone]
         return (
@@ -155,25 +150,12 @@ class PyramidMapLayout:
             *placed,
         )
 
-    @staticmethod
-    def supporting(*, stone: PyramidStone) -> tuple[PyramidStone, ...]:
-        """
-        :param stone: A stone of the pyramid.
-        :return: The stones right under it: a point's grouping, an idea's evidence, or
-            nothing under a piece of evidence or an idea without any.
-        """
-        if isinstance(stone, SummarisingIdea):
-            return stone.support.ideas
-        if isinstance(stone, EvidencedIdea):
-            return stone.evidence
-        return ()
-
     @property
     def slots(self) -> int:
         """
         How many slots wide the pyramid is: the stones with nothing under them.
         """
-        return sum(1 for stone in self.stones if not self.supporting(stone=stone.stone))
+        return sum(1 for stone in self.stones if not stone.stone.supporting_stones)
 
     @property
     def levels(self) -> int:
